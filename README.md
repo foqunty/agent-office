@@ -1,17 +1,17 @@
 <div align="center">
 
-# 🏢 Agent Office
+# Agent Office
 
 **Say one sentence. A secretary splits it up, 15 specialists on 14 providers do the work, and you approve anything that can't be undone.**
 
-[![CI](https://img.shields.io/badge/CI-mock%20tests-brightgreen)](#-tests--evaluation)
+[![CI](https://img.shields.io/badge/CI-mock%20tests-brightgreen)](#tests--evaluation)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
-[![Agents](https://img.shields.io/badge/agents-1%20secretary%20%2B%2015-purple)](#-meet-the-staff)
-[![Models](https://img.shields.io/badge/models-25%20across%2014%20providers-orange)](#-who-pays-for-what)
+[![Agents](https://img.shields.io/badge/agents-1%20secretary%20%2B%2015-purple)](#meet-the-staff)
+[![Models](https://img.shields.io/badge/models-25%20across%2014%20providers-orange)](#who-pays-for-what)
 [![MCP](https://img.shields.io/badge/MCP-client%20%2B%20server-black)](docs/MCP.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
-[Quickstart](#-quickstart-5-minutes) · [Staff](#-meet-the-staff) · [A day at the office](#-a-day-at-the-office) · [House rules](#-house-rules-safety) · [Costs](#-who-pays-for-what) · [MCP](#-plug-the-office-into-claude) · [FAQ](#-faq)
+[Quickstart](#quickstart-5-minutes) · [Staff](#meet-the-staff) · [A day at the office](#a-day-at-the-office) · [House rules](#house-rules-safety) · [Costs](#who-pays-for-what) · [MCP](#plug-the-office-into-claude) · [FAQ](#faq)
 
 <!-- demo GIF / 3-minute video goes here: docs/assets/demo.gif -->
 
@@ -32,7 +32,7 @@ Most multi-agent repos give you **building blocks** (roles, crews, graphs). Agen
 | Cost | Pay per token | Mostly **$0 at the margin**: subscriptions (Claude, Codex) + free tiers + local Ollama, with a monthly breaker |
 | Interface | Python API | CLI, web panel, **and an MCP server** so Claude can hand the office tasks |
 
-## ⚡ Quickstart (5 minutes)
+## Quickstart (5 minutes)
 
 ```bash
 git clone https://github.com/foqunty/agent-workflow.git && cd agent-workflow
@@ -48,7 +48,7 @@ No keys? It still works: `OFFICE_MOCK=1 make up` runs every agent on a determini
 With keys: add whichever you have to `.env` (all optional) and check what each agent will **really** use:
 
 ```bash
-make models        # ✓ = primary model reachable, → = falling back, ✗ = nothing reachable
+make models        # [ok] = primary model reachable, [fallback] = using a fallback, [none] = nothing reachable
 ```
 
 | Requirement | Needed for |
@@ -58,7 +58,7 @@ make models        # ✓ = primary model reachable, → = falling back, ✗ = no
 | [Ollama](https://ollama.com) | local agents (accountant, WhatsApp) – `ollama pull qwen3.5:9b granite4:7b-a1b-h` |
 | `claude` / `codex` CLIs, logged in | using your **subscriptions** instead of API keys (`USE_CLAUDE_CLI=1`, `USE_CODEX_CLI=1`) |
 
-## 🗺️ How one sentence travels
+## How one sentence travels
 
 ```mermaid
 flowchart LR
@@ -86,63 +86,63 @@ flowchart LR
 
 Every step is traced (model, tokens, cost, tool calls): `office trace <task_id>`.
 
-## 👥 Meet the staff
+## Meet the staff
 
 ```mermaid
 flowchart TB
-    SEC[🛎️ Secretary] --> GM[👔 General Manager]
+    SEC[Secretary] --> GM[General Manager]
     GM --> MGT[Management]
     GM --> SW[Software]
     GM --> RD[R&D]
     GM --> MK[Marketing]
     GM --> CM[Communication]
-    MGT --- ACC[💰 Accountant] & TM[⏰ Time Manager]
-    SW --- TL[🧭 Tech Lead] --- FE[🎨 Frontend] & BE[🛠️ Backend]
-    RD --- HF[🤗 HF Scout] & GH[🐙 GitHub Scout] & CC[🔍 Code Comparator]
-    MK --- MM[📣 Marketing Mgr] --- TW[📈 Trend Watcher] & CT[✍️ Content Creator] & IG[📸 IG Editor]
-    CM --- GMAIL[✉️ Gmail 🔒] & WA[💬 WhatsApp 🔒]
+    MGT --- ACC[Accountant] & TM[Time Manager]
+    SW --- TL[Tech Lead] --- FE[Frontend] & BE[Backend]
+    RD --- HF[HF Scout] & GH[GitHub Scout] & CC[Code Comparator]
+    MK --- MM[Marketing Mgr] --- TW[Trend Watcher] & CT[Content Creator] & IG[IG Editor]
+    CM --- GMAIL["Gmail (private)"] & WA["WhatsApp (private)"]
 ```
 
 | Agent | Primary model → fallback | Why this model | Works on its own |
 |---|---|---|---|
-| 🛎️ Secretary | Codex (GPT-5.5) → GPT-5.5 API → DeepSeek | Best structured-JSON planning | – |
-| 👔 General Manager | **Claude Opus 5.5** → Opus API → Sonnet | Long-context judgement across all reports | Report every 3 h, CEO brief Mon 09:00 |
-| 💰 Accountant | Granite 4 7B (local) → Qwen 3.5 9B → Qwen on Groq | Numbers stay on your machine, fast tool calls | Spend report daily 21:00 |
-| ⏰ Time Manager | GPT-5 mini → GLM-4.5 Flash → local Qwen | Cheap, reliable date maths | Morning plan 08:30, new task PDF → week plan |
-| 🧭 Tech Lead | **Claude Opus 5.5** → Codex → DeepSeek | Code review and planning | Commit-rule check daily 18:00 |
-| 🎨 Frontend | **Claude Opus 5.5** → Codex → Sonnet | UI code quality | UI review Mon 10:00 |
-| 🛠️ Backend | **Claude Opus 5.5** → Codex → DeepSeek | Writes and tests code (tests need approval) | Repo health Mon 11:00 |
-| 🔍 Code Comparator | **Claude Opus 5.5** → Opus API → Codex | Compares our repo with the scouts' picks | Fri 20:00 |
-| 🤗 HF Scout | Qwen 3.8 27B on Groq → Gemini Flash-Lite → NVIDIA | Free, fast, good at summarising model cards | Mon 09:00 |
-| 🐙 GitHub Scout | GPT-OSS 120B on Groq → Gemini Flash-Lite | Free, strong tool use | Wed 09:00 |
-| 📣 Marketing Manager | Cohere Command A → Mistral Large → OpenRouter free | Strong business writing, free trial key | Weekly plan Mon 10:00 |
-| 📈 Trend Watcher | Gemini 3.5 Flash-Lite → Qwen on Groq → Gemma 4 (local) | Very cheap and fast for frequent scans | Every 6 h + new trend links |
-| ✍️ Content Creator | Codex → Mistral → GPT-5.5 | Captions, hooks, shot lists | Tue/Thu 12:00 |
-| 📸 IG Editor & Publisher | Gemini 3.8 Flash → Gemini Flash → Gemma 4 (local) | Multimodal; ffmpeg edits; publish needs approval | Daily 19:00 |
-| ✉️ Gmail 🔒 | Claude Haiku 5.5 → Claude CLI | **Private**: your mail never goes to a free provider | Digest 08:00 + every new mail |
-| 💬 WhatsApp 🔒 | Qwen 3.5 9B (local) → Claude CLI | **Private**: chats stay local | Digest 20:00 + new export |
+| Secretary | Codex (GPT-5.5) → GPT-5.5 API → DeepSeek | Best structured-JSON planning | – |
+| General Manager | **Claude Opus 5.5** → Opus API → Sonnet | Long-context judgement across all reports | Report every 3 h, CEO brief Mon 09:00 |
+| Accountant | Granite 4 7B (local) → Qwen 3.5 9B → Qwen on Groq | Numbers stay on your machine, fast tool calls | Spend report daily 21:00 |
+| Time Manager | GPT-5 mini → GLM-4.5 Flash → local Qwen | Cheap, reliable date maths | Morning plan 08:30, new task PDF → week plan |
+| Tech Lead | **Claude Opus 5.5** → Codex → DeepSeek | Code review and planning | Commit-rule check daily 18:00 |
+| Frontend | **Claude Opus 5.5** → Codex → Sonnet | UI code quality | UI review Mon 10:00 |
+| Backend | **Claude Opus 5.5** → Codex → DeepSeek | Writes and tests code (tests need approval) | Repo health Mon 11:00 |
+| Code Comparator | **Claude Opus 5.5** → Opus API → Codex | Compares our repo with the scouts' picks | Fri 20:00 |
+| HF Scout | Qwen 3.8 27B on Groq → Gemini Flash-Lite → NVIDIA | Free, fast, good at summarising model cards | Mon 09:00 |
+| GitHub Scout | GPT-OSS 120B on Groq → Gemini Flash-Lite | Free, strong tool use | Wed 09:00 |
+| Marketing Manager | Cohere Command A → Mistral Large → OpenRouter free | Strong business writing, free trial key | Weekly plan Mon 10:00 |
+| Trend Watcher | Gemini 3.5 Flash-Lite → Qwen on Groq → Gemma 4 (local) | Very cheap and fast for frequent scans | Every 6 h + new trend links |
+| Content Creator | Codex → Mistral → GPT-5.5 | Captions, hooks, shot lists | Tue/Thu 12:00 |
+| IG Editor & Publisher | Gemini 3.8 Flash → Gemini Flash → Gemma 4 (local) | Multimodal; ffmpeg edits; publish needs approval | Daily 19:00 |
+| Gmail (private) | Claude Haiku 5.5 → Claude CLI | **Private**: your mail never goes to a free provider | Digest 08:00 + every new mail |
+| WhatsApp (private) | Qwen 3.5 9B (local) → Claude CLI | **Private**: chats stay local | Digest 20:00 + new export |
 
 Every agent has an auto-generated card in [`docs/agents/`](docs/agents) with its tools, examples and known issues.
 
-## 🕘 A day at the office
+## A day at the office
 
 You don't have to ask. With `make up` running, the scheduler fires these on its own (from each agent's `triggers:`):
 
 ```
-08:00  ✉️  Gmail         morning digest: urgent / waiting for you / FYI, open promises → reminders
-08:30  ⏰  Time Manager  today's events, conflicts, free slots, next deadline
-09:00  👔  GM            3-hourly status report (also 12:00, 15:00, 18:00, 21:00 …)
- every 6h 📈 Trend Watcher  top formats, hooks, sounds → report for the IG Editor
-18:00  🧭  Tech Lead     "no commit today would break the 3-day rule"
-19:00  📸  IG Editor     picks tomorrow's post, renders the edit, asks you to approve publishing
-20:00  💬  WhatsApp      unanswered questions and promises you made
-21:00  💰  Accountant    today's spend, month total, top 3 most expensive agents
+08:00  Gmail         morning digest: urgent / waiting for you / FYI, open promises → reminders
+08:30  Time Manager  today's events, conflicts, free slots, next deadline
+09:00  GM            3-hourly status report (also 12:00, 15:00, 18:00, 21:00 …)
+--:--  Trend Watcher every 6 hours: top formats, hooks, sounds → report for the IG Editor
+18:00  Tech Lead     "no commit today would break the 3-day rule"
+19:00  IG Editor     picks tomorrow's post, renders the edit, asks you to approve publishing
+20:00  WhatsApp      unanswered questions and promises you made
+21:00  Accountant    today's spend, month total, top 3 most expensive agents
 ```
 
 Events trigger agents immediately too: a new mail, links dropped into `data/trends/`, a new weekly task PDF in Downloads, a WhatsApp export in `data/whatsapp/`.
 Run due triggers once by hand with `make tick`.
 
-## 🛡️ House rules (safety)
+## House rules (safety)
 
 | Rule | How it's enforced |
 |---|---|
@@ -154,7 +154,7 @@ Run due triggers once by hand with `make tick`.
 | **Sandbox** | File tools only see `data/`; the panel listens on 127.0.0.1 with an Origin check. |
 | **No secrets in git** | `.env` is gitignored; gitleaks runs in CI. |
 
-## 💸 Who pays for what
+## Who pays for what
 
 | Source | Agents using it | Marginal cost |
 |---|---|---|
@@ -167,7 +167,7 @@ Run due triggers once by hand with `make tick`.
 Model-diversity check against the course rules (`tests/test_office.py::test_model_diversity_rules`): **16 agents, 25 distinct models, 14 providers, max one-company share 37.5% (limit 40%), 3 local and 12 free models.**
 Detailed per-task comparison (success %, latency, $/1k tasks, Turkish quality): [`docs/MODEL_GUIDE.md`](docs/MODEL_GUIDE.md).
 
-## 🔌 Plug the office into Claude
+## Plug the office into Claude
 
 The office is **both** an MCP client and an MCP server.
 
@@ -180,7 +180,7 @@ claude mcp add agent-office -- "$(pwd)/.venv/bin/python" -m office mcp
 
 Details and the Claude Desktop config: [`docs/MCP.md`](docs/MCP.md).
 
-## 🧑‍💼 Hire a new agent in 3 files
+## Hire a new agent in 3 files
 
 ```
 agents/translator/
@@ -192,7 +192,7 @@ agents/translator/
 Restart and the secretary can route work to it, `make cards` writes its card, and the diversity test tells you if you broke a rule.
 Skills (`skills/*/SKILL.md`) load on demand (progressive disclosure), so prompts stay short.
 
-## 📁 Repository layout
+## Repository layout
 
 ```
 agent-office/
@@ -210,7 +210,7 @@ agent-office/
 └── tests/               # unit tests, 20+ CI mock tasks, 300+ stress tasks
 ```
 
-## 🧪 Tests & evaluation
+## Tests & evaluation
 
 ```bash
 make test          # full suite on mock models: no keys, no network, no real mail
@@ -218,7 +218,7 @@ make test          # full suite on mock models: no keys, no network, no real mai
 
 CI runs the same suite plus 20+ end-to-end mock tasks on every push. The 300+ task stress test and its results are in [`docs/EVAL.md`](docs/EVAL.md).
 
-## 🧰 CLI cheatsheet
+## CLI cheatsheet
 
 ```bash
 office ask "..."              # give the secretary a task
@@ -229,7 +229,7 @@ office tick                   # run due proactive triggers now
 office mcp | mcp-status       # be an MCP server / check MCP servers
 ```
 
-## ❓ FAQ
+## FAQ
 
 **Do I need all those API keys?** No. Every key is optional. Agents fall back down their chain and finally to the free chain and local Ollama. `make models` shows what you'll actually get.
 

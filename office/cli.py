@@ -71,8 +71,8 @@ def main(argv: list[str] | None = None) -> int:
         print(office.reject(args.id))
     elif args.cmd == "models":
         for row in office.model_status():
-            mark = "✓" if row["active"] == row["primary"] else ("→" if row["active"] else "✗")
-            print(f"{mark} {row['agent']:<18} primary={row['primary']:<34} active={row['active']}")
+            mark = "[ok]" if row["active"] == row["primary"] else ("[fallback]" if row["active"] else "[none]")
+            print(f"{mark:<10} {row['agent']:<18} primary={row['primary']:<34} active={row['active']}")
     elif args.cmd == "agents":
         for a in office.cfg.agents.values():
             print(f"{'●' if a.enabled else '○'} {a.name:<18} {a.department:<14} {a.model}")
@@ -93,8 +93,8 @@ def main(argv: list[str] | None = None) -> int:
             for m in a.mcp:
                 users.setdefault(m, []).append(a.name)
         for row in office.mcp.status():
-            mark = "✓" if row["connected"] else "✗"
-            print(f"{mark} {row['server']:<11} {len(row['tools']):>2} tools · used by: {', '.join(users.get(row['server'], [])) or '-'}"
+            mark = "[ok]" if row["connected"] else "[off]"
+            print(f"{mark:<5} {row['server']:<11} {len(row['tools']):>2} tools · used by: {', '.join(users.get(row['server'], [])) or '-'}"
                   + ("" if row["connected"] else f" · {row['why']}"))
         office.mcp.close()
     elif args.cmd == "reports":

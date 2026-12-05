@@ -161,7 +161,7 @@ class Secretary:
             except AllModelsFailed:
                 body = joined
         if approvals:
-            body += "\n\n⏳ Onay bekleyenler: " + ", ".join(f"#{a}" for a in approvals) + \
+            body += "\n\nOnay bekleyenler: " + ", ".join(f"#{a}" for a in approvals) + \
                     " → `office approve <id>` ya da paneldeki Onayla butonu."
         return body
 
