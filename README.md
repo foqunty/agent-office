@@ -35,7 +35,7 @@ Most multi-agent repos give you **building blocks** (roles, crews, graphs). Agen
 ## ⚡ Quickstart (5 minutes)
 
 ```bash
-git clone <this-repo-url> agent-office && cd agent-office
+git clone https://github.com/foqunty/agent-workflow.git && cd agent-workflow
 make demo          # creates .venv, installs, copies .env.example → .env, opens the panel with synthetic data
 ```
 
