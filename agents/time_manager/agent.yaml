@@ -1,0 +1,65 @@
+name: time_manager
+role: Deadlines, weekly plans from task PDFs, focus blocks in free calendar slots, estimate vs actual time, conflicts.
+model: openai/gpt-5-mini
+fallback:
+- zai/glm-4.5-flash
+- ollama/${OLLAMA_MODEL}
+tools:
+- cal_events
+- cal_free_slots
+- cal_conflicts
+- cal_add_block
+- add_reminder
+- list_reminders
+- fs_list
+- fs_read
+- write_report
+- ask_colleague
+- deadline_countdown
+mcp:
+- memory
+- filesystem
+skills: []
+needs_approval: []
+budget_usd_per_day: 0.5
+triggers:
+- cron: 30 8 * * *
+  task: 'Morning plan: today''s events, conflicts, free slots, reminders due today, and the next deadline. Propose
+    focus blocks (do not add them without approval).'
+- event: new_task_pdf
+  task: 'A new weekly task PDF appeared in Downloads. Build the week plan: deadlines, hours per task, focus blocks.'
+title: Time Manager
+department: Management
+reports_to: general_manager
+colleagues:
+- gmail
+- tech_lead
+- accountant
+- whatsapp
+keywords:
+- takvim
+- toplantı
+- zaman
+- plan
+- deadline
+- teslim
+- hatırlat
+- çakış
+- boşluk
+- saat
+- yarın
+- hafta
+- ertele
+- calendar
+- meeting
+- schedule
+model_reason: Planning is frequent and simple; a fast cheap model is enough.
+examples:
+- in: Bu haftayı planla
+  out: Gün gün blok önerisi + teslim uyarıları
+- in: Yarın çakışma var mı?
+  out: cal_conflicts sonucu + hangisinin kayacağı önerisi
+- in: Cuma 9'a hatırlatıcı kur
+  out: add_reminder
+known_issues:
+- Reads an .ics export; live Google Calendar sync needs the calendar MCP.

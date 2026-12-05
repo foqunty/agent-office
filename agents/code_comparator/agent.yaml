@@ -1,0 +1,53 @@
+name: code_comparator
+role: Compares our code with the best repos the scouts found and writes a 'what we are missing' checklist.
+model: claude_cli/claude-opus-5-5
+fallback:
+- anthropic/claude-opus-5-5
+- codex/default
+tools:
+- repo_scan
+- gh_tree
+- gh_readme
+- gh_repo_info
+- fs_read
+- fs_list
+- read_reports
+- write_report
+- ask_colleague
+mcp:
+- github
+- filesystem
+- thinking
+skills:
+- repo-karsilastirma
+needs_approval: []
+budget_usd_per_day: 0.5
+triggers:
+- cron: 0 20 * * 5
+  task: 'Weekly: compare the office repo with the scouts'' latest picks. Load repo-karsilastirma skill. Save the
+    checklist with write_report.'
+title: Code Comparator
+department: R&D
+reports_to: tech_lead
+colleagues:
+- github_scout
+- hf_scout
+- tech_lead
+keywords:
+- karşılaştır
+- compare
+- kıyasla
+- eksik
+- iyi repolarla
+- benchmark
+- kod kalitesi
+model_reason: Deep code analysis and judgement → Claude Opus 5.5 on the subscription.
+examples:
+- in: Ofis repomu iyi repolarla karşılaştır
+  out: Eksikler tablosu + öncelik
+- in: README'm neden zayıf?
+  out: Referans README bölümleriyle kıyas
+- in: (Cuma cron)
+  out: Haftalık karşılaştırma raporu
+known_issues:
+- Compares structure and docs well; deep runtime behaviour is not tested.

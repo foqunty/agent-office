@@ -1,0 +1,72 @@
+"""The Office object: config + memory + model router + secretary + approvals."""
+from __future__ import annotations
+
+import json
+
+from .agent import Agent
+from .config import AgentSpec, OfficeConfig, load_config
+from .llm import ModelRouter
+from .mcp_client import MCPHub
+from .memory import Memory
+from .secretary import OfficeAnswer, Secretary
+from .tools import REGISTRY, ToolContext, load_all
+
+
+class Office:
+    def __init__(self, cfg: OfficeConfig | None = None, memory: Memory | None = None, mock: bool | None = None):
+        self.cfg = cfg or load_config()
+        self.memory = memory or Memory()
+        self.router = ModelRouter(self.cfg, self.memory, mock=mock)
+        load_all()
+        self.mcp = MCPHub(self.cfg)
+        self.secretary = Secretary(self)
+        if self.router.mock:
+            from .mock import mock_responder
+            self.router.mock_responder = lambda msgs, js: mock_responder(self, msgs, js)
+
+    def workers(self) -> list[AgentSpec]:
+        return [a for a in self.cfg.agents.values() if a.enabled and a.name != "secretary"]
+
+    def ask(self, text: str, source: str = "user") -> OfficeAnswer:
+        return self.secretary.handle(text, source)
+
+    def run_agent(self, name: str, task: str, source: str = "trigger") -> str:
+        """Run one agent directly (used by proactive triggers)."""
+        task_id = self.memory.new_task(f"[{name}] {task}", source)
+        result = Agent(self.cfg.agents[name], self).run(task, task_id)
+        status = "waiting_approval" if result.approvals else ("done" if result.ok else "partial")
+        self.memory.finish_task(task_id, status, result.text, {"steps": [{"agent": name, "task": task}]})
+        return result.text
+
+    # ---- approvals -----------------------------------------------------------
+    def approve(self, approval_id: int) -> str:
+        row = self.memory.approval(approval_id)
+        if not row or row["status"] != "pending":
+            return f"approval #{approval_id} not found or already decided"
+        tool = REGISTRY[row["tool"]]
+        ctx = ToolContext(memory=self.memory, router=self.router, cfg=self.cfg, agent=row["agent"],
+                          task_id=row["task_id"], approved=True)
+        try:
+            out = tool.run(ctx, json.loads(row["args"]))
+            status = "approved"
+        except Exception as exc:  # noqa: BLE001
+            out, status = f"error: {exc}", "failed"
+        self.memory.decide_approval(approval_id, status, out)
+        self.memory.step(row["task_id"], row["agent"], "approval", f"#{approval_id} {status} by user → {out[:300]}")
+        return out
+
+    def reject(self, approval_id: int) -> str:
+        self.memory.decide_approval(approval_id, "rejected")
+        return f"approval #{approval_id} rejected"
+
+    # ---- health ----------------------------------------------------------------
+    def model_status(self) -> list[dict]:
+        rows = []
+        for a in self.cfg.agents.values():
+            chain = []
+            for ref in self.router.full_chain(a.chain, a.private):
+                ok, why = self.router.provider_status(self.router.split(ref)[0])
+                chain.append({"model": ref, "ok": ok, "why": why})
+            active = next((c["model"] for c in chain if c["ok"]), None)
+            rows.append({"agent": a.name, "primary": self.router.split(a.model)[0] + "/" + self.router.split(a.model)[1], "active": active, "chain": chain})
+        return rows

@@ -1,0 +1,52 @@
+name: whatsapp
+role: Reads WhatsApp chats (exports), summarises, catches promises and unanswered questions, drafts replies; sends
+  only after approval.
+model: ollama/${OLLAMA_MODEL}
+fallback:
+- claude_cli/default
+tools:
+- wa_list_chats
+- wa_read_chat
+- wa_draft_reply
+- wa_send
+- add_reminder
+- list_reminders
+- ask_colleague
+mcp:
+- memory
+skills: []
+needs_approval:
+- wa_send
+budget_usd_per_day: 0.2
+triggers:
+- cron: 0 20 * * *
+  task: 'Evening WhatsApp digest: unanswered questions, promises I made (create reminders), important dates.'
+- event: new_whatsapp
+  task: A new chat export was added to data/whatsapp. Summarise it and list open promises.
+title: WhatsApp Agent
+department: Communication
+reports_to: secretary
+colleagues:
+- time_manager
+- gmail
+private: true
+keywords:
+- whatsapp
+- wp
+- wapp
+- mesajlar
+- grup
+- sohbet
+- annem
+model_reason: 'Personal chats stay on the Mac: local Qwen3.5 9B first, the Claude subscription as fallback. No free
+  cloud tiers (private: true).'
+examples:
+- in: WhatsApp'ta cevap bekleyen var mı?
+  out: wa_list_chats + wa_read_chat → cevapsız sorular
+- in: Gruba verdiğim sözleri hatırlatıcıya ekle
+  out: 'add_reminder (Çarşamba: quickstart linki)'
+- in: Murat'a 'link geliyor' yaz
+  out: wa_send → onay bekliyor
+known_issues:
+- Reads exported chats, not live WhatsApp (live reading needs unofficial clients that break WhatsApp's terms).
+- Sending needs a WhatsApp Business Cloud API number (test number can message up to 5 verified recipients).

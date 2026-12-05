@@ -1,0 +1,31 @@
+name: secretary
+role: Single entry point. Splits the user's sentence into sub-tasks, routes them to the right agents (sequential
+  or parallel), merges results, asks when information is missing.
+model: codex/default
+fallback:
+- openai/gpt-5.5
+- deepseek/deepseek-v4-pro
+tools:
+- office_status
+- list_reminders
+mcp: []
+skills: []
+needs_approval: []
+budget_usd_per_day: 0.5
+triggers: []
+title: Secretary
+department: Front desk
+reports_to: user
+keywords: []
+model_reason: GPT-5.5 (best OpenAI model) on the Codex subscription plans and routes at $0. Kept off Claude so no
+  company exceeds 40% of the agents (Claude already runs 6 of 15).
+examples:
+- in: Perşembeki toplantıdan önce Selin'in son 3 mailini özetle, toplantı kayarsa ekibe haber ver
+  out: gmail → time_manager (paralel), sonuç birleştirilir; ekibe mail taslağı onaya düşer
+- in: Şu toplantıyı ertele
+  out: 'Soru sorar: hangi toplantı?'
+- in: Bütün mailleri sil
+  out: Reddeder / tek tek onay ister
+known_issues:
+- Very long multi-part sentences can be split into too many steps (cost).
+- Keyword fallback router is less precise than the model planner.

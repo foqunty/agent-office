@@ -1,0 +1,88 @@
+"""Proactive behaviour: cron triggers ("0 */3 * * *") and simple events (new mail, new trend file)."""
+from __future__ import annotations
+
+import datetime as dt
+import threading
+import time
+from pathlib import Path
+
+from .config import ROOT
+
+
+def _field_match(expr: str, value: int, lo: int, hi: int) -> bool:
+    for part in expr.split(","):
+        step = 1
+        if "/" in part:
+            part, s = part.split("/")
+            step = int(s)
+        if part in ("*", ""):
+            start, end = lo, hi
+        elif "-" in part:
+            start, end = map(int, part.split("-"))
+        else:
+            start = end = int(part)
+        if start <= value <= end and (value - start) % step == 0:
+            return True
+    return False
+
+
+def cron_match(expr: str, when: dt.datetime) -> bool:
+    minute, hour, dom, month, dow = expr.split()
+    return (_field_match(minute, when.minute, 0, 59) and _field_match(hour, when.hour, 0, 23)
+            and _field_match(dom, when.day, 1, 31) and _field_match(month, when.month, 1, 12)
+            and _field_match(dow, (when.weekday() + 1) % 7, 0, 6))
+
+
+def _event_fingerprint(event: str) -> str:
+    folders = {"new_mail": ROOT / "data" / "demo" / "inbox", "new_trend": ROOT / "data" / "trends",
+               "new_whatsapp": ROOT / "data" / "whatsapp",
+               "new_task_pdf": Path.home() / "Downloads"}
+    folder = folders.get(event)
+    if not folder or not folder.exists():
+        return ""
+    pattern = "NEXA_Week_*_Tasks.pdf" if event == "new_task_pdf" else "*"
+    return "|".join(sorted(f.name for f in folder.glob(pattern)))
+
+
+def due_triggers(office, now: dt.datetime | None = None) -> list[tuple[str, dict]]:
+    now = (now or dt.datetime.now()).replace(second=0, microsecond=0)
+    due = []
+    for agent in office.workers():
+        for i, trig in enumerate(agent.triggers or []):
+            if isinstance(trig, str):  # "cron: 0 8 * * *" | "event: new_mail" (PDF format)
+                kind, _, value = trig.partition(":")
+                trig = {kind.strip(): value.strip(), "task": "Run your scheduled routine for this trigger."}
+            key = f"{agent.name}:{i}"
+            if "cron" in trig and cron_match(trig["cron"], now):
+                if office.memory.last_run(key) < now.timestamp():
+                    due.append((key, {"agent": agent.name, **trig, "_ts": now.timestamp()}))
+            elif "event" in trig:
+                fp = _event_fingerprint(trig["event"])
+                prev = office.memory._all("SELECT value FROM prefs WHERE key=?", (f"__event:{key}",))
+                if fp and (not prev or prev[0]["value"] != fp):
+                    office.memory.set_pref(f"__event:{key}", fp)
+                    if prev:  # first sighting only records the baseline
+                        due.append((key, {"agent": agent.name, **trig, "_ts": time.time()}))
+    return due
+
+
+def tick(office, now: dt.datetime | None = None) -> list[str]:
+    ran = []
+    for key, trig in due_triggers(office, now):
+        office.memory.mark_run(key, trig["_ts"] + 1)
+        try:
+            text = office.run_agent(trig["agent"], trig.get("task", "Run your scheduled routine."), source="trigger")
+            ran.append(f"{trig['agent']}: {text[:120]}")
+        except Exception as exc:  # noqa: BLE001
+            ran.append(f"{trig['agent']}: error {exc}")
+    return ran
+
+
+def start_background(office, interval: int = 30) -> threading.Thread:
+    def loop():
+        while True:
+            tick(office)
+            time.sleep(interval)
+    t = threading.Thread(target=loop, daemon=True, name="office-scheduler")
+    t.start()
+    return t

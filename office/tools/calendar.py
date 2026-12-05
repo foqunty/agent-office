@@ -1,0 +1,98 @@
+"""Calendar from an .ics file (CALENDAR_ICS or the synthetic demo calendar). Minimal ICS parser."""
+from __future__ import annotations
+
+import datetime as dt
+import os
+from pathlib import Path
+
+from ..config import ROOT
+from . import S, tool
+
+DEMO_ICS = ROOT / "data" / "demo" / "calendar.ics"
+ADDITIONS = ROOT / "data" / "out" / "calendar_additions.ics"
+
+
+def _ics_path() -> Path:
+    return Path(os.environ.get("CALENDAR_ICS") or DEMO_ICS).expanduser()
+
+
+def _parse_dt(value: str) -> dt.datetime:
+    value = value.strip().rstrip("Z")
+    fmt = "%Y%m%dT%H%M%S" if "T" in value else "%Y%m%d"
+    return dt.datetime.strptime(value, fmt)
+
+
+def events() -> list[dict]:
+    out, cur = [], None
+    files = [_ics_path()] + ([ADDITIONS] if ADDITIONS.exists() else [])
+    for f in files:
+        if not f.exists():
+            continue
+        for line in f.read_text(encoding="utf-8").splitlines():
+            if line.startswith("BEGIN:VEVENT"):
+                cur = {}
+            elif line.startswith("END:VEVENT") and cur is not None:
+                out.append(cur)
+                cur = None
+            elif cur is not None and ":" in line:
+                key, _, val = line.partition(":")
+                key = key.split(";")[0]
+                if key in ("DTSTART", "DTEND"):
+                    cur[key.lower()] = _parse_dt(val)
+                elif key in ("SUMMARY", "DESCRIPTION", "LOCATION", "ATTENDEE"):
+                    cur.setdefault(key.lower(), "")
+                    cur[key.lower()] = (cur[key.lower()] + " " + val).strip()
+    return sorted(out, key=lambda e: e.get("dtstart", dt.datetime.min))
+
+
+def _fmt(e: dict) -> dict:
+    return {"start": e["dtstart"].strftime("%Y-%m-%d %H:%M"), "end": e.get("dtend", e["dtstart"]).strftime("%H:%M"),
+            "title": e.get("summary", ""), "attendees": e.get("attendee", ""), "notes": e.get("description", "")}
+
+
+@tool("cal_events", "List calendar events between two dates (YYYY-MM-DD).",
+      {"start": S("from date"), "end": S("to date")}, ["start", "end"])
+def cal_events(ctx, start: str, end: str):
+    a = dt.datetime.fromisoformat(start)
+    b = dt.datetime.fromisoformat(end) + dt.timedelta(days=1)
+    return [_fmt(e) for e in events() if a <= e["dtstart"] < b] or "no events"
+
+
+@tool("cal_free_slots", "Free slots on a day between 09:00 and 22:00 of at least N minutes.",
+      {"date": S("YYYY-MM-DD"), "min_minutes": S("minimum length", "integer")}, ["date"])
+def cal_free_slots(ctx, date: str, min_minutes: int = 45):
+    day = dt.datetime.fromisoformat(date)
+    cursor, end_of_day = day.replace(hour=9), day.replace(hour=22)
+    busy = sorted((e["dtstart"], e.get("dtend", e["dtstart"])) for e in events() if e["dtstart"].date() == day.date())
+    free = []
+    for s, e in busy + [(end_of_day, end_of_day)]:
+        if (s - cursor).total_seconds() >= min_minutes * 60:
+            free.append(f"{cursor:%H:%M}-{s:%H:%M}")
+        cursor = max(cursor, e)
+    return free or "no free slot"
+
+
+@tool("cal_conflicts", "Find overlapping events in the next N days.", {"days": S("days ahead", "integer")})
+def cal_conflicts(ctx, days: int = 7):
+    now = dt.datetime.now()
+    evs = [e for e in events() if now <= e["dtstart"] <= now + dt.timedelta(days=days)]
+    clashes = []
+    for i, a in enumerate(evs):
+        for b in evs[i + 1:]:
+            if b["dtstart"] < a.get("dtend", a["dtstart"]):
+                clashes.append({"a": _fmt(a), "b": _fmt(b)})
+    return clashes or "no conflicts"
+
+
+@tool("cal_add_block", "Add a calendar block. Changes the calendar → requires human approval.",
+      {"start": S("ISO start, e.g. 2026-12-08T14:00"), "minutes": S("length", "integer"), "title": S("title")},
+      ["start", "minutes", "title"], irreversible=True)
+def cal_add_block(ctx, start: str, minutes: int, title: str):
+    s = dt.datetime.fromisoformat(start)
+    e = s + dt.timedelta(minutes=int(minutes))
+    ADDITIONS.parent.mkdir(parents=True, exist_ok=True)
+    block = (f"BEGIN:VEVENT\nDTSTART:{s:%Y%m%dT%H%M%S}\nDTEND:{e:%Y%m%dT%H%M%S}\n"
+             f"SUMMARY:{title}\nDESCRIPTION:added by {ctx.agent}\nEND:VEVENT\n")
+    with ADDITIONS.open("a", encoding="utf-8") as f:
+        f.write(block)
+    return f"added {title} {s:%Y-%m-%d %H:%M}-{e:%H:%M}"

@@ -1,0 +1,51 @@
+name: accountant
+role: Tracks tokens, money spent, remaining budget, cost per agent and per model; warns at 80% of the budget.
+model: ollama/granite4:7b-a1b-h
+fallback:
+- ollama/${OLLAMA_MODEL}
+- groq/qwen/qwen3.8-27b
+tools:
+- budget_status
+- spend_breakdown
+- write_report
+- ask_colleague
+- cost_forecast
+- agent_budget_check
+mcp:
+- memory
+skills:
+- haftalik-rapor
+needs_approval: []
+budget_usd_per_day: 0.5
+triggers:
+- cron: 0 21 * * *
+  task: 'Daily spend report: today''s spend, month total, remaining budget, top 3 most expensive agents and models.
+    Warn if used_ratio >= 0.8. Save with write_report.'
+title: Accountant
+department: Management
+reports_to: general_manager
+colleagues:
+- general_manager
+keywords:
+- bütçe
+- token
+- maliyet
+- harca
+- para
+- muhasebe
+- fatura
+- cost
+- budget
+- kaç dolar
+- ne kadar
+model_reason: IBM Granite 4 (7B MoE, ~1B active) runs locally on the Mac and is fast at tool calls. Numbers come
+  from the ledger code; the model only explains them, and financial data never leaves the machine.
+examples:
+- in: Ne kadar para harcadık?
+  out: budget_status → ay toplamı, kalan, token
+- in: En pahalı ajan hangisi?
+  out: spend_breakdown(by=agent)
+- in: (21:00 cron)
+  out: Günlük harcama raporu
+known_issues:
+- Subscription CLIs (Codex, Gemini CLI) count as $0; their tokens are estimates.

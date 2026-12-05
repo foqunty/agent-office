@@ -1,0 +1,41 @@
+# Time Manager (`time_manager`)
+
+**Department:** Management · **Reports to:** general_manager
+
+## What it does
+Deadlines, weekly plans from task PDFs, focus blocks in free calendar slots, estimate vs actual time, conflicts.
+
+## Model
+- Primary: `openai/gpt-5-mini` — Planning is frequent and simple; a fast cheap model is enough.
+- Fallback: `zai/glm-4.5-flash`, `ollama/${OLLAMA_MODEL}` → then the office free chain: `groq/openai/gpt-oss-120b`, `cerebras/gpt-oss-120b`, `nvidia/openai/gpt-oss-120b`, `cloudflare/@cf/openai/gpt-oss-120b`, `zai/glm-4.5-flash`, `sambanova/Meta-Llama-3.3-70B-Instruct`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
+
+## Tools
+- `cal_events`
+- `cal_free_slots`
+- `cal_conflicts`
+- `cal_add_block`
+- `add_reminder`
+- `list_reminders`
+- `fs_list`
+- `fs_read`
+- `write_report`
+- `ask_colleague`
+- `deadline_countdown`
+
+## Permissions
+- Needs human approval: irreversible tools only (automatic)
+- Skills: none · MCP servers: `memory`, `filesystem`
+
+## Proactive behaviour
+- 30 8 * * *: Morning plan: today's events, conflicts, free slots, reminders due today, and the next deadline. Propose focus blocks (do not add them without approval).
+- new_task_pdf: A new weekly task PDF appeared in Downloads. Build the week plan: deadlines, hours per task, focus blocks.
+
+## Example tasks
+| Input | Output |
+|---|---|
+| Bu haftayı planla | Gün gün blok önerisi + teslim uyarıları |
+| Yarın çakışma var mı? | cal_conflicts sonucu + hangisinin kayacağı önerisi |
+| Cuma 9'a hatırlatıcı kur | add_reminder |
+
+## Known issues
+- Reads an .ics export; live Google Calendar sync needs the calendar MCP.

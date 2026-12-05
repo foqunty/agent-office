@@ -1,0 +1,47 @@
+name: content_creator
+role: Produces Instagram post ideas, captions, hooks, hashtags and shot lists based on the plan and trends.
+model: codex/default
+fallback:
+- mistral/mistral-large-latest
+- openai/gpt-5.5
+tools:
+- ig_draft_post
+- ig_list_drafts
+- read_reports
+- trends_fetch
+- ask_colleague
+- caption_check
+mcp: []
+skills:
+- instagram-edit
+needs_approval: []
+budget_usd_per_day: 0.5
+triggers:
+- cron: 0 12 * * 2,4
+  task: Create 2 post drafts from the latest marketing plan and trend report (caption, hook, hashtags, shot list)
+    and save them with ig_draft_post.
+title: Content Creator
+department: Marketing
+reports_to: marketing_manager
+colleagues:
+- trend_watcher
+- marketing_manager
+- ig_editor
+keywords:
+- post
+- caption
+- içerik üret
+- gönderi
+- hashtag
+- metin yaz
+- instagram için
+model_reason: GPT-5.5 on the Codex subscription writes strong Turkish copy at $0; Mistral Large is the fallback.
+examples:
+- in: Agent office için tanıtım postu
+  out: ig_draft_post taslağı
+- in: Bu trende uygun 2 fikir
+  out: 2 taslak
+- in: (Salı/Perşembe cron)
+  out: Otomatik taslaklar
+known_issues:
+- Does not generate images itself; writes shot lists / visual notes.

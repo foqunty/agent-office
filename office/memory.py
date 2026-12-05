@@ -1,0 +1,183 @@
+"""SQLite memory: tasks, traces, preferences, reminders, approvals, reports, ledger."""
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+import threading
+import time
+from pathlib import Path
+
+from .config import ROOT
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tasks (
+  id INTEGER PRIMARY KEY, created REAL, text TEXT, source TEXT, status TEXT,
+  plan TEXT, result TEXT, cost REAL DEFAULT 0, tokens_in INTEGER DEFAULT 0,
+  tokens_out INTEGER DEFAULT 0, latency REAL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS steps (
+  id INTEGER PRIMARY KEY, task_id INTEGER, ts REAL, agent TEXT, kind TEXT,
+  model TEXT, detail TEXT, tokens_in INTEGER DEFAULT 0, tokens_out INTEGER DEFAULT 0,
+  cost REAL DEFAULT 0, latency REAL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS prefs (key TEXT PRIMARY KEY, value TEXT, updated REAL);
+CREATE TABLE IF NOT EXISTS reminders (
+  id INTEGER PRIMARY KEY, created REAL, due TEXT, text TEXT, source TEXT, done INTEGER DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS approvals (
+  id INTEGER PRIMARY KEY, created REAL, task_id INTEGER, agent TEXT, tool TEXT,
+  args TEXT, status TEXT DEFAULT 'pending', decided REAL, result TEXT
+);
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY, ts REAL, agent TEXT, title TEXT, body TEXT
+);
+CREATE TABLE IF NOT EXISTS sched (key TEXT PRIMARY KEY, last_run REAL);
+"""
+
+
+class Memory:
+    def __init__(self, path: str | Path | None = None):
+        path = path or os.environ.get("OFFICE_DB") or ROOT / "memory" / "office.db"
+        self.path = str(path)
+        if self.path != ":memory:":
+            Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.RLock()
+        self._conn = sqlite3.connect(self.path, check_same_thread=False)
+        self._conn.row_factory = sqlite3.Row
+        with self._lock:
+            self._conn.executescript(SCHEMA)
+
+    # ---- low level -------------------------------------------------------
+    def _exec(self, sql: str, args: tuple = ()) -> sqlite3.Cursor:
+        with self._lock:
+            cur = self._conn.execute(sql, args)
+            self._conn.commit()
+            return cur
+
+    def _all(self, sql: str, args: tuple = ()) -> list[dict]:
+        with self._lock:
+            return [dict(r) for r in self._conn.execute(sql, args).fetchall()]
+
+    # ---- tasks & traces --------------------------------------------------
+    def new_task(self, text: str, source: str = "user") -> int:
+        return self._exec(
+            "INSERT INTO tasks(created,text,source,status) VALUES(?,?,?,?)",
+            (time.time(), text, source, "running"),
+        ).lastrowid
+
+    def finish_task(self, task_id: int, status: str, result: str, plan: dict | None = None) -> None:
+        agg = self._all(
+            "SELECT COALESCE(SUM(cost),0) c, COALESCE(SUM(tokens_in),0) ti, "
+            "COALESCE(SUM(tokens_out),0) tout FROM steps WHERE task_id=?",
+            (task_id,),
+        )[0]
+        created = self._all("SELECT created FROM tasks WHERE id=?", (task_id,))[0]["created"]
+        self._exec(
+            "UPDATE tasks SET status=?, result=?, plan=?, cost=?, tokens_in=?, tokens_out=?, latency=? WHERE id=?",
+            (status, result, json.dumps(plan or {}, ensure_ascii=False), agg["c"], agg["ti"],
+             agg["tout"], time.time() - created, task_id),
+        )
+
+    def step(self, task_id: int | None, agent: str, kind: str, detail: str, model: str = "",
+             tokens_in: int = 0, tokens_out: int = 0, cost: float = 0.0, latency: float = 0.0) -> None:
+        self._exec(
+            "INSERT INTO steps(task_id,ts,agent,kind,model,detail,tokens_in,tokens_out,cost,latency) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (task_id, time.time(), agent, kind, model, detail[:4000], tokens_in, tokens_out, cost, latency),
+        )
+
+    def tasks(self, limit: int = 50) -> list[dict]:
+        return self._all("SELECT * FROM tasks ORDER BY id DESC LIMIT ?", (limit,))
+
+    def task(self, task_id: int) -> dict | None:
+        rows = self._all("SELECT * FROM tasks WHERE id=?", (task_id,))
+        return rows[0] if rows else None
+
+    def steps(self, task_id: int) -> list[dict]:
+        return self._all("SELECT * FROM steps WHERE task_id=? ORDER BY id", (task_id,))
+
+    # ---- ledger ------------------------------------------------------------
+    def spend_since(self, since_ts: float) -> dict:
+        return self._all(
+            "SELECT COALESCE(SUM(cost),0) cost, COALESCE(SUM(tokens_in),0) tokens_in, "
+            "COALESCE(SUM(tokens_out),0) tokens_out, COUNT(*) calls FROM steps WHERE kind='llm' AND ts>=?",
+            (since_ts,),
+        )[0]
+
+    def agent_spend_today(self, agent: str) -> float:
+        t = time.localtime()
+        start = time.mktime((t.tm_year, t.tm_mon, t.tm_mday, 0, 0, 0, 0, 0, -1))
+        return float(self._all("SELECT COALESCE(SUM(cost),0) c FROM steps WHERE agent=? AND kind='llm' AND ts>=?",
+                               (agent, start))[0]["c"])
+
+    def month_spend(self) -> float:
+        t = time.localtime()
+        start = time.mktime((t.tm_year, t.tm_mon, 1, 0, 0, 0, 0, 0, -1))
+        return float(self.spend_since(start)["cost"])
+
+    def spend_by(self, field: str, since_ts: float = 0) -> list[dict]:
+        assert field in {"agent", "model"}
+        return self._all(
+            f"SELECT {field}, COUNT(*) calls, SUM(tokens_in) tokens_in, SUM(tokens_out) tokens_out, "
+            f"ROUND(SUM(cost),6) cost FROM steps WHERE kind='llm' AND ts>=? GROUP BY {field} ORDER BY cost DESC",
+            (since_ts,),
+        )
+
+    # ---- preferences (long-term memory) ----------------------------------
+    def set_pref(self, key: str, value: str) -> None:
+        self._exec("INSERT OR REPLACE INTO prefs(key,value,updated) VALUES(?,?,?)", (key, value, time.time()))
+
+    def prefs(self) -> dict[str, str]:
+        return {r["key"]: r["value"] for r in self._all("SELECT key,value FROM prefs ORDER BY key")}
+
+    # ---- reminders -------------------------------------------------------
+    def add_reminder(self, due: str, text: str, source: str = "") -> int:
+        return self._exec(
+            "INSERT INTO reminders(created,due,text,source) VALUES(?,?,?,?)", (time.time(), due, text, source)
+        ).lastrowid
+
+    def reminders(self, include_done: bool = False) -> list[dict]:
+        sql = "SELECT * FROM reminders" + ("" if include_done else " WHERE done=0") + " ORDER BY due"
+        return self._all(sql)
+
+    # ---- approvals -------------------------------------------------------
+    def request_approval(self, task_id: int | None, agent: str, tool: str, args: dict) -> int:
+        return self._exec(
+            "INSERT INTO approvals(created,task_id,agent,tool,args) VALUES(?,?,?,?,?)",
+            (time.time(), task_id, agent, tool, json.dumps(args, ensure_ascii=False)),
+        ).lastrowid
+
+    def approvals(self, status: str | None = "pending") -> list[dict]:
+        if status:
+            return self._all("SELECT * FROM approvals WHERE status=? ORDER BY id", (status,))
+        return self._all("SELECT * FROM approvals ORDER BY id DESC LIMIT 100")
+
+    def approval(self, approval_id: int) -> dict | None:
+        rows = self._all("SELECT * FROM approvals WHERE id=?", (approval_id,))
+        return rows[0] if rows else None
+
+    def decide_approval(self, approval_id: int, status: str, result: str = "") -> None:
+        self._exec(
+            "UPDATE approvals SET status=?, decided=?, result=? WHERE id=?",
+            (status, time.time(), result, approval_id),
+        )
+
+    # ---- reports ---------------------------------------------------------
+    def add_report(self, agent: str, title: str, body: str) -> int:
+        return self._exec(
+            "INSERT INTO reports(ts,agent,title,body) VALUES(?,?,?,?)", (time.time(), agent, title, body)
+        ).lastrowid
+
+    def reports(self, limit: int = 20, agent: str | None = None) -> list[dict]:
+        if agent:
+            return self._all("SELECT * FROM reports WHERE agent=? ORDER BY id DESC LIMIT ?", (agent, limit))
+        return self._all("SELECT * FROM reports ORDER BY id DESC LIMIT ?", (limit,))
+
+    # ---- scheduler state -------------------------------------------------
+    def last_run(self, key: str) -> float:
+        rows = self._all("SELECT last_run FROM sched WHERE key=?", (key,))
+        return rows[0]["last_run"] if rows else 0.0
+
+    def mark_run(self, key: str, ts: float | None = None) -> None:
+        self._exec("INSERT OR REPLACE INTO sched(key,last_run) VALUES(?,?)", (key, ts or time.time()))

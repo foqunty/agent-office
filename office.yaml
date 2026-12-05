@@ -1,0 +1,74 @@
+# Agent Office — global configuration
+# Change a model = change one line in agents/<name>/agent.yaml (format: provider/model)
+name: Agent Office
+monthly_budget_usd: 5          # overridden by OFFICE_MONTHLY_BUDGET_USD in .env
+budget_warn_ratio: 0.8         # accountant warns at 80%
+gm_report_cron: "0 */3 * * *"  # general manager gets a status report every 3 hours
+
+# Turn agents off without deleting them
+disabled_agents: []
+
+# Appended to every agent's fallback chain, so the office runs with zero paid keys
+free_chain:            # "grunt work" pool: free APIs first, then local models on the Mac
+  - groq/openai/gpt-oss-120b
+  - cerebras/gpt-oss-120b
+  - nvidia/openai/gpt-oss-120b
+  - cloudflare/@cf/openai/gpt-oss-120b
+  - zai/glm-4.5-flash
+  - sambanova/Meta-Llama-3.3-70B-Instruct
+  - gemini/gemini-3.5-flash-lite
+  - openrouter/openrouter/free
+  - ollama/${OLLAMA_MODEL}
+  - ollama/granite4:7b-a1b-h
+
+# Providers. kind=http → OpenAI-compatible /chat/completions; kind=cli → local subscription CLI
+providers:
+  openai:     {kind: http, base_url: https://api.openai.com/v1, key_env: OPENAI_API_KEY}
+  anthropic:  {kind: http, base_url: https://api.anthropic.com/v1, key_env: ANTHROPIC_API_KEY}
+  gemini:     {kind: http, base_url: https://generativelanguage.googleapis.com/v1beta/openai, key_env: GEMINI_API_KEY}
+  groq:       {kind: http, base_url: https://api.groq.com/openai/v1, key_env: GROQ_API_KEY}
+  openrouter: {kind: http, base_url: https://openrouter.ai/api/v1, key_env: OPENROUTER_API_KEY}
+  deepseek:   {kind: http, base_url: https://api.deepseek.com/v1, key_env: DEEPSEEK_API_KEY}
+  mistral:    {kind: http, base_url: https://api.mistral.ai/v1, key_env: MISTRAL_API_KEY}
+  cohere:     {kind: http, base_url: https://api.cohere.ai/compatibility/v1, key_env: COHERE_API_KEY}
+  ollama:     {kind: http, base_url: "${OLLAMA_HOST}/v1", key_env: null, local: true}
+  # extra free tiers (no card) — add the key to .env and they join the free chain automatically
+  cerebras:   {kind: http, base_url: https://api.cerebras.ai/v1, key_env: CEREBRAS_API_KEY}
+  nvidia:     {kind: http, base_url: https://integrate.api.nvidia.com/v1, key_env: NVIDIA_API_KEY}
+  cloudflare: {kind: http, base_url: "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1", key_env: CLOUDFLARE_API_TOKEN, requires_env: [CLOUDFLARE_ACCOUNT_ID]}
+  zai:        {kind: http, base_url: https://api.z.ai/api/paas/v4, key_env: ZAI_API_KEY}
+  sambanova:  {kind: http, base_url: https://api.sambanova.ai/v1, key_env: SAMBANOVA_API_KEY}
+  codex:      {kind: cli, command: codex, enable_env: USE_CODEX_CLI, company: openai}
+  gemini_cli: {kind: cli, command: gemini, enable_env: USE_GEMINI_CLI, company: google}
+  claude_cli: {kind: cli, command: claude, enable_env: USE_CLAUDE_CLI, company: anthropic}
+
+# USD per 1M tokens [input, output]. free: true → counted as $0 (free tier / subscription / local)
+# Prices checked 05.12.2026 — verify on the official pages before relying on them.
+pricing:
+  anthropic/claude-opus-5-5:      {in: 5.00, out: 25.00}
+  anthropic/claude-sonnet-5-5:    {in: 3.00, out: 15.00}
+  anthropic/claude-haiku-5-5:     {in: 0.10, out: 0.50}
+  openai/gpt-5.5:                 {in: 5.00, out: 30.00}
+  openai/gpt-5-mini:              {in: 0.25, out: 2.00}
+  openai/gpt-5-nano:              {in: 0.05, out: 0.40}
+  gemini/gemini-3.5-flash-lite:   {in: 0.30, out: 2.50, free: true}
+  gemini/gemini-3.8-flash:        {in: 0.75, out: 3.75, free: true}   # free tier
+  gemini/gemini-flash-latest:     {in: 0.75, out: 3.75, free: true}   # free tier
+  deepseek/deepseek-v4-pro:       {in: 0.66, out: 1.98}
+  mistral/mistral-large-latest:   {in: 0.50, out: 1.50}
+  groq/openai/gpt-oss-120b:       {in: 0, out: 0, free: true}
+  groq/qwen/qwen3.8-27b:          {in: 0, out: 0, free: true}
+  cohere/command-a-03-2025:       {in: 2.50, out: 10.00, free: true}  # trial key: free, rate limited
+  openrouter/openrouter/free:     {in: 0, out: 0, free: true}
+  codex/*:                        {in: 0, out: 0, free: true}   # ChatGPT/Codex subscription
+  gemini_cli/*:                   {in: 0, out: 0, free: true}   # Google AI subscription
+  claude_cli/*:                   {in: 0, out: 0, free: true}   # Claude subscription
+  ollama/*:                       {in: 0, out: 0, free: true}   # local
+  cerebras/*:                     {in: 0, out: 0, free: true}   # free tier
+  nvidia/*:                       {in: 0, out: 0, free: true}   # free tier
+  cloudflare/*:                   {in: 0, out: 0, free: true}   # 10k neurons/day free
+  zai/glm-4.5-flash:              {in: 0, out: 0, free: true}
+  sambanova/*:                    {in: 0, out: 0, free: true}   # free tier
+
+
+# MCP servers live in mcp/servers.yaml

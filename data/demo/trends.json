@@ -1,0 +1,29 @@
+[
+ {
+  "format": "POV + ekran kaydı",
+  "hook": "POV: 15 yapay zeka ajanım benim yerime çalışıyor",
+  "length_s": 18,
+  "cuts_per_10s": 6,
+  "sound": "trend lo-fi beat",
+  "example": "synthetic",
+  "views": "1.2M (synthetic)"
+ },
+ {
+  "format": "Önce / sonra",
+  "hook": "Ajansız sabahım vs ajanlı sabahım",
+  "length_s": 12,
+  "cuts_per_10s": 5,
+  "sound": "popüler geçiş sesi",
+  "example": "synthetic",
+  "views": "860K (synthetic)"
+ },
+ {
+  "format": "Hızlı tutorial (3 adım)",
+  "hook": "5 dakikada kendi AI ofisini kur",
+  "length_s": 25,
+  "cuts_per_10s": 4,
+  "sound": "voiceover",
+  "example": "synthetic",
+  "views": "540K (synthetic)"
+ }
+]

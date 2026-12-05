@@ -1,0 +1,47 @@
+name: github_scout
+role: Finds the best open-source repos similar to our projects and extracts what makes them good.
+model: groq/openai/gpt-oss-120b
+fallback:
+- gemini/gemini-3.5-flash-lite
+tools:
+- gh_search_repos
+- gh_repo_info
+- gh_readme
+- gh_tree
+- write_report
+- ask_colleague
+mcp:
+- github
+skills:
+- repo-karsilastirma
+needs_approval: []
+budget_usd_per_day: 0.5
+triggers:
+- cron: 0 9 * * 3
+  task: Find 5 highly starred repos similar to our agent office / workspace projects, note their best practices,
+    save with write_report.
+title: GitHub Scout
+department: R&D
+reports_to: code_comparator
+colleagues:
+- hf_scout
+- code_comparator
+keywords:
+- github
+- repo bul
+- benzer repo
+- açık kaynak
+- open source
+- yıldız
+- stars
+- örnek proje
+model_reason: Free, fast, good at tool calls; GitHub searches are many small steps.
+examples:
+- in: Multi-agent ofis repoları bul
+  out: 5 repo + öne çıkan pratikler
+- in: Pomodoro app için iyi örnekler
+  out: gh_search_repos + özet
+- in: (Çarşamba cron)
+  out: Haftalık repo keşif raporu
+known_issues:
+- 'Unauthenticated GitHub API: 10 searches/min; set GITHUB_TOKEN.'

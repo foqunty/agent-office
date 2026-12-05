@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Office</title>
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --line:#262b36; --text:#e7e9ee; --muted:#8b93a5; --accent:#f5a524; --ok:#3ecf8e; --warn:#f87171; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:16px 24px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:center; }
+  header h1 { font-size:18px; margin:0; } header h1 span { color:var(--accent); }
+  #budget { margin-left:auto; color:var(--muted); font-variant-numeric: tabular-nums; }
+  main { display:grid; grid-template-columns: 1.1fr 1fr; gap:16px; padding:16px 24px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 10px; }
+  form { display:flex; gap:8px; } input { flex:1; background:#0b0d11; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px; font-size:14px; }
+  button { background:var(--accent); color:#111; border:0; border-radius:8px; padding:8px 14px; font-weight:600; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
+  #answer { white-space:pre-wrap; margin-top:12px; color:var(--text); }
+  .dept { margin-bottom:10px; } .dept b { color:var(--accent); font-size:12px; }
+  .agents { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+  .agent { border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:12px; }
+  .agent small { display:block; color:var(--muted); }
+  .dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; background:var(--ok); }
+  .dot.off { background:var(--warn); }
+  table { width:100%; border-collapse:collapse; font-size:12px; } td, th { text-align:left; padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:500; } tr.task { cursor:pointer; } tr.task:hover { background:#1d212b; }
+  .muted { color:var(--muted); } .full { grid-column: 1 / -1; }
+  .approval { display:flex; gap:8px; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--line); }
+  code { font-size:11px; color:#c9d1e0; }
+</style>
+</head>
+<body>
+<header><h1>Agent <span>Office</span></h1><div id="budget">…</div></header>
+<main>
+  <section class="full">
+    <h2>Sekretere görev ver</h2>
+    <form id="ask"><input id="text" placeholder="ör. Perşembeki toplantıdan önce Selin'in son 3 mailini özetle, toplantı kayarsa ekibe haber ver" autocomplete="off"><button>Gönder</button></form>
+    <div id="answer" class="muted"></div>
+  </section>
+  <section><h2>Ofis · departmanlar</h2><div id="agents"></div></section>
+  <section><h2>Onay bekleyenler</h2><div id="approvals" class="muted">yok</div><h2 style="margin-top:16px">Son raporlar</h2><div id="reports" class="muted"></div></section>
+  <section class="full"><h2>Görev akışı</h2><table><thead><tr><th>#</th><th>Görev</th><th>Durum</th><th>Token</th><th>$</th><th>Süre</th></tr></thead><tbody id="tasks"></tbody></table></section>
+  <section class="full"><h2>Trace</h2><table><thead><tr><th>Ajan</th><th>Tür</th><th>Model</th><th>Token</th><th>$</th><th>sn</th><th>Detay</th></tr></thead><tbody id="trace"><tr><td colspan="7" class="muted">Bir göreve tıkla</td></tr></tbody></table></section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const get = (u) => fetch(u).then(r => r.json());
+async function load() {
+  const [agents, tasks, approvals, budget, reports] = await Promise.all(
+    ["/api/agents", "/api/tasks", "/api/approvals", "/api/budget", "/api/reports"].map(get));
+  $("#budget").textContent = `Bu ay $${budget.spent_this_month_usd.toFixed(4)} / $${budget.monthly_budget_usd} · kalan $${budget.remaining_usd.toFixed(4)} · ${budget.tokens_this_month.in + budget.tokens_this_month.out} token · ${budget.mode}`;
+  const depts = {};
+  agents.forEach(a => (depts[a.department] ??= []).push(a));
+  $("#agents").innerHTML = Object.entries(depts).map(([d, list]) => `<div class="dept"><b>${esc(d)}</b><div class="agents">${
+    list.map(a => `<div class="agent" title="${esc(a.role)}"><span class="dot ${a.active ? "" : "off"}"></span>${esc(a.title)}<small>${esc(a.active || "model yok")}</small></div>`).join("")}</div></div>`).join("");
+  $("#tasks").innerHTML = tasks.map(t => `<tr class="task" onclick="trace(${t.id})"><td>${t.id}</td><td>${esc(t.text.slice(0, 110))}</td><td>${esc(t.status)}</td><td>${(t.tokens_in || 0) + (t.tokens_out || 0)}</td><td>${(t.cost || 0).toFixed(5)}</td><td>${(t.latency || 0).toFixed(1)}s</td></tr>`).join("");
+  $("#approvals").innerHTML = approvals.length ? approvals.map(a => `<div class="approval"><div><b>#${a.id}</b> ${esc(a.agent)} → <code>${esc(a.tool)}</code><br><code>${esc(a.args.slice(0, 160))}</code></div><div><button onclick="decide('approve',${a.id})">Onayla</button> <button class="ghost" onclick="decide('reject',${a.id})">Reddet</button></div></div>`).join("") : "yok";
+  $("#reports").innerHTML = reports.slice(0, 4).map(r => `<div style="margin-bottom:8px"><b>${esc(r.agent)}</b> · ${esc(r.title)}<div class="muted">${esc(r.body.slice(0, 220))}</div></div>`).join("") || "henüz yok";
+}
+async function trace(id) {
+  const d = await get(`/api/task/${id}`);
+  $("#trace").innerHTML = d.steps.map(s => `<tr><td>${esc(s.agent)}</td><td>${esc(s.kind)}</td><td><code>${esc(s.model)}</code></td><td>${s.tokens_in + s.tokens_out}</td><td>${s.cost.toFixed(5)}</td><td>${s.latency.toFixed(1)}</td><td>${esc(s.detail.slice(0, 260))}</td></tr>`).join("");
+}
+async function decide(kind, id) { await fetch(`/api/${kind}/${id}`, {method: "POST"}); load(); }
+$("#ask").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = $("#text").value.trim(); if (!text) return;
+  $("#answer").textContent = "Sekreter çalışıyor…";
+  const r = await fetch("/api/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text})}).then(r => r.json());
+  $("#answer").textContent = `[${r.status}] ${r.agents.join(" → ")}\n\n${r.text}`;
+  load(); trace(r.task_id);
+});
+load(); setInterval(load, 5000);
+</script>
+</body>
+</html>

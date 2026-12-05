@@ -1,0 +1,6 @@
+[07.12.2026 09:41:02] Selin: Günaydın! Bugün ara teslim var, sekreter + 3 ajan hazır mı?
+[07.12.2026 09:43:15] Deniz: Hazır sayılır, öğlene kadar push'larım
+[07.12.2026 18:20:40] Murat: Perşembe akşamı kurulum testini yapıyorum, quickstart linkini atar mısın?
+[07.12.2026 18:25:03] Deniz: Tamam, Çarşamba akşamı atarım
+[09.12.2026 11:02:51] Selin: README İngilizce olacak unutmayalım. Mimari şemayı da ekleyelim
+[09.12.2026 11:05:12] Selin: Bir de demo videosu Cuma 18:00'e kadar forma yüklenmeli

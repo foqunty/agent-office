@@ -1,0 +1,49 @@
+name: hf_scout
+role: Finds the best models, datasets and Spaces on Hugging Face for our projects (e.g. Turkish models, small local
+  models).
+model: groq/qwen/qwen3.8-27b
+fallback:
+- gemini/gemini-3.5-flash-lite
+- nvidia/openai/gpt-oss-120b
+tools:
+- hf_search_models
+- hf_search_datasets
+- hf_search_spaces
+- hf_model_card
+- write_report
+- ask_colleague
+mcp: []
+skills:
+- repo-karsilastirma
+needs_approval: []
+budget_usd_per_day: 0.5
+triggers:
+- cron: 0 9 * * 1
+  task: 'Weekly digest: new popular Turkish / small local models and datasets relevant to our projects. Save with
+    write_report.'
+title: Hugging Face Scout
+department: R&D
+reports_to: code_comparator
+colleagues:
+- github_scout
+- code_comparator
+keywords:
+- hugging
+- huggingface
+- hf
+- model bul
+- dataset
+- veri seti
+- space
+- fine-tune
+- ft model
+model_reason: Many short API calls → fast free Qwen on Groq is ideal.
+examples:
+- in: Türkçe küçük bir instruct model bul
+  out: 3-5 model, lisans, boyut, link
+- in: Mail sınıflandırma için dataset
+  out: hf_search_datasets sonuçları
+- in: (Pazartesi cron)
+  out: Haftalık HF özeti
+known_issues:
+- Download counts are a popularity signal, not quality.

@@ -1,0 +1,25 @@
+# MCP servers the office connects to (started lazily, only when an agent that uses them runs).
+# Agents list the servers they use in agents/<name>/agent.yaml → mcp: [...]
+# ${ROOT} = repo folder, ${VAR} = value from .env
+servers:
+  filesystem:          # official server; sandboxed to the office data folder
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-filesystem@2.4.2", "${ROOT}/data"]
+    needs_approval: [write_file, edit_file, move_file]
+    untrusted: true
+  memory:              # official knowledge-graph memory (entities, relations, observations)
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-memory@2.2.3"]
+    env: {MEMORY_FILE_PATH: "${ROOT}/memory/knowledge-graph.jsonl"}
+    needs_approval: [delete_entities, delete_relations, delete_observations]
+    untrusted: false
+  thinking:            # official sequential-thinking server for step-by-step planning
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-sequential-thinking@2.2.1"]
+    untrusted: false
+  github:              # GitHub's remote MCP server (needs GITHUB_TOKEN)
+    url: https://api.githubcopilot.com/mcp/
+    headers: {Authorization: "Bearer ${GITHUB_TOKEN}"}
+    requires_env: GITHUB_TOKEN
+    allow_tools: [search_repositories, search_code, get_file_contents, list_commits, list_issues, list_pull_requests]
+    untrusted: true
