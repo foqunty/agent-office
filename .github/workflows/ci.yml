@@ -7,9 +7,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - uses: gitleaks/gitleaks-action@v2
+      - name: Scan the whole git history with gitleaks
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -R gitleaks/gitleaks -p '*_linux_x64.tar.gz' -O gitleaks.tgz
+          tar xzf gitleaks.tgz gitleaks
+          ./gitleaks git . --redact --verbose
 
   tests:
     runs-on: ubuntu-latest
