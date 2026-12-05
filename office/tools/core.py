@@ -31,7 +31,7 @@ def add_reminder(ctx, due: str, text: str, source: str = ""):
     return f"reminder #{rid} set for {due}"
 
 
-@tool("list_reminders", "List open reminders.")
+@tool("list_reminders", "List open reminders.", untrusted=True)
 def list_reminders(ctx):
     return ctx.memory.reminders() or "no open reminders"
 
@@ -72,7 +72,7 @@ def write_report(ctx, title: str, body: str):
 
 
 @tool("read_reports", "Read the latest reports written by agents.",
-      {"agent": S("optional agent name filter"), "limit": S("max reports", "integer")})
+      {"agent": S("optional agent name filter"), "limit": S("max reports", "integer")}, untrusted=True)
 def read_reports(ctx, agent: str = "", limit: int = 10):
     rows = ctx.memory.reports(limit=limit, agent=agent or None)
     return [{"agent": r["agent"], "title": r["title"], "body": r["body"][:1500]} for r in rows] or "no reports yet"
@@ -107,7 +107,10 @@ def ask_colleague(ctx, agent: str, request: str):
     ctx.memory.step(ctx.task_id, ctx.agent, "message", f"→ {agent}: {request[:300]}")
     office = ctx.extra["office"]
     result = Agent(target, office).run(f"Request from your colleague {me.title}: {request}", ctx.task_id,
-                                       depth=depth + 1, private=bool(ctx.extra.get("private")))
+                                       depth=depth + 1, private=bool(ctx.extra.get("private")),
+                                       tainted=bool(ctx.extra.get("tainted")))
+    if result.tainted:
+        ctx.extra["tainted"] = True
     if result.private:
         ctx.extra["private"] = True  # private data is now in this agent's context: no free models from here on
     ctx.memory.step(ctx.task_id, agent, "message", f"→ {ctx.agent}: {result.text[:300]}")

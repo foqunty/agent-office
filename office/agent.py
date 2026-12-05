@@ -31,6 +31,7 @@ class AgentResult:
     approvals: list[int] = field(default_factory=list)
     ok: bool = True
     private: bool = False   # True when private data (Gmail/WhatsApp) went into this answer
+    tainted: bool = False   # True when outside (untrusted) content went into this answer
 
 
 
@@ -74,7 +75,7 @@ class Agent:
         return "\n\n".join(parts)
 
     def run(self, task: str, task_id: int | None = None, context: str = "", depth: int = 0,
-            private: bool = False) -> AgentResult:
+            private: bool = False, tainted: bool = False) -> AgentResult:
         mem, router = self.office.memory, self.office.router
         names = self.tool_names()
         schemas = [REGISTRY[n].schema() for n in names]
@@ -82,7 +83,7 @@ class Agent:
         messages = [{"role": "system", "content": self.system_prompt()}, {"role": "user", "content": user}]
         ctx = ToolContext(memory=mem, router=router, cfg=self.office.cfg, agent=self.spec.name, task_id=task_id,
                           extra={"office": self.office, "depth": depth,
-                                 "private": private or self.spec.private, "tainted": False})
+                                 "private": private or self.spec.private, "tainted": tainted})
         approvals: list[int] = []
         last_model = ""
         for _ in range(MAX_STEPS):
@@ -96,7 +97,7 @@ class Agent:
                 mem.step(task_id, self.spec.name, "fallback", note, res.model)
             if not res.tool_calls:
                 return AgentResult(self.spec.name, res.text.strip(), res.model, approvals,
-                                   private=ctx.extra["private"])
+                                   private=ctx.extra["private"], tainted=ctx.extra["tainted"])
             native = res.model.split("/")[0] in self.office.cfg.providers and \
                 self.office.cfg.providers[res.model.split("/")[0]].get("kind") == "http"
             results = []
@@ -117,7 +118,8 @@ class Agent:
                 messages.append({"role": "user", "content": "\n\n".join(
                     f"[tool result: {c['name']}]\n{out[:12000]}" for c, out in results)})
         return AgentResult(self.spec.name, "Stopped: too many tool steps. Partial work is in the trace.",
-                           last_model, approvals, ok=False, private=ctx.extra["private"])
+                           last_model, approvals, ok=False, private=ctx.extra["private"],
+                           tainted=ctx.extra["tainted"])
 
     def _call_tool(self, ctx: ToolContext, call: dict, allowed: list[str], approvals: list[int]) -> str:
         name, args = call["name"], call.get("arguments") or {}

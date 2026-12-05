@@ -318,3 +318,30 @@ def test_filesystem_mcp_is_scoped_to_scratch_folders():
     roots = [a for a in spec["args"] if "${ROOT}" in a]
     assert roots and all(r.startswith(("${ROOT}/data/workspace", "${ROOT}/data/out")) for r in roots)
     assert "create_directory" in spec["needs_approval"]
+
+
+def test_taint_travels_to_downstream_steps(office, monkeypatch):
+    from office.agent import Agent, AgentResult
+    from office.secretary import Plan
+    real_run = Agent.run
+
+    def fake_run(self, task, task_id=None, context="", depth=0, private=False, tainted=False):
+        if self.spec.name == "gmail":  # pretend gmail read an outside mail
+            return AgentResult("gmail", "inbox digest", private=True, tainted=True)
+        return real_run(self, task, task_id, context, depth, private, tainted)
+    monkeypatch.setattr(Agent, "run", fake_run)
+    plan = Plan(steps=[{"id": 1, "agent": "gmail", "task": "inbox", "after": []},
+                       {"id": 2, "agent": "time_manager", "task": "plan", "after": [1]}])
+    _, second = office.secretary.execute(plan, office.memory.new_task("t", "test"), "t")
+    assert second.tainted and second.private
+
+
+def test_agent_run_starts_tainted_when_told(office):
+    from office.agent import Agent
+    res = Agent(office.cfg.agents["time_manager"], office).run("bugün ne var", tainted=True)
+    assert res.tainted
+
+
+def test_stored_reports_and_reminders_are_read_as_untrusted(office):
+    load_all()
+    assert REGISTRY["read_reports"].untrusted and REGISTRY["list_reminders"].untrusted

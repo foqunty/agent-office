@@ -127,9 +127,11 @@ class Secretary:
                 agent = Agent(self.office.cfg.agents[step["agent"]], self.office)
                 task = step["task"] if step["task"] == original else \
                     f"{step['task']}\n\n(User's original request, answer in its language: {original})"
-                private = any(done[d].private for d in step["after"] if d in done)
+                upstream = [done[d] for d in step["after"] if d in done]
+                private = any(r.private for r in upstream)
+                tainted = any(r.tainted for r in upstream)  # earlier agents' outside content travels with ctx
                 try:
-                    return step["id"], agent.run(task, task_id, ctx, private=private)
+                    return step["id"], agent.run(task, task_id, ctx, private=private, tainted=tainted)
                 except AllModelsFailed as exc:
                     self.office.memory.step(task_id, step["agent"], "error", str(exc)[:1000])
                     return step["id"], AgentResult(step["agent"], f"(no model available: {exc})", ok=False)
