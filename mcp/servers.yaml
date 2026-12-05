@@ -2,17 +2,17 @@
 # Agents list the servers they use in agents/<name>/agent.yaml → mcp: [...]
 # ${ROOT} = repo folder, ${VAR} = value from .env
 servers:
-  filesystem:          # official server; sandboxed to the office data folder
+  filesystem:          # official server; only the agents' scratch folders (never data/demo, .env or the repo)
     command: npx
-    args: ["-y", "@modelcontextprotocol/server-filesystem@2.4.2", "${ROOT}/data"]
-    needs_approval: [write_file, edit_file, move_file]
+    args: ["-y", "@modelcontextprotocol/server-filesystem@2.4.2", "${ROOT}/data/workspace", "${ROOT}/data/out"]
+    needs_approval: [write_file, edit_file, move_file, create_directory]
     untrusted: true
   memory:              # official knowledge-graph memory (entities, relations, observations)
     command: npx
     args: ["-y", "@modelcontextprotocol/server-memory@2.2.3"]
     env: {MEMORY_FILE_PATH: "${ROOT}/memory/knowledge-graph.jsonl"}
     needs_approval: [delete_entities, delete_relations, delete_observations]
-    untrusted: false
+    untrusted: true      # stored facts may come from outside content → treat as data
   thinking:            # official sequential-thinking server for step-by-step planning
     command: npx
     args: ["-y", "@modelcontextprotocol/server-sequential-thinking@2.2.1"]

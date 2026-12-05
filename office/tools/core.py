@@ -10,7 +10,11 @@ from . import S, tool
 @tool("remember", "Store a long-term user preference (e.g. 'no meetings Monday morning').",
       {"key": S("short key"), "value": S("the preference")}, ["key", "value"])
 def remember(ctx, key: str, value: str):
-    ctx.memory.set_pref(key, value)
+    from . import injection_flags
+    flags = injection_flags(f"{key} {value}")
+    if flags:
+        return f"refused: this looks like an instruction, not a preference ({', '.join(flags)})"
+    ctx.memory.set_pref(key[:80], value[:300])
     return f"saved preference {key!r}"
 
 
@@ -103,6 +107,8 @@ def ask_colleague(ctx, agent: str, request: str):
     ctx.memory.step(ctx.task_id, ctx.agent, "message", f"→ {agent}: {request[:300]}")
     office = ctx.extra["office"]
     result = Agent(target, office).run(f"Request from your colleague {me.title}: {request}", ctx.task_id,
-                                       depth=depth + 1)
+                                       depth=depth + 1, private=bool(ctx.extra.get("private")))
+    if result.private:
+        ctx.extra["private"] = True  # private data is now in this agent's context: no free models from here on
     ctx.memory.step(ctx.task_id, agent, "message", f"→ {ctx.agent}: {result.text[:300]}")
     return f"{target.title} says:\n{result.text}"

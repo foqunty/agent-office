@@ -68,16 +68,25 @@ def ig_list_drafts(ctx):
       {"input": S("video path"), "start": S("start seconds", "number"), "duration": S("seconds", "number"),
        "caption": S("text to burn on the video"), "output": S("output file name")}, ["input"])
 def video_edit(ctx, input: str, start: float = 0, duration: float = 15, caption: str = "", output: str = ""):
+    from .files import safe_path
+    if ":" in input.split("/")[0] or "://" in input:
+        return "error: input must be a local file path (no URLs or ffmpeg protocols)"
+    src = safe_path(input)  # only inside the agent read roots (data/ by default)
+    renders = (POSTS / "renders").resolve()
+    name = Path(output).name if output else f"reel-{int(time.time())}.mp4"
+    if not name or name.startswith("."):
+        return "error: invalid output file name"
+    out = (renders / name).with_suffix(".mp4")
+    if out.parent != renders:
+        return "error: output must stay in the renders folder"
     if not shutil.which("ffmpeg"):
         return "ffmpeg is not installed (brew install ffmpeg). Edit plan saved only."
-    src = Path(input).expanduser()
-    out = POSTS / "renders" / (output or f"reel-{int(time.time())}.mp4")
     out.parent.mkdir(parents=True, exist_ok=True)
     vf = "crop=ih*9/16:ih,scale=1080:1920"
     if caption:
         safe = caption.replace("'", "").replace(":", " ")[:80]
         vf += f",drawtext=text='{safe}':fontcolor=white:fontsize=64:box=1:boxcolor=black@0.5:x=(w-tw)/2:y=h*0.8"
-    cmd = ["ffmpeg", "-y", "-ss", str(start), "-t", str(duration), "-i", str(src), "-vf", vf, "-c:a", "copy", str(out)]
+    cmd = ["ffmpeg", "-y", "-ss", str(start), "-t", str(duration), "-protocol_whitelist", "file", "-i", str(src), "-vf", vf, "-c:a", "copy", str(out)]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     return f"rendered {out.relative_to(ROOT)}" if proc.returncode == 0 else f"ffmpeg failed: {proc.stderr[-300:]}"
 

@@ -15,6 +15,7 @@ import queue
 import shutil
 import subprocess
 import threading
+from pathlib import Path
 import urllib.error
 import urllib.request
 
@@ -153,6 +154,9 @@ class MCPServer:
             self.transport = HttpTransport(_expand(self.spec["url"]), headers)
         else:
             args = [_expand(a) for a in self.spec.get("args", [])]
+            for a in args:  # sandbox folders inside data/ may not exist on a fresh clone
+                if a.startswith(str(ROOT / "data") + "/"):
+                    Path(a).mkdir(parents=True, exist_ok=True)
             env = {k: _expand(v) for k, v in (self.spec.get("env") or {}).items()}
             self.transport = StdioTransport(self.spec["command"], args, env)
         init = self.transport.request({"jsonrpc": "2.0", "id": self._next(), "method": "initialize", "params": {

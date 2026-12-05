@@ -11,8 +11,8 @@ tracing and untrusted-content rules as built-in tools.
 
 | Server | Source | Tools | Used by | Approval needed for |
 |---|---|---|---|---|
-| `filesystem` | `@modelcontextprotocol/server-filesystem` (sandbox: `data/`) | 16 (read/write/search/list) | tech_lead, frontend, backend, code_comparator, time_manager | write_file, edit_file, move_file |
-| `memory` | `@modelcontextprotocol/server-memory` (`memory/knowledge-graph.jsonl`) | 9 (entities, relations, observations) | general_manager, accountant, time_manager, marketing_manager, gmail | delete_* |
+| `filesystem` | `@modelcontextprotocol/server-filesystem` (sandbox: `data/workspace`, `data/out`) | 16 (read/write/search/list) | tech_lead, frontend, backend, code_comparator, time_manager | write_file, edit_file, move_file, create_directory |
+| `memory` | `@modelcontextprotocol/server-memory` (`memory/knowledge-graph.jsonl`) | 9 (entities, relations, observations) | general_manager, accountant, time_manager, marketing_manager, gmail | delete_*; any write after reading outside content |
 | `thinking` | `@modelcontextprotocol/server-sequential-thinking` | 1 (step-by-step reasoning) | general_manager, tech_lead, code_comparator | – |
 | `github` | GitHub remote MCP `https://api.githubcopilot.com/mcp/` (needs `GITHUB_TOKEN`) | 6 read-only (search repos/code, files, commits, issues, PRs) | github_scout, code_comparator, tech_lead | – (read-only allowlist) |
 

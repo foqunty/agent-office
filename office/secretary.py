@@ -127,8 +127,9 @@ class Secretary:
                 agent = Agent(self.office.cfg.agents[step["agent"]], self.office)
                 task = step["task"] if step["task"] == original else \
                     f"{step['task']}\n\n(User's original request, answer in its language: {original})"
+                private = any(done[d].private for d in step["after"] if d in done)
                 try:
-                    return step["id"], agent.run(task, task_id, ctx)
+                    return step["id"], agent.run(task, task_id, ctx, private=private)
                 except AllModelsFailed as exc:
                     self.office.memory.step(task_id, step["agent"], "error", str(exc)[:1000])
                     return step["id"], AgentResult(step["agent"], f"(no model available: {exc})", ok=False)
@@ -148,7 +149,8 @@ class Secretary:
                 res = self.office.router.complete(self.spec.chain, [
                     {"role": "system", "content": "SECRETARY_MERGE\nCombine the agents' results into ONE clear answer "
                                                   "for the user, in the user's language. Keep facts exactly, no new numbers. Mention who did what briefly."},
-                    {"role": "user", "content": f"User task: {text}\n\n{joined}"}])
+                    {"role": "user", "content": f"User task: {text}\n\n{joined}"}],
+                    private=any(r.private for r in results))
                 self.office.memory.step(task_id, "secretary", "llm", f"merge: {res.text[:300]}", res.model,
                                         res.tokens_in, res.tokens_out, res.cost, res.latency)
                 for note in res.tried:
