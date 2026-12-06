@@ -55,6 +55,8 @@ keywords:
 - calendar
 - meeting
 - schedule
+- conflict
+- reschedule
 model_reason: Nemotron 3 Ultra scored 100% on calendar planning in the benchmark and is free on NVIDIA; Gemini 4
   Neon (subscription) is the first fallback, also 100% on calendar.
 examples:

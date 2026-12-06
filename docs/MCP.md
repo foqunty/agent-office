@@ -48,4 +48,4 @@ claude mcp add agent-office -- "$(pwd)/.venv/bin/python" -m office mcp
   }
 }
 ```
-Then ask Claude: *"sekretere_gorev_ver: Perşembeki toplantıdan önce Selin'in son 3 mailini özetle"*.
+Then ask Claude: *"sekretere_gorev_ver: Perşembeki toplantıdan önce Emma'nın son 3 mailini özetle"*.

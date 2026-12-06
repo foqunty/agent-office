@@ -17,7 +17,7 @@ git clone https://github.com/foqunty/agents-workflow.git && cd agents-workflow
 make demo        # installs, opens http://localhost:8765 with mock models and synthetic data (no keys)
 ```
 
-Or `docker compose up` for the same demo. Then type: *"Perşembe günkü çakışmayı çöz ve Selin'e cevap taslağı hazırla."*
+Or `docker compose up` for the same demo. Then type: *"Resolve Thursday's conflict and draft a reply to Emma."*
 
 Real use: put any keys you have in `.env` (all optional), run `make up`, and check `make models` to see which model each agent really gets.
 

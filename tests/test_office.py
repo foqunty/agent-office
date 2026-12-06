@@ -70,7 +70,7 @@ def test_gmail_is_claude_only():
 
 
 def test_multi_agent_routing(office):
-    ans = office.ask("Perşembeki toplantıdan önce Selin'in son 3 mailini özetle, toplantı kayarsa ekibe haber ver")
+    ans = office.ask("Perşembeki toplantıdan önce Emma'nın son 3 mailini özetle, toplantı kayarsa ekibe haber ver")
     assert ans.status == "done"
     assert {"gmail", "time_manager"} <= set(ans.agents)
     kinds = {s["kind"] for s in office.memory.steps(ans.task_id)}

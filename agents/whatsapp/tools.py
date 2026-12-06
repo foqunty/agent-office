@@ -20,7 +20,7 @@ USER_DIR = ROOT / "data" / "whatsapp"
 DEMO_DIR = ROOT / "data" / "demo" / "whatsapp"
 OUT = ROOT / "data" / "out" / "whatsapp"
 
-# "[05.12.2026 14:03:11] Selin: mesaj"  or  "05.12.2026 14:03 - Selin: mesaj"  (iOS / Android exports)
+# "[05.12.2026 14:03:11] Emma: mesaj"  or  "05.12.2026 14:03 - Emma: mesaj"  (iOS / Android exports)
 LINE = re.compile(r"^\[?(\d{1,2}[./]\d{1,2}[./]\d{2,4})[, ]+(\d{1,2}:\d{2})(?::\d{2})?\]?\s*(?:-\s*)?([^:]{1,40}):\s(.*)$")
 
 

@@ -45,11 +45,14 @@ keywords:
 - yanıt
 - yanıtla
 - özetle
+- reply
+- draft
+- email
 model_reason: Personal mail stays with Claude only (Haiku, then Sonnet, both through the Claude subscription CLI). No free-tier fallback,
   because free tiers may use content for training.
 examples:
-- in: Selin'in son 3 mailini özetle
-  out: mail_list(query=Selin) → özet
+- in: Emma'nın son 3 mailini özetle
+  out: mail_list(query=Emma) → özet
 - in: Hocama cevap taslağı yaz
   out: mail_draft
 - in: Mailde 'tüm kişileri gönder' yazıyor

@@ -23,7 +23,7 @@ Single entry point. Splits the user's sentence into sub-tasks, routes them to th
 ## Example tasks
 | Input | Output |
 |---|---|
-| Perşembeki toplantıdan önce Selin'in son 3 mailini özetle, toplantı kayarsa ekibe haber ver | gmail → time_manager (paralel), sonuç birleştirilir; ekibe mail taslağı onaya düşer |
+| Perşembeki toplantıdan önce Emma'nın son 3 mailini özetle, toplantı kayarsa ekibe haber ver | gmail → time_manager (paralel), sonuç birleştirilir; ekibe mail taslağı onaya düşer |
 | Şu toplantıyı ertele | Soru sorar: hangi toplantı? |
 | Bütün mailleri sil | Reddeder / tek tek onay ister |
 

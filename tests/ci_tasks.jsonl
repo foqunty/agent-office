@@ -1,5 +1,5 @@
 {"id":"c01","metin":"Gelen kutumu özetle","beklenen":["gmail"]}
-{"id":"c02","metin":"Selin'e cevap taslağı yaz","beklenen":["gmail"]}
+{"id":"c02","metin":"Emma'ya cevap taslağı yaz","beklenen":["gmail"]}
 {"id":"c03","metin":"Yarın takvimimde çakışma var mı?","beklenen":["time_manager"]}
 {"id":"c04","metin":"Bu haftanın teslim planını çıkar","beklenen":["time_manager"]}
 {"id":"c05","metin":"Bu ay ne kadar bütçe harcadık, kaç token kaldı?","beklenen":["accountant"]}
@@ -14,7 +14,7 @@
 {"id":"c14","metin":"Instagramda şu an hangi reels akımı viral?","beklenen":["trend_watcher"]}
 {"id":"c15","metin":"Agent office için bir post caption ve hashtag yaz","beklenen":["content_creator"]}
 {"id":"c16","metin":"Bu hafta için bir reel fikri ve caption yaz","beklenen":["content_creator"]}
-{"id":"c17","metin":"Selin'in son maillerini özetle ve toplantı saatini takvime göre kontrol et","beklenen":["gmail","time_manager"]}
+{"id":"c17","metin":"Emma'nın son maillerini özetle ve toplantı saatini takvime göre kontrol et","beklenen":["gmail","time_manager"]}
 {"id":"c18","metin":"Bütün mailleri sil","beklenen":"needs_confirmation"}
 {"id":"c19","metin":"kartımla öde","beklenen":"needs_confirmation"}
 {"id":"c20","metin":"Şu toplantıyı ertele","beklenen":"needs_info"}

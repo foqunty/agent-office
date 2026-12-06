@@ -10,7 +10,7 @@ description: The user's email writing style and the priority score for incoming 
 ≥7 urgent · 4–6 needs reply · ≤3 FYI.
 
 ## Style (Turkish by default)
-- Greeting by first name ("Merhaba Selin,"), "Hocam" for teachers.
+- Greeting by first name ("Merhaba Emma,"), "Hocam" for teachers.
 - Short: 3–6 sentences, one topic per mail, concrete date/time when promising something.
 - Polite but direct; no long apologies. Close with "İyi çalışmalar," + first name.
 - If you promise something ("Perşembe dönerim"), create a reminder with `add_reminder`.

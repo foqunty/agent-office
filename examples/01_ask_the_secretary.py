@@ -14,6 +14,6 @@ os.environ.setdefault("OFFICE_DB", ":memory:")
 from office.core import Office  # noqa: E402
 
 office = Office()
-answer = office.ask("Perşembe günkü çakışmayı çöz ve Selin'e cevap taslağı hazırla")
+answer = office.ask("Resolve Thursday's conflict and draft a reply to Emma.")
 print(f"status: {answer.status}  task #{answer.task_id}  agents: {', '.join(answer.agents)}")
 print(answer.text)

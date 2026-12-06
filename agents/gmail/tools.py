@@ -3,7 +3,7 @@ import re
 
 from office.tools import S, tool
 
-VIP = re.compile(r"(hoca|mentor|selin|murat|nexa|prof|teacher|manager)", re.I)
+VIP = re.compile(r"(hoca|mentor|emma|murat|nexa|prof|teacher|manager)", re.I)
 DEADLINE = re.compile(r"(bugün|yarın|pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar|\d{1,2}[:.]\d{2}|deadline|teslim|son gün)", re.I)
 PROMO = re.compile(r"(indirim|kampanya|unsubscribe|abonelik|newsletter|%\d+)", re.I)
 AUTO = re.compile(r"(no-?reply|mailer-daemon|notifications?@)", re.I)
