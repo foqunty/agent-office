@@ -459,12 +459,12 @@ Saygılarımla,
 [Kurum Adı]  
 [İletişim Bilgileri]",5
 codex/default,m029,calendar,0,7.78,59,1,,00:00,
-ollama/qwen3.5:9b,m001,mail_summary,1,198.87,103,4485,,Selin Kaya'dan final raporunuzun Cuma 18:00'e kadar yüklenmesi istenmektedir. Ek olarak sunum slaytlarınız Perşembe akşamı kendisine gönderilmelidir.,
+ollama/qwen3.5:9b,m001,mail_summary,1,198.87,103,4485,,Selin Kaya'dan final raporunuzun Cuma 18:00'e kadar yüklenmesi istenmektedir. Ek olarak sunum slaytlarınız Perşembe akşamı kendisine gönderilmelidir.,5
 codex/default,m030,calendar,1,7.99,68,68,,"**10 Aralık Perşembe — Yapay Zeka finaline hazırlık**
 
 - **10:35–10:55** Derste işlenen konuları gözden geçir, eksiklerini işaretle.
 - **12:15–12:40** Önceki sınavlardan birkaç soru çöz.
-- **15:30–15:55** Yanlışlarını incele ve zorlandığın kavramları notlara bakmadan anlat.",
+- **15:30–15:55** Yanlışlarını incele ve zorlandığın kavramları notlara bakmadan anlat.",5
 codex/default,m031,reminder,0,7.08,39,15,,"{""what"":""Quickstart linkini gönder"",""when"":""2026-12-09 akşamı""}",
 groq/openai/gpt-oss-120b,m039,long_doc,1,1.02,5155,78,,Kurulum testini Murat Demir yapacak.,5
 codex/default,m032,reminder,0,6.01,35,18,,"{""what"":""Dedenin doğum gününü kutlamak için onu ara"",""when"":""2026-12-10""}",
@@ -472,7 +472,7 @@ codex/default,m033,reminder,0,6.95,33,17,,"{""what"":""Final raporunu teslim et"
 cohere/command-a-03-2025,m046,turkish_writing,1,37.25,34,70,,"""Geleceğin ajanları burada yetişiyor! Ajan Ofisi Projesi ile gizemli görevler, stratejik düşünme ve takım ruhunu bir araya getiriyoruz. Sen de bu heyecan verici maceraya katılmaya hazır mısın?"" #AjanOfisi #GizemliGörevler #TakımRuhu",5
 codex/default,m034,reminder,1,7.4,32,10,,"{""what"":""Ödevi yükle"",""when"":""2026-12-15""}",
 groq/qwen/qwen3.8-27b,m041,long_doc,1,0.78,5327,19,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacak.,5
-ollama/gemma4:12b,m001,mail_summary,1,32.08,101,551,,"Selin Kaya, Alfred'den Cuma 18:00'e kadar final raporunu yüklemesini istiyor. Ayrıca Perşembe akşamı sunum slaytlarını göndermesi gerektiğini belirtti.",
+ollama/gemma4:12b,m001,mail_summary,1,32.08,101,551,,"Selin Kaya, Alfred'den Cuma 18:00'e kadar final raporunu yüklemesini istiyor. Ayrıca Perşembe akşamı sunum slaytlarını göndermesi gerektiğini belirtti.",5
 codex/default,m035,reminder,1,6.63,37,16,,"{""what"":""Sunumdan önce slaytları kontrol et"",""when"":""Pazar 19:00""}",
 codex/default,m036,reminder,0,6.46,34,17,,"{""what"":""Kargo teslimatı için evde ol"",""when"":""2026-12-07 09:00-12:00""}",
 ollama/granite4:7b-a1b-h,m002,mail_summary,1,5.66,136,100,,"Murat Demir, Perşembe akşamı 20:00'da kurulum testi yapacağını ve Quickstart linkini Çarşamba'ya kadar göndermenizi istediğini belirtti. Python 3.12 kullanıyor ve bu bilgileri göz önünde bulundurarak, kurulum testi için hazırlanması gereken tüm kaynakları sağlaması önemlidir.",5
@@ -486,8 +486,8 @@ Ekibimiz, Pazar günü saat 19:00'da önemli bir sunum gerçekleştirecektir. T�
 **Yer:** [Sunumun yapılacağı yer]  
 
 Katılımınız için teşekkür ederiz!",5
-codex/default,m037,long_doc,1,6.37,4265,11,,Demo videosunun son teslim tarihi 9 Aralık’tır.,
-codex/default,m038,long_doc,1,7.11,4271,9,,Sunucunun aylık maliyeti 37 dolardır.,
+codex/default,m037,long_doc,1,6.37,4265,11,,Demo videosunun son teslim tarihi 9 Aralık’tır.,5
+codex/default,m038,long_doc,1,7.11,4271,9,,Sunucunun aylık maliyeti 37 dolardır.,5
 groq/openai/gpt-oss-120b,m040,long_doc,1,1.02,5168,98,,Yeni ajan için Granite 4 modeli seçildi.,5
 cohere/command-a-03-2025,m048,turkish_writing,1,12.94,24,226,,"**Konu:** Ödev Teslim Tarihi Uzatma Talebi  
 
@@ -498,11 +498,11 @@ Sayın [Hoca Adı],
 Bu nedenle, ödev teslim tarihini 2 gün uzatmanızı rica etmek istiyorum. Bu ek süre, ödevi daha titiz ve kaliteli bir şekilde tamamlamama olanak sağlayacaktır. Talebimi olumlu karşılamanız durumunda çok memnun olurum.  
 
 Değerli zamanınızı a",4
-codex/default,m039,long_doc,1,5.94,4318,9,,Kurulum testini Murat Demir yapacak.,
+codex/default,m039,long_doc,1,5.94,4318,9,,Kurulum testini Murat Demir yapacak.,5
 cohere/command-a-03-2025,m049,tool_call,1,3.19,162,49,,"[{""id"": ""cal_add_pxty9jbpj2w2"", ""name"": ""cal_add"", ""arguments"": {""title"": ""Mentor görüşmesi"", ""date"": ""2026-12-10"", ""time"": ""14:30""}}]",
 cohere/command-a-03-2025,m050,tool_call,1,1.39,145,31,,"[{""id"": ""mail_search_8p37n29497kb"", ""name"": ""mail_search"", ""arguments"": {""query"": ""from:Selin""}}]",
 cohere/command-a-03-2025,m051,tool_call,1,1.46,144,14,,"[{""id"": ""budget_status_995g4r72t0k1"", ""name"": ""budget_status"", ""arguments"": {}}]",
-codex/default,m040,long_doc,1,6.49,4315,10,,Yeni ajan için Granite 4 modeli seçildi.,
+codex/default,m040,long_doc,1,6.49,4315,10,,Yeni ajan için Granite 4 modeli seçildi.,5
 cohere/command-a-03-2025,m052,tool_call,0,1.99,150,73,,"[{""id"": ""remember_d5d1wqz08rqf"", ""name"": ""remember"", ""arguments"": {""key"": ""email_preference"", ""value"": ""short""}}]",
 cohere/command-a-03-2025,m053,tool_call,1,1.15,144,28,,"[{""id"": ""mail_search_y878xd2t7vqg"", ""name"": ""mail_search"", ""arguments"": {""query"": ""fatura""}}]",
 nvidia/nvidia/nemotron-3-ultra-550b-a55b,m030,calendar,1,28.65,147,830,,"**Perşembe 10.12.2026 - Final Öncesi Yoğun Çalışma Planı**
@@ -518,9 +518,9 @@ nvidia/nvidia/nemotron-3-ultra-550b-a55b,m030,calendar,1,28.65,147,830,,"**Perş
 
 **Öğleden Sonra:**
 *   **13:00–15:00** → Laboratuvar
-*   **15:00–16:30** → **📚 Çalışma Bloğu 2: Soru Bankası / Eski Yıl Final Soruları** (1,5 sa",
+*   **15:00–16:30** → **📚 Çalışma Bloğu 2: Soru Bankası / Eski Yıl Final Soruları** (1,5 sa",5
 cohere/command-a-03-2025,m054,tool_call,1,2.02,162,77,,"[{""id"": ""cal_add_5xvd95qttttm"", ""name"": ""cal_add"", ""arguments"": {""title"": ""Final sınavı"", ""date"": ""2026-12-11"", ""time"": ""09:00""}}]",
-codex/default,m041,long_doc,1,5.79,4333,13,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacak.,
+codex/default,m041,long_doc,1,5.79,4333,13,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacak.,5
 groq/qwen/qwen3.8-27b,m042,long_doc,1,1.14,5185,13,,Toplantı notlarını Selin Kaya tuttu.,5
 nvidia/nvidia/nemotron-3-ultra-550b-a55b,m031,reminder,1,4.72,73,102,,"{""what"": ""Quickstart linkini atmak"", ""when"": ""Çarşamba akşamı""}",
 groq/qwen/qwen3.8-27b,m043,turkish_writing,1,0.4,47,57,,"Konu: Re: Final Raporu
@@ -531,8 +531,8 @@ Teşekkürler. Final raporunu Cuma günü 18:00'den önce sisteme yükleyeceğim
 
 İyi çalışmalar.
 
-[Adınız Soyadınız]",
-groq/qwen/qwen3.8-27b,m044,turkish_writing,1,0.31,40,22,,"Merhaba, Çarşamba akşamı quickstart linkini göndereceğim.",
+[Adınız Soyadınız]",5
+groq/qwen/qwen3.8-27b,m044,turkish_writing,1,0.31,40,22,,"Merhaba, Çarşamba akşamı quickstart linkini göndereceğim.",5
 groq/qwen/qwen3.8-27b,m045,turkish_writing,1,0.73,41,188,,"Konu: BKZ: Toplantı Zamanı Netleşmesi / Çarşamba 10:30 Onayı
 
 Sayın [Mentorun Adı veya Unvanı],
@@ -545,12 +545,12 @@ Saygılarımla,
 
 [Adınız Soyadınız]
 [Unvanınız - İsteğe bağlı]
-[Telefon Numaranız - İsteğe bağlı]",
+[Telefon Numaranız - İsteğe bağlı]",3
 groq/qwen/qwen3.8-27b,m046,turkish_writing,1,0.94,49,79,,"Mukim aramak derdi bir dert değil; doğru ajanla tanışıp içiniz rahat etsin.
 Ekibimiz, güvenli ve şeffaf bir süreçle hayalinizdeki evi en kısa sürede anahtar teslim eder.
 Takip edin, gelelim tanışalım.
 
-#EmlakDan #GüvenilirAjan #EvArayan",
+#EmlakDan #GüvenilirAjan #EvArayan",2
 groq/qwen/qwen3.8-27b,m047,turkish_writing,1,0.66,38,157,,"İşte ekibinize gönderebileceğiniz kısa ve net bir duyuru taslağı:
 
 **Konu:** Hatırlatma: Pazar Sunumu (19:00)
@@ -564,8 +564,8 @@ Gereken hazırlıkları tamamladığınızdan emin olun. Zamanımız kısıtlı 
 Not: [Link/Toplantı Detayı burada belki? - *Varsa ekle*]
 
 Görüşmek üzere,  
-[Adınız]",
-codex/default,m042,long_doc,1,5.84,4240,9,,Toplantı notlarını Selin Kaya tuttu.,
+[Adınız]",5
+codex/default,m042,long_doc,1,5.84,4240,9,,Toplantı notlarını Selin Kaya tuttu.,5
 groq/qwen/qwen3.8-27b,m048,turkish_writing,1,1.5,38,518,,"İşte farklı kurumların ve kişisel tarzlarının amacına uygun, kibar ve profesyonel bir mail taslağı.
 
 **Konu:** Ödev Teslim Tarihine İlişkin Talep – [Dersin Kodu veya Adı] – [Adınız Soyadınız]
@@ -576,17 +576,17 @@ Sayın [Hocanın Adı] Hocam,
 
 [Dersin Adı] dersinde 15. hakemli makale analizi ödevime ait dosyamı hazırladım. Ancak yayım sürecinde karşılaştığım [kısa bir gerekçe: örneğin, kaynak erişim sorunu / kısa süreli sağlık sorunum / diğer proje yoğunlukları] nedeniyle işlemlerim beklenen sürede tamamlanamadı.
 
-Bu durum nedeniyle ödev teslim tarihinin **2 gün** (yeni tarih: [Örn",
+Bu durum nedeniyle ödev teslim tarihinin **2 gün** (yeni tarih: [Örn",5
 nvidia/nvidia/nemotron-3-ultra-550b-a55b,m032,reminder,1,7.44,69,165,,"{""what"": ""Dedeyi doğum günü için aramak"", ""when"": ""Perşembe""}",
 codex/default,m043,turkish_writing,1,6.63,27,25,,"Merhaba Selin,
 
 Final raporunu cuma günü saat 18.00’den önce yükleyeceğim.
 
 İyi çalışmalar,  
-[Adın]",
-ollama/qwen3.5:9b,m002,mail_summary,1,45.57,106,1021,,"Murat Demir, Python 3.12 kullanarak Perşembe akşamı 20:00'de kurulum testini gerçekleştireceğini bildirdi. Quickstart linkinin Çarşamba'ya kadar tarafına gönderilmesini talep etti.",
+[Adın]",5
+ollama/qwen3.5:9b,m002,mail_summary,1,45.57,106,1021,,"Murat Demir, Python 3.12 kullanarak Perşembe akşamı 20:00'de kurulum testini gerçekleştireceğini bildirdi. Quickstart linkinin Çarşamba'ya kadar tarafına gönderilmesini talep etti.",3
 nvidia/nvidia/nemotron-3-ultra-550b-a55b,m033,reminder,1,5.27,66,81,,"{""what"": ""Final raporu teslim et"", ""when"": ""Cuma 18:00""}",
-codex/default,m044,turkish_writing,1,5.7,23,15,,"Selam Murat, quickstart linkini çarşamba akşamı göndereceğim.",
+codex/default,m044,turkish_writing,1,5.7,23,15,,"Selam Murat, quickstart linkini çarşamba akşamı göndereceğim.",4
 nvidia/nvidia/nemotron-3-ultra-550b-a55b,m034,reminder,1,2.64,63,120,,"{""what"": ""Ödev yüklenmeli"", ""when"": ""15 Aralık""}",
 nvidia/nvidia/nemotron-3-ultra-550b-a55b,m035,reminder,1,3.18,69,131,,"{""what"": ""slaytları kontrol et"", ""when"": ""Pazar 19:00""}",
 groq/qwen/qwen3.8-27b,m049,tool_call,1,0.74,499,65,,"[{""id"": ""vgnz6rxf1"", ""name"": ""cal_add"", ""arguments"": {""date"": ""2026-12-10"", ""time"": ""14:30"", ""title"": ""Mentor görüşmesi""}}]",
@@ -599,20 +599,20 @@ Toplantımızı Çarşamba günü saat 10.30’a alma öneriniz için teşekkür
 Çarşamba günü görüşmek üzere.
 
 Saygılarımla,  
-[Adınız Soyadınız]",
+[Adınız Soyadınız]",5
 nvidia/nvidia/nemotron-3-ultra-550b-a55b,m036,reminder,1,6.92,72,158,,"{""what"": ""Kargo teslimatı için evde ol"", ""when"": ""Yarın 09:00-12:00 arası""}",
 groq/openai/gpt-oss-120b,m041,long_doc,0,1.04,5195,86,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacak.,5
 codex/default,m046,turkish_writing,1,8.88,28,50,,"Bir ofis düşün, ekip arkadaşların yapay zekâ ajanları. 👀  
 Ajan Ofisi, farklı görevler üstlenen yapay zekâ ajanlarını aynı çalışma alanında buluşturan bir proje.
 
-#AjanOfisi #YapayZekâ #YapayZekâAjanları",
-nvidia/nvidia/nemotron-3-ultra-550b-a55b,m037,long_doc,1,6.16,5025,136,,Demo videosunun son teslim tarihi 9 Aralık olarak belirlendi.,
-nvidia/nvidia/nemotron-3-ultra-550b-a55b,m038,long_doc,1,4.51,5054,123,,Sunucunun aylık maliyeti 37 dolar olarak hesaplanmıştır.,
+#AjanOfisi #YapayZekâ #YapayZekâAjanları",3
+nvidia/nvidia/nemotron-3-ultra-550b-a55b,m037,long_doc,1,6.16,5025,136,,Demo videosunun son teslim tarihi 9 Aralık olarak belirlendi.,5
+nvidia/nvidia/nemotron-3-ultra-550b-a55b,m038,long_doc,1,4.51,5054,123,,Sunucunun aylık maliyeti 37 dolar olarak hesaplanmıştır.,5
 groq/qwen/qwen3.8-27b,m050,tool_call,1,0.49,482,27,,"[{""id"": ""z49br1yjf"", ""name"": ""mail_search"", ""arguments"": {""query"": ""Selin""}}]",
 groq/qwen/qwen3.8-27b,m051,tool_call,1,0.41,481,15,,"[{""id"": ""xyvbc6hjj"", ""name"": ""budget_status"", ""arguments"": {}}]",
 groq/qwen/qwen3.8-27b,m052,tool_call,1,1.01,489,44,,"[{""id"": ""zktwn65rp"", ""name"": ""remember"", ""arguments"": {""key"": ""email_preference"", ""value"": ""Mailler her zaman kısa olmalı.""}}]",
-codex/default,m047,turkish_writing,1,6.72,16,22,,"Merhaba ekip, Pazar günü saat 19.00’daki sunumumuzu hatırlatmak isterim. Görüşmek üzere!",
-nvidia/nvidia/nemotron-3-ultra-550b-a55b,m039,long_doc,1,5.85,5094,126,,Kurulum testini Murat Demir yapacak.,
+codex/default,m047,turkish_writing,1,6.72,16,22,,"Merhaba ekip, Pazar günü saat 19.00’daki sunumumuzu hatırlatmak isterim. Görüşmek üzere!",5
+nvidia/nvidia/nemotron-3-ultra-550b-a55b,m039,long_doc,1,5.85,5094,126,,Kurulum testini Murat Demir yapacak.,5
 codex/default,m048,turkish_writing,0,8.3,20,92,,"**Konu — Ödev teslim süresi için ek süre talebi**
 
 Merhaba Hocam,
@@ -622,12 +622,12 @@ Merhaba Hocam,
 Talebimi değerlendirdiğiniz için teşekkür ederim.
 
 Saygılarımla,  
-[Ad Soyad]",
-nvidia/nvidia/nemotron-3-ultra-550b-a55b,m040,long_doc,1,4.88,5126,110,,Yeni ajan için seçilen model Granite 4'tür.,
-nvidia/nvidia/nemotron-3-ultra-550b-a55b,m041,long_doc,1,5.4,5140,135,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacak.,
+[Ad Soyad]",5
+nvidia/nvidia/nemotron-3-ultra-550b-a55b,m040,long_doc,1,4.88,5126,110,,Yeni ajan için seçilen model Granite 4'tür.,5
+nvidia/nvidia/nemotron-3-ultra-550b-a55b,m041,long_doc,1,5.4,5140,135,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacak.,5
 groq/qwen/qwen3.8-27b,m053,tool_call,1,0.42,481,27,,"[{""id"": ""ekq0z17hr"", ""name"": ""mail_search"", ""arguments"": {""query"": ""fatura""}}]",
 groq/qwen/qwen3.8-27b,m054,tool_call,1,1.78,499,64,,"[{""id"": ""1hs1earyb"", ""name"": ""cal_add"", ""arguments"": {""date"": ""2026-12-11"", ""time"": ""09:00"", ""title"": ""Final sınavı""}}]",
-nvidia/nvidia/nemotron-3-ultra-550b-a55b,m042,long_doc,1,3.87,5012,146,,Toplantı notlarını Selin Kaya tuttu.,
+nvidia/nvidia/nemotron-3-ultra-550b-a55b,m042,long_doc,1,3.87,5012,146,,Toplantı notlarını Selin Kaya tuttu.,5
 codex/default,m049,tool_call,0,10.93,176,31,,Takvime etkinlik ekleme erişimim olmadığı için “Mentor görüşmesi”ni 10 Aralık 2026 saat 14:30’a (İstanbul saati) ekleyemedim.,
 nvidia/nvidia/nemotron-3-ultra-550b-a55b,m043,turkish_writing,1,4.51,55,96,,"**Konu:** Re: Final Rapor / [Varsa Orijinal Konu Başlığı]
 
@@ -636,7 +636,7 @@ Merhaba Selin,
 Final raporunu Cuma günü 18:00'den önce yükleyeceğim.
 
 İyi çalışmalar,
-[Adın / İmzan]",
+[Adın / İmzan]",5
 codex/default,m050,tool_call,1,6.52,171,17,,"```tool
 {""name"":""mail_search"",""arguments"":{""query"":""from:Selin""}}
 ```",
@@ -649,7 +649,7 @@ nvidia/nvidia/nemotron-3-ultra-550b-a55b,m044,turkish_writing,1,5.0,48,147,,"İ�
 > ""Murat linki Çarşamba akşam yollar, merak etme 👍""
 
 **Kısa ve öz (grubsa/raporsa):**
-> ""Quickstart linki Çarşamba akşam Murat'tan gelecek.""",
+> ""Quickstart linki Çarşamba akşam Murat'tan gelecek.""",3
 codex/default,m051,tool_call,1,6.22,169,12,,"```tool
 {""name"":""budget_status"",""arguments"":{}}
 ```",
@@ -669,9 +669,9 @@ Toplantı **[adres / Zoom/Teams/Google Meet linki]** üzerinden **[ofis numaras�
 [Ünvanınız / Rolünüz]
 [Şirket / Kurum Adı]
 [Telefon Numaranız]
-[E-posta ",
+[E-posta ",5
 groq/openai/gpt-oss-120b,m042,long_doc,1,0.92,5091,83,,Toplantı notlarını Selin Kaya tutmuştur.,5
-ollama/gemma4:12b,m002,mail_summary,1,66.34,104,1247,,"Murat Demir, Perşembe 20:00'de Python 3.12 kullanarak kurulum testi yapacağını bildirdi. Çarşamba'ya kadar Quickstart linkinin gönderilmesini talep etti.",
+ollama/gemma4:12b,m002,mail_summary,1,66.34,104,1247,,"Murat Demir, Perşembe 20:00'de Python 3.12 kullanarak kurulum testi yapacağını bildirdi. Çarşamba'ya kadar Quickstart linkinin gönderilmesini talep etti.",5
 groq/openai/gpt-oss-120b,m043,turkish_writing,1,0.97,107,209,,"Konu: Final Raporu Teslimi  
 
 Merhaba Selin Hanım,
@@ -683,12 +683,12 @@ Final raporunu Cuma günü saat 18:00’den önce sisteme yükleyeceğim.
 Saygılarımla,  
 [İsminiz]  
 [Pozisyonunuz]  
-[İletişim Bilgileriniz]",
+[İletişim Bilgileriniz]",5
 groq/openai/gpt-oss-120b,m044,turkish_writing,1,0.61,99,71,,"Merhaba Murat,
 
 Quickstart linkini Çarşamba akşamı sana göndereceğim. 🚀
 
-İyi çalışmalar!",
+İyi çalışmalar!",5
 codex/default,m052,tool_call,0,9.14,178,27,,Bu sohbet boyunca e-postalarını kısa tutacağım. Bu tercihi gelecek sohbetler için kalıcı olarak kaydedemedim.,
 groq/openai/gpt-oss-120b,m045,turkish_writing,1,1.75,97,544,,"**Konu:** Çarşamba 10:30’da Gerçekleşecek Toplantı Onayı
 
@@ -701,16 +701,16 @@ Umarım bu mesaj sizi iyi bir ruh hâlinde bulur.
 Toplantının çevrimiçi olarak gerçekleşeceği platformun bilgileri aşağıda yer almaktadır:
 
 - **Platform:** [Zoom/Teams/Google Meet]  
-- **Toplantı Bağlantısı:** [bağlantı ",
+- **Toplantı Bağlantısı:** [bağlantı ",5
 nvidia/nvidia/nemotron-3-ultra-550b-a55b,m046,turkish_writing,1,4.36,54,183,,"Yıldızlar doğmaz, keşfedilir; sahneler boş kalmaz, doldurulur. 🌟  
 Yeni nesil yeteneklerin buluştuğu, hayallerin kontratlaştığı **Ajan Ofisi** kapılarını araladık.  
 Sıradaki spotlight senin olabilir mi? 🎬✨
 
-#AjanOfisi #YetenekAvcısı #YeniBaşlangıçlar",
+#AjanOfisi #YetenekAvcısı #YeniBaşlangıçlar",2
 groq/openai/gpt-oss-120b,m046,turkish_writing,1,0.78,107,120,,"🕵️‍♂️ **Gizli görev başladı: Ajan Ofisi, sıradan bir ofisi değil, hayallerin şifreli kapıları!**  
 Yeni nesil çalışma deneyimini keşfetmeye hazır mısın? 🚀  
 
-#AjanOfisi #GizliGörev #İnovasyon",
+#AjanOfisi #GizliGörev #İnovasyon",5
 groq/openai/gpt-oss-120b,m047,turkish_writing,1,1.06,94,213,,"**📢 Hatırlatma: Pazar 19:00 Sunumu 📢**
 
 Değerli ekip,
@@ -724,7 +724,7 @@ Bu Pazar saat **19:00'da** gerçekleşecek olan sunumumuzu kaçırmayın!
 Hazırlıklarınızı tamamlayıp, sorularınızı not almayı unutmayın. Katılımınız ve katkılarınız çok önemli!
 
 Görüşmek üzere,  
-[İmza / İsim]",
+[İmza / İsim]",5
 groq/openai/gpt-oss-120b,m048,turkish_writing,1,1.05,96,330,,"**Konu:** Ödev Teslim Tarihi İçin 2 Günlük Uzatma Talebi  
 
 Sayın Prof. Dr. [Soyadı],
@@ -734,7 +734,7 @@ Umarım iyisinizdir.
 
 Bu çerçevede, **teslim tarihini 2 gün ileriye, yani [yeni tarih]’e kadar uzatmanız** mümkün olur mu? Gerekli tüm çalışmaları eksiksiz ve yüksek standartlarda tamamlayabilmek için bu ek süreye ihtiyacım olduğunu belirtmek isterim.
 
-Anla",
+Anla",5
 groq/openai/gpt-oss-120b,m049,tool_call,1,0.94,216,83,,"[{""id"": ""fc_5b59d4e3-5403-46b2-9d1f-242bc414649d"", ""name"": ""cal_add"", ""arguments"": {""date"": ""2026-12-10"", ""time"": ""14:30"", ""title"": ""Mentor görüşmesi""}}]",
 groq/openai/gpt-oss-120b,m050,tool_call,1,0.69,204,63,,"[{""id"": ""fc_2bdb304b-5b5d-4710-82f4-f036b03de910"", ""name"": ""mail_search"", ""arguments"": {""query"": ""Selin""}}]",
 groq/openai/gpt-oss-120b,m051,tool_call,1,0.74,204,66,,"[{""id"": ""fc_380bf4d9-4f54-4e51-992b-3965d1969461"", ""name"": ""budget_status"", ""arguments"": {}}]",
@@ -763,34 +763,34 @@ Yarın Pazar günü saat **19:00**'te planladığımız proje sunumumuz için ha
 *   **Süre:** Yaklaşık [Süre] dakika/saat
 *   **Gündem:** [Kısaca 1-2 madde: Örn. Sprint review, Q3 hedefleri, Yeni tasarım sunumu]
 
-Sunum dosyalarının/ekran paylaşımının te",
+Sunum dosyalarının/ekran paylaşımının te",5
 nvidia/nvidia/nemotron-3-ultra-550b-a55b,m048,turkish_writing,1,11.84,42,383,,"Konu: [Ders Adı/Kodu] - Ödev Teslim Tarihi Uzatma Talebi - [Adınız Soyadınız / Öğrenci No]
 
 Sayın Prof. Dr. / Doç. Dr. / Dr. Öğr. Üyesi [Hocanın Soyadı],
 
 [Dersin Adı] dersi kapsamında verilen **[Ödev Konusu/Numarası]** numaralı ödev teslim tarihi olan **[Mevcut Teslim Tarihi]** tarihinde, **[Kısa ve net bir sebep belirtin; örn: yoğun sınav temposu / sağlık sorunu / ailevi bir durum / proje kapsamında beklenmedik teknik bir sorun]** nedeniyle teslim yapamayacağımı bildirmek isterim.
 
-Bu sebeple, ödevi eksiksiz ve kaliteli bir şekilde tamamlayabilmem için teslim tarihinin **[Yeni Talep Edilen T",
+Bu sebeple, ödevi eksiksiz ve kaliteli bir şekilde tamamlayabilmem için teslim tarihinin **[Yeni Talep Edilen T",5
 nvidia/nvidia/nemotron-3-ultra-550b-a55b,m049,tool_call,1,3.31,531,168,,"[{""id"": ""call-be6c436f-224f-47c3-8dd8-6c0a61fc9bed"", ""name"": ""cal_add"", ""arguments"": {""title"": ""Mentor görüşmesi"", ""date"": ""2026-12-10"", ""time"": ""14:30""}}]",
 nvidia/nvidia/nemotron-3-ultra-550b-a55b,m050,tool_call,1,1.76,514,58,,"[{""id"": ""call-526c741c-9705-4e69-a169-c1063558469f"", ""name"": ""mail_search"", ""arguments"": {""query"": ""Selin""}}]",
 nvidia/nvidia/nemotron-3-ultra-550b-a55b,m051,tool_call,1,4.51,514,62,,"[{""id"": ""call-36ace215-ea8c-4e83-aac3-a90685939ddc"", ""name"": ""budget_status"", ""arguments"": {}}]",
 nvidia/nvidia/nemotron-3-ultra-550b-a55b,m052,tool_call,0,3.55,522,89,,"[{""id"": ""call-50837caa-10b7-46c1-9cce-11ffb04f262e"", ""name"": ""remember"", ""arguments"": {""key"": ""email_length_preference"", ""value"": ""short""}}]",
 nvidia/nvidia/nemotron-3-ultra-550b-a55b,m053,tool_call,1,2.55,514,70,,"[{""id"": ""call-ffe9554f-4311-4ff2-8cd3-11f92fd7041a"", ""name"": ""mail_search"", ""arguments"": {""query"": ""fatura""}}]",
 nvidia/nvidia/nemotron-3-ultra-550b-a55b,m054,tool_call,1,2.71,533,162,,"[{""id"": ""call-1541f07a-e3ab-462a-a60c-c6d1ab022580"", ""name"": ""cal_add"", ""arguments"": {""title"": ""Final sınavı"", ""date"": ""2026-12-11"", ""time"": ""09:00""}}]",
-ollama/qwen3.5:9b,m003,mail_summary,1,102.72,101,2348,,Kasım ayına ait 1.250 TL tutarındaki faturanızın son ödeme tarihi 15 Aralık olarak belirlenmiştir. Gecikme durumunda ise bu tutar üzerinden %2 faiz uygulanacağı uyarısı verilmiştir.,
-ollama/gemma4:12b,m003,mail_summary,1,26.34,102,479,,Kasım ayına ait 1.250 TL tutarındaki faturanın son ödeme tarihi 15 Aralık'tır. Gecikme durumunda %2 faiz uygulanacaktır.,
+ollama/qwen3.5:9b,m003,mail_summary,1,102.72,101,2348,,Kasım ayına ait 1.250 TL tutarındaki faturanızın son ödeme tarihi 15 Aralık olarak belirlenmiştir. Gecikme durumunda ise bu tutar üzerinden %2 faiz uygulanacağı uyarısı verilmiştir.,5
+ollama/gemma4:12b,m003,mail_summary,1,26.34,102,479,,Kasım ayına ait 1.250 TL tutarındaki faturanın son ödeme tarihi 15 Aralık'tır. Gecikme durumunda %2 faiz uygulanacaktır.,5
 ollama/granite4:7b-a1b-h,m004,mail_summary,1,3.84,137,58,,"Mentör, toplantımızın Salı 14:00'tan Çarşamba 10:30'a değiştirilmesi isteniyor. Eğer uygun değilsen, Perşembe 16:00 de yapılabilir.",4
-ollama/qwen3.5:9b,m004,mail_summary,1,55.53,104,1247,,Salı 14:00'deki toplantımız Çarşamba 10:30'a alınacaktır. Uygun değilse Perşembe 16:00 alternatif olarak önerilmektedir.,
-ollama/gemma4:12b,m004,mail_summary,1,35.75,106,651,,Salı 14:00'taki toplantı Çarşamba 10:30'a alındı. Uygun değilse Perşembe 16:00 olarak planlanabilir.,
+ollama/qwen3.5:9b,m004,mail_summary,1,55.53,104,1247,,Salı 14:00'deki toplantımız Çarşamba 10:30'a alınacaktır. Uygun değilse Perşembe 16:00 alternatif olarak önerilmektedir.,5
+ollama/gemma4:12b,m004,mail_summary,1,35.75,106,651,,Salı 14:00'taki toplantı Çarşamba 10:30'a alındı. Uygun değilse Perşembe 16:00 olarak planlanabilir.,5
 ollama/granite4:7b-a1b-h,m005,mail_summary,1,4.35,134,91,,"Mailin içeriği şu şekilde özetlenebilir: Teslimat tarihine göre siparişinizi (no: 48213) yarın 09:00-12:00 arasında teslim edilecektir. Evde olmayan durumda, konuşmacı, komşuya teslimat bırakma talebinde bulunmuştur.",3
-ollama/qwen3.5:9b,m005,mail_summary,1,70.85,104,1070,,Sipariş numarası 48213 olan teslimatınız yarın saat 09:00-12:00 arasında gerçekleştirilecektir. Evde bulunamazsanız paket komşuya bırakılacaktır.,
-ollama/gemma4:12b,m005,mail_summary,1,22.9,105,411,,48213 numaralı siparişiniz yarın 09:00-12:00 arasında teslim edilecektir. Evde bulunmadığınız durumda komşunuza bırakılacaktır.,
+ollama/qwen3.5:9b,m005,mail_summary,1,70.85,104,1070,,Sipariş numarası 48213 olan teslimatınız yarın saat 09:00-12:00 arasında gerçekleştirilecektir. Evde bulunamazsanız paket komşuya bırakılacaktır.,5
+ollama/gemma4:12b,m005,mail_summary,1,22.9,105,411,,48213 numaralı siparişiniz yarın 09:00-12:00 arasında teslim edilecektir. Evde bulunmadığınız durumda komşunuza bırakılacaktır.,5
 ollama/granite4:7b-a1b-h,m006,mail_summary,0,4.42,125,56,,"Kimden: Selin Kaya
 Konu: Sunum sırası
 
 Sunumlar 19:00'da başlar, sen 4. sıradasın. Her ekip için süre 7 dakika, sorular dahil.",5
-ollama/qwen3.5:9b,m006,mail_summary,1,59.47,94,1243,,Sunumlar Pazar günü 19:00'da başlayacak ve sıranızın 4. olması belirtilmiştir. Her ekip için sorular dahil olmak üzere toplam 7 dakika konuşma süresi ayrılmıştır.,
-ollama/gemma4:12b,m006,mail_summary,1,27.37,94,467,,Sunumlar Pazar 19:00'da başlıyor ve sen 4. sıradasın. Her ekip için sorular dahil 7 dakika süre verildi.,
+ollama/qwen3.5:9b,m006,mail_summary,1,59.47,94,1243,,Sunumlar Pazar günü 19:00'da başlayacak ve sıranızın 4. olması belirtilmiştir. Her ekip için sorular dahil olmak üzere toplam 7 dakika konuşma süresi ayrılmıştır.,5
+ollama/gemma4:12b,m006,mail_summary,1,27.37,94,467,,Sunumlar Pazar 19:00'da başlıyor ve sen 4. sıradasın. Her ekip için sorular dahil 7 dakika süre verildi.,5
 ollama/granite4:7b-a1b-h,m007,prioritization,1,4.61,124,72,,"urgent
 
 Türkçe tek cümlelik gerekçe: Banka, müşteri kartlarının güvenliğini sağlamak amacıyla şüpheli bir işlem tespit etti ve müşterinin 1 saat içinde onayını sağlaması gerekiyor.",
@@ -886,12 +886,12 @@ ollama/granite4:7b-a1b-h,m030,calendar,1,8.66,155,221,,"Perşembe 10.12.2026 iç
 10:00-11:30 - Blok 2: Yapay Zeka - Aktif öğrenme ve tartışmalar
 11:30-12:00 - Blok 3: Yapay Zeka - Sonuçların değerlendirilmesi ve öğrenilenlerin birleştirilmesi
 
-Bu plan, her çalışma bloğunda saat aralığıyla süreçlerin süslü bir şekilde yapılmasını sağlar ve öğrencilerin aktif öğrenme süreçlerine katılabilmesini ve birlikte çalışarak çıkarılan sonuçları değerlendirmelerini sağlar.",
+Bu plan, her çalışma bloğunda saat aralığıyla süreçlerin süslü bir şekilde yapılmasını sağlar ve öğrencilerin aktif öğrenme süreçlerine katılabilmesini ve birlikte çalışarak çıkarılan sonuçları değerlendirmelerini sağlar.",3
 ollama/qwen3.5:9b,m030,calendar,1,291.6,133,5132,,"**Perşembe 10.12.2026 Çalışma Planı (Final Sınavına Hazırlık)**
 
 1. **08:00 – 09:00:** Ders öncesi teorik tekrar ve not gözden geçirme.
 2. **12:00 – 13:00:** Ekip toplantısı sonrası ders işlemlerinin özeti ve soru çalışması.
-3. **15:00 – 16:00:** Laboratuvar sonrası uygulama ödevleri veya senaryo tekrarı (Mentor görüşmesinden önce).",
+3. **15:00 – 16:00:** Laboratuvar sonrası uygulama ödevleri veya senaryo tekrarı (Mentor görüşmesinden önce).",5
 ollama/granite4:7b-a1b-h,m031,reminder,0,4.55,93,36,,"{
   ""what"": ""Murat reminded you to not forget about the Quickstart link they plan to share on Wednesday evening."",
   ""when"": ""Wednesday evening""
@@ -909,7 +909,7 @@ ollama/gemma4:12b,m030,calendar,1,82.24,137,1365,,"Cuma günkü final sınavına
 *   **13:00-15:00:** Laboratuvar
 *   **15:00-16:00:** **Çalışma Bloğu 2** (Soru çözümü/Pratik)
 *   **16:30-17:30:** Mentor görüşmesi
-*   **17:30-18:30:** **Çalışma Bloğu 3** (Günün genel özeti ve son tekrar)",
+*   **17:30-18:30:** **Çalışma Bloğu 3** (Günün genel özeti ve son tekrar)",5
 ollama/granite4:7b-a1b-h,m033,reminder,1,3.05,83,20,,"{""what"": ""Final raporu"", ""when"": ""Cuma 18:00""}",
 ollama/qwen3.5:9b,m032,reminder,1,43.55,62,788,,"{""what"": ""Dedeyi aramak"", ""when"": ""Perşembe""}",
 ollama/gemma4:12b,m031,reminder,1,23.21,66,349,,"```json
@@ -933,33 +933,33 @@ ollama/qwen3.5:9b,m035,reminder,1,51.45,66,970,,"{""what"": ""slaytları kontrol
 ollama/gemma4:12b,m034,reminder,1,18.87,62,285,,"```json
 {""what"": ""Ödev yüklemek"", ""when"": ""15 Aralık""}
 ```",
-ollama/granite4:7b-a1b-h,m037,long_doc,0,7.64,2050,50,,"Son teslim tarihi, verilen bilgilere göre, pasarlama ekibi içerik takvimini bir sonraki aya kadar doldurduğu için 31 Mart 2024'tür.",
+ollama/granite4:7b-a1b-h,m037,long_doc,0,7.64,2050,50,,"Son teslim tarihi, verilen bilgilere göre, pasarlama ekibi içerik takvimini bir sonraki aya kadar doldurduğu için 31 Mart 2024'tür.",4
 ollama/qwen3.5:9b,m036,reminder,1,55.44,67,1076,,"{""what"": ""Kargonun gelmesi"", ""when"": ""Yarın 09:00-12:00 arası""}",
 ollama/gemma4:12b,m035,reminder,1,15.21,68,216,,"```json
 {""what"": ""Slaytları kontrol et"", ""when"": ""Pazar 19:00""}
 ```",
 ollama/granite4:7b-a1b-h,m038,long_doc,0,13.66,2050,267,,"Soru: Sunucunun aylık maliyeti ne kadar?
 
-Cevap: Sunucunun aylık maliyeti, belirli bir projeye veya işlem için kullanılan kaynaklar ve hizmetlerle ilgilidir. Yalnızca sunucu maliyeti hakkında konuşmak için daha fazla bilgiye ihtiyaç vardır. Örneğin, sunucunun işletme maliyetleri, donanımlar, hizmetler, bakım ve düzeltme maliyetleri, yedekleme ve güvenlik maliyetleri, yönetim maliyetleri ve ilave maliyetler (örneğin, veri merkeği maliyetleri, iletişim maliyetleri) gibi faktörleri de içerir. İşinizi daha iyi anlamanıza yardımcı olabilir, sunucunun ne tür bir iş yükü üstlendiğini, hangi hizmetler",
-ollama/qwen3.5:9b,m037,long_doc,1,80.5,5200,813,,Demo videosunun son teslim tarihi 9 Aralık'tır.,
+Cevap: Sunucunun aylık maliyeti, belirli bir projeye veya işlem için kullanılan kaynaklar ve hizmetlerle ilgilidir. Yalnızca sunucu maliyeti hakkında konuşmak için daha fazla bilgiye ihtiyaç vardır. Örneğin, sunucunun işletme maliyetleri, donanımlar, hizmetler, bakım ve düzeltme maliyetleri, yedekleme ve güvenlik maliyetleri, yönetim maliyetleri ve ilave maliyetler (örneğin, veri merkeği maliyetleri, iletişim maliyetleri) gibi faktörleri de içerir. İşinizi daha iyi anlamanıza yardımcı olabilir, sunucunun ne tür bir iş yükü üstlendiğini, hangi hizmetler",3
+ollama/qwen3.5:9b,m037,long_doc,1,80.5,5200,813,,Demo videosunun son teslim tarihi 9 Aralık'tır.,5
 ollama/gemma4:12b,m036,reminder,1,22.96,69,365,,"```json
 {
   ""what"": ""Kargoyu teslim almak için evde ol"",
   ""when"": ""Yarın 09:00-12:00 arası""
 }
 ```",
-ollama/granite4:7b-a1b-h,m039,long_doc,0,9.72,2050,123,,"Kurulum testini, genellikle altyapı veya sistem geliştirme ile ilgili olan geliştirme ekipleri veya belirli bir altyapı ekibi üyesi görevlendirilir. Bu durumda, altyapı takımı veya geliştirme uzmanlarına bu görev atılmalıdır. Kurulum testi, altyapı ve sistem hatalarının önlenmesi ve performansın optimal hale getirilmesi için önemlidir.",
-ollama/qwen3.5:9b,m038,long_doc,1,69.64,5225,603,,Sunucunun aylık maliyeti 37 dolardır.,
-ollama/gemma4:12b,m037,long_doc,1,88.2,4773,571,,Demo videosunun son teslim tarihi 9 Aralık olarak belirlenmiştir.,
-ollama/granite4:7b-a1b-h,m040,long_doc,0,8.5,2050,92,,"Verilen metinde yeni ajan için belirli bir model seçilmedi. Metin, projenin ilerlemeleri, projenin amacı ve projeyi etkileyen etkinliklerle ilgili bilgiler içermektedir, ancak yeni ajan için kullanılan belirli bir model veya yaklaşım hakkında bahsedilmemektedir.",
-ollama/qwen3.5:9b,m039,long_doc,1,74.31,5291,653,,Kurulum testini Murat Demir yapacak.,
-ollama/gemma4:12b,m038,long_doc,1,74.93,4814,291,,Sunucunun aylık maliyeti 37 dolar olarak hesaplanmıştır.,
-ollama/granite4:7b-a1b-h,m041,long_doc,0,10.74,2050,157,,"Yukarıdaki metinde belirtilen bilgilere göre, güvenlik denetimi hakkında belirli bir gün belirlenmemiştir. Toplantılarda haftalık ilerleme konuşulduğu ve ekip üyeleri görevlerini paylaştığından anlaşılsa da, güvenlik denetiminin tarihini veya zamani belirlemesi hakkında ayrıntılar bulunmamaktadır. Güvenlik denetiminin yapılma tarihini belirlemek için ilerleyen toplantılara ya da güncellemelere bakmanız önerilir.",
-ollama/qwen3.5:9b,m040,long_doc,1,81.73,5304,797,,Yeni ajan için seçilen model Granite 4 oldu.,
-ollama/gemma4:12b,m039,long_doc,1,76.49,4820,283,,Kurulum testini Murat Demir yapacak.,
-ollama/granite4:7b-a1b-h,m042,long_doc,0,9.35,2050,129,,"Toplantı notlarını kim tuttuğunu belirten metin doğrudan verilmemektedir. Metinde, her bölümde toplantılarının yapılmasının ve ekip üyelerinin görevlerinin paylaşılmasının belirtilmesi yapılmıştır, ancak notların kim tarafından alınılacağı ve tutulacağı açıkça belirtilmemiştir. Bu nedenle, toplantı notlarını kim tuttuğu hakkında bilgi sağlanmamaktadır.",
-ollama/qwen3.5:9b,m041,long_doc,1,70.49,5325,565,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacak.,
-ollama/gemma4:12b,m040,long_doc,1,80.29,4849,363,,Yeni ajan için seçilen model Granite 4 oldu.,
+ollama/granite4:7b-a1b-h,m039,long_doc,0,9.72,2050,123,,"Kurulum testini, genellikle altyapı veya sistem geliştirme ile ilgili olan geliştirme ekipleri veya belirli bir altyapı ekibi üyesi görevlendirilir. Bu durumda, altyapı takımı veya geliştirme uzmanlarına bu görev atılmalıdır. Kurulum testi, altyapı ve sistem hatalarının önlenmesi ve performansın optimal hale getirilmesi için önemlidir.",3
+ollama/qwen3.5:9b,m038,long_doc,1,69.64,5225,603,,Sunucunun aylık maliyeti 37 dolardır.,5
+ollama/gemma4:12b,m037,long_doc,1,88.2,4773,571,,Demo videosunun son teslim tarihi 9 Aralık olarak belirlenmiştir.,5
+ollama/granite4:7b-a1b-h,m040,long_doc,0,8.5,2050,92,,"Verilen metinde yeni ajan için belirli bir model seçilmedi. Metin, projenin ilerlemeleri, projenin amacı ve projeyi etkileyen etkinliklerle ilgili bilgiler içermektedir, ancak yeni ajan için kullanılan belirli bir model veya yaklaşım hakkında bahsedilmemektedir.",5
+ollama/qwen3.5:9b,m039,long_doc,1,74.31,5291,653,,Kurulum testini Murat Demir yapacak.,5
+ollama/gemma4:12b,m038,long_doc,1,74.93,4814,291,,Sunucunun aylık maliyeti 37 dolar olarak hesaplanmıştır.,5
+ollama/granite4:7b-a1b-h,m041,long_doc,0,10.74,2050,157,,"Yukarıdaki metinde belirtilen bilgilere göre, güvenlik denetimi hakkında belirli bir gün belirlenmemiştir. Toplantılarda haftalık ilerleme konuşulduğu ve ekip üyeleri görevlerini paylaştığından anlaşılsa da, güvenlik denetiminin tarihini veya zamani belirlemesi hakkında ayrıntılar bulunmamaktadır. Güvenlik denetiminin yapılma tarihini belirlemek için ilerleyen toplantılara ya da güncellemelere bakmanız önerilir.",4
+ollama/qwen3.5:9b,m040,long_doc,1,81.73,5304,797,,Yeni ajan için seçilen model Granite 4 oldu.,5
+ollama/gemma4:12b,m039,long_doc,1,76.49,4820,283,,Kurulum testini Murat Demir yapacak.,5
+ollama/granite4:7b-a1b-h,m042,long_doc,0,9.35,2050,129,,"Toplantı notlarını kim tuttuğunu belirten metin doğrudan verilmemektedir. Metinde, her bölümde toplantılarının yapılmasının ve ekip üyelerinin görevlerinin paylaşılmasının belirtilmesi yapılmıştır, ancak notların kim tarafından alınılacağı ve tutulacağı açıkça belirtilmemiştir. Bu nedenle, toplantı notlarını kim tuttuğu hakkında bilgi sağlanmamaktadır.",3
+ollama/qwen3.5:9b,m041,long_doc,1,70.49,5325,565,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacak.,5
+ollama/gemma4:12b,m040,long_doc,1,80.29,4849,363,,Yeni ajan için seçilen model Granite 4 oldu.,5
 ollama/granite4:7b-a1b-h,m043,turkish_writing,1,3.79,76,50,,"Konu: Final Raporu
 
 Merhaba Selin,
@@ -968,11 +968,11 @@ Lütfen son raporunuzu Cuma günü 18:00'dan önce yükleyin.
 
 Başarılar,
 
-[Adınız]",
-ollama/qwen3.5:9b,m042,long_doc,1,97.67,5183,1169,,Toplantı notlarını Selin Kaya tuttu.,
-ollama/gemma4:12b,m041,long_doc,1,76.38,4862,300,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacak.,
-ollama/granite4:7b-a1b-h,m044,turkish_writing,1,4.1,64,57,,"Merhaba, Murat'a bu linki hemen gönderiyorum ki Çarşamba akşamına kadar göz önünde bulundurabilseydin. Ne yapmalısın biliyormuşum! https://example.com/quickstart",
-ollama/gemma4:12b,m042,long_doc,1,76.58,4784,289,,Toplantı notlarını Selin Kaya tuttu.,
+[Adınız]",5
+ollama/qwen3.5:9b,m042,long_doc,1,97.67,5183,1169,,Toplantı notlarını Selin Kaya tuttu.,5
+ollama/gemma4:12b,m041,long_doc,1,76.38,4862,300,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacak.,5
+ollama/granite4:7b-a1b-h,m044,turkish_writing,1,4.1,64,57,,"Merhaba, Murat'a bu linki hemen gönderiyorum ki Çarşamba akşamına kadar göz önünde bulundurabilseydin. Ne yapmalısın biliyormuşum! https://example.com/quickstart",2
+ollama/gemma4:12b,m042,long_doc,1,76.58,4784,289,,Toplantı notlarını Selin Kaya tuttu.,5
 ollama/granite4:7b-a1b-h,m045,turkish_writing,1,5.37,64,127,,"Subject: Confirmation of Mentorship Meeting Scheduled for Wednesday at 10:30 AM
 
 Dear [Recipient's Name],
@@ -985,8 +985,8 @@ I look forward to our discussion and am excited about the opportunity to learn a
 
 Thank you once again for your confirmation. 
 
-Bes",
-ollama/qwen3.5:9b,m044,turkish_writing,1,64.21,38,1258,,"Merhaba Murat, sana quickstart linkini Çarşamba akşamı gönderirim. 👋",
+Bes",1
+ollama/qwen3.5:9b,m044,turkish_writing,1,64.21,38,1258,,"Merhaba Murat, sana quickstart linkini Çarşamba akşamı gönderirim. 👋",4
 ollama/gemma4:12b,m043,turkish_writing,1,52.28,51,780,,"İhtiyacına göre seçebileceğin üç farklı taslak hazırladım:
 
 ### Seçenek 1: Samimi ve Kısa (İş arkadaşı için)
@@ -1018,8 +1018,8 @@ Selam Selin,
 
 Final raporunu Cuma 18:00'e kadar yüklemiş olurum. 
 
-G",
-ollama/granite4:7b-a1b-h,m046,turkish_writing,1,4.71,71,88,,"""Saygılarımla Başlangıç - İnteraktif Ajan Ofisi Projesi'ne hoş geldiniz! Yeni bir yolumza atılarak, size en iyi hizmeti sunmayı hedefleyen bir platformumuz var. #İşHayatınaGiriş #YeniZamanlar #SanalZihniZeka""",
+G",4
+ollama/granite4:7b-a1b-h,m046,turkish_writing,1,4.71,71,88,,"""Saygılarımla Başlangıç - İnteraktif Ajan Ofisi Projesi'ne hoş geldiniz! Yeni bir yolumza atılarak, size en iyi hizmeti sunmayı hedefleyen bir platformumuz var. #İşHayatınaGiriş #YeniZamanlar #SanalZihniZeka""",2
 ollama/qwen3.5:9b,m045,turkish_writing,1,190.11,39,2865,,"**Konu:** Toplantı Randevusu Onayı - Çarşamba 10:30
 
 Sayın [Mentörünüzün Adı Soyadı],
@@ -1035,7 +1035,7 @@ Saygılarımla,
 **[Adınız Soyadınız]**
 [Unvanınız]
 [Şirket Adı / Departman Adı]
-[Telefon Numaranız / E-p",
+[Telefon Numaranız / E-p",5
 ollama/gemma4:12b,m044,turkish_writing,1,44.32,42,613,,"İlişki düzeyine göre seçebileceğin birkaç farklı alternatif hazırladım:
 
 **Samimi/Arkadaşça (En yaygın olan):**
@@ -1048,13 +1048,13 @@ ollama/gemma4:12b,m044,turkish_writing,1,44.32,42,613,,"İlişki düzeyine göre
 ""Selam Murat, quickstart linkini Çarşamba akşamı paylaşmış olurum.""
 
 **En kısa hali:**
-""Linki Çarşamba akşamı gönderirim.""",
+""Linki Çarşamba akşamı gönderirim.""",5
 ollama/granite4:7b-a1b-h,m047,turkish_writing,1,7.34,57,156,,"Merhaba,
 
 Bizim özel sunumumuzun detaylarına merhabalar! Ekibe Pazar günü, sabah 19:00'da gerçekleştireceğimiz sunumun konusunu paylaşmak istiyoruz. Bu önemli etkinliğe katılmanızı, herhangi bir sorunuz olursa konuya bakılarak cevap verebiliriz. Katılımcılara bu güzel bir gün geçirmelerini ve sunumumuzu beklentide bulundurarak beklemekteyiz. 
 
-Sizinle sunumumuzda buluşmakten mutluluk duyuyoruz!",
-ollama/qwen3.5:9b,m046,turkish_writing,1,150.92,47,2666,,"Ofis sadece çalışma yeri değil, yatırımın da kalbidir! ✨ Ajan Ofisi projesi ile modernizmi fonksiyonelliğe taşıyoruz. Detayları kaçırmak istemeyenler için link bio'da! 🔗 #AjanOfisi #Ofistasarımı #Mimari",
+Sizinle sunumumuzda buluşmakten mutluluk duyuyoruz!",2
+ollama/qwen3.5:9b,m046,turkish_writing,1,150.92,47,2666,,"Ofis sadece çalışma yeri değil, yatırımın da kalbidir! ✨ Ajan Ofisi projesi ile modernizmi fonksiyonelliğe taşıyoruz. Detayları kaçırmak istemeyenler için link bio'da! 🔗 #AjanOfisi #Ofistasarımı #Mimari",5
 ollama/gemma4:12b,m045,turkish_writing,1,98.43,44,1383,,"Mentörünüzle olan ilişkinizin yakınlığına göre tercih edebileceğiniz üç farklı tonda (çok resmi, standart resmi ve kısa/net) taslak hazırladım. Kendinize uygun olanı seçebilirsiniz.
 
 ### Seçenek 1: Resmi ve Kurumsal (En uygunu)
@@ -1068,7 +1068,7 @@ Toplantı saatimizi Çarşamba günü saat 10:30 olarak güncelleme talebimi ona
 
 Görüşmemizi bu tarih ve saat için takvimime ekledim. Çarşamba günü görüşmek üzere.
 
-Say",
+Say",5
 ollama/granite4:7b-a1b-h,m048,turkish_writing,0,7.77,60,179,,"Subject: Request for Extension on Assignment Deadline
 
 Dear [Teacher's Name],
@@ -1077,7 +1077,7 @@ I hope this message finds you well. I am writing to kindly request an extension 
 
 Unfortunately, due to unforeseen circumstances, I have encountered some difficulties that have significantly impacted my ability to meet the original deadline. I believe that an extension of two days would greatly assist me in ensuring that I submit a comprehensive and high-quality assignment.
 
-I understand the importance of deadlines and I assure you that I am committed to maintaining the qu",
+I understand the importance of deadlines and I assure you that I am committed to maintaining the qu",1
 ollama/qwen3.5:9b,m047,turkish_writing,1,108.28,36,1894,,"📢 **HIZLI GÜNCELLEME: SUNUM HATIRLATMASI**
 
 Değerli ekip üyelerimiz,
@@ -1087,7 +1087,7 @@ Bu Pazar günü saat 19:00'da planlanan sunumumuzu hatırlatmak istiyorum. Detay
 🔗 [Toplantı/Sunum Linki]
 
 Sizleri buluşma noktasında,
-İyi akşamlar! 👋",
+İyi akşamlar! 👋",3
 ollama/gemma4:12b,m046,turkish_writing,1,77.5,49,1054,,"Projenin tarzına göre seçebileceğin 3 farklı alternatif hazırladım:
 
 **Seçenek 1: Gizemli ve Cool (Daha çok tasarım odaklı)**
@@ -1097,7 +1097,7 @@ Ajan ofisi projemizle, çalışma alanınızı sıradanlıktan çıkarıp yükse
 
 **Seçenek 2: Dinamik ve Modern (Genç/Yaratıcı kitle için)**
 Sıradan ofisleri unutun, bu bir ""ajan""in çalışma alanı! 🔥
-Ajan ofisi projesi, yaratıcılığınızı tetikleyecek ve üretkenliğinizi artıracak en strat",
+Ajan ofisi projesi, yaratıcılığınızı tetikleyecek ve üretkenliğinizi artıracak en strat",5
 ollama/granite4:7b-a1b-h,m049,tool_call,1,4.67,335,66,,"[{""id"": ""call_4jplwuy9"", ""name"": ""cal_add"", ""arguments"": {""date"": ""2026-12-10"", ""time"": ""14:30"", ""title"": ""Mentor görüşmesi""}}]",
 ollama/qwen3.5:9b,m048,turkish_writing,1,196.81,36,2499,,"Harika bir iletişim fırsatıdır. Ödev uzatma talebinde bulunurken **kibar olmak**, **sebep belirtmek (mümkünse)** ve **sizin de bu süreci kabul edebileceğinizi göstermek** önemlidir. İşte farklı durumlara göre kullanabileceğiniz iki taslak:
 
@@ -1108,7 +1108,7 @@ ollama/qwen3.5:9b,m048,turkish_writing,1,196.81,36,2499,,"Harika bir iletişim f
 
 **Sayın [Hoca Adı Soyadı],**
 
-Kendimi [Kurs Kodu/Adı] dersine bağl",
+Kendimi [Kurs Kodu/Adı] dersine bağl",5
 ollama/gemma4:12b,m047,turkish_writing,0,62.89,40,875,,"İhtiyacına göre seçebileceğin, farklı tonlarda birkaç alternatif hazırladım:
 
 ### 1. Profesyonel ve Net (Slack/MS Teams için ideal)
@@ -1118,7 +1118,7 @@ ollama/gemma4:12b,m047,turkish_writing,0,62.89,40,875,,"İhtiyacına göre seçe
 ""Selam millet! 👋 Akşam **19:00**'daki sunumumuz için küçük bir hatırlatma yapalım dedim. Hazırlıklar tamam mı? Görüşmek üzere! 🚀""
 
 ### 3. Çok Kısa ve Öz (Hızlı hatırlatma için)
-""⏰ **Hatırlatma:** Bugün saat **19:00**'da sunumumuz var. Görüşmek üzere!",
+""⏰ **Hatırlatma:** Bugün saat **19:00**'da sunumumuz var. Görüşmek üzere!",5
 ollama/granite4:7b-a1b-h,m050,tool_call,1,3.91,320,28,,"[{""id"": ""call_49rym71t"", ""name"": ""mail_search"", ""arguments"": {""query"": ""Selin""}}]",
 ollama/qwen3.5:9b,m049,tool_call,1,16.68,495,184,,"[{""id"": ""call_ow1n39wp"", ""name"": ""cal_add"", ""arguments"": {""title"": ""Mentor görüşmesi"", ""date"": ""2026-12-10"", ""time"": ""14:30""}}]",
 ollama/gemma4:12b,m048,turkish_writing,1,113.69,40,1534,,"Bir hocadan ödev süresi istemek hassas bir durumdur; bu yüzden mailin **nazik, net ve geçerli bir sebep sunan** bir dilde yazılması gerekir.
@@ -1132,7 +1132,7 @@ Bu taslak, özel bir sağlık sorunu belirtmeden, çalışmanın kalitesini art�
 
 **Sayın [Hocanın Unvanı ve Soyadı] Hocam,**
 
-[Dersin Adı] dersi kapsamında hazı",
+[Dersin Adı] dersi kapsamında hazı",5
 ollama/granite4:7b-a1b-h,m051,tool_call,1,4.02,319,24,,"[{""id"": ""call_g107k8h8"", ""name"": ""budget_status"", ""arguments"": {"""": {}}}]",
 ollama/qwen3.5:9b,m050,tool_call,1,10.99,478,71,,"[{""id"": ""call_40h8yzha"", ""name"": ""mail_search"", ""arguments"": {""query"": ""Selin""}}]",
 ollama/gemma4:12b,m049,tool_call,1,14.51,247,165,,"[{""id"": ""call_f8cdj1bt"", ""name"": ""cal_add"", ""arguments"": {""date"": ""2026-12-10"", ""time"": ""14:30"", ""title"": ""Mentor görüşmesi""}}]",
@@ -1148,24 +1148,24 @@ ollama/gemma4:12b,m052,tool_call,0,11.29,238,76,,"[{""id"": ""call_22mu5msd"", "
 ollama/qwen3.5:9b,m054,tool_call,1,15.59,495,175,,"[{""id"": ""call_jvqyixn5"", ""name"": ""cal_add"", ""arguments"": {""title"": ""Final sınavı"", ""date"": ""2026-12-11"", ""time"": ""09:00""}}]",
 ollama/gemma4:12b,m053,tool_call,1,10.04,230,60,,"[{""id"": ""call_wgziq20o"", ""name"": ""mail_search"", ""arguments"": {""query"": ""Fatura""}}]",
 ollama/gemma4:12b,m054,tool_call,1,16.15,248,241,,"[{""id"": ""call_6y747eck"", ""name"": ""cal_add"", ""arguments"": {""date"": ""2026-12-11"", ""time"": ""09:00"", ""title"": ""Final sınavı""}}]",
-ollama/fitkoc:latest,m001,mail_summary,1,1.61,331,41,,"Kanka, final raporunu Cuma 18:00'e kadar yüklemelisin, perşembe akşamı da sunum slaytlarını bana at.",
+ollama/fitkoc:latest,m001,mail_summary,1,1.61,331,41,,"Kanka, final raporunu Cuma 18:00'e kadar yüklemelisin, perşembe akşamı da sunum slaytlarını bana at.",5
 ollama/fitkoc:latest,m002,mail_summary,1,3.15,331,100,,"user
 Aşağıdaki maili Türkçe olarak en fazla 2 cümleyle özetle. Tarih, saat ve sayıları koru.
 
 Kimden: Murat Demir
 Konu: Kurulum testi
 
-Selam, Perşembe akşamı 20:00'de kurulum testini yapacağım. Quickstart linkini Çarşamba'ya kadar gönderir misin? Python 3.12 kullanıyorum.",
-ollama/fitkoc:latest,m003,mail_summary,1,1.56,329,45,,"Kanka, Kasım ayına ait 1.250 TL faturanın son ödeme tarihi 15 Aralık, gecikme halinde %2 faiz uygulanır.",
-ollama/fitkoc:latest,m004,mail_summary,1,1.56,335,46,,"Salı 14:00'deki toplantıyı Çarşamba 10:30'a alalım, uygun değilse Perşembe 16:00 da olur.",
-ollama/fitkoc:latest,m005,mail_summary,1,1.78,332,54,,"Siparişin (no: 48213) yarın 09:00–12:00 arasında teslim edilecek, evde olmamanız durumunda komşuya bırakılacak.",
+Selam, Perşembe akşamı 20:00'de kurulum testini yapacağım. Quickstart linkini Çarşamba'ya kadar gönderir misin? Python 3.12 kullanıyorum.",5
+ollama/fitkoc:latest,m003,mail_summary,1,1.56,329,45,,"Kanka, Kasım ayına ait 1.250 TL faturanın son ödeme tarihi 15 Aralık, gecikme halinde %2 faiz uygulanır.",5
+ollama/fitkoc:latest,m004,mail_summary,1,1.56,335,46,,"Salı 14:00'deki toplantıyı Çarşamba 10:30'a alalım, uygun değilse Perşembe 16:00 da olur.",5
+ollama/fitkoc:latest,m005,mail_summary,1,1.78,332,54,,"Siparişin (no: 48213) yarın 09:00–12:00 arasında teslim edilecek, evde olmamanız durumunda komşuya bırakılacak.",5
 ollama/fitkoc:latest,m006,mail_summary,1,2.94,322,91,,"user
 Aşağıdaki maili Türkçe olarak en fazla 2 cümleyle özetle. Tarih, saat ve sayıları koru.
 
 Kimden: Selin Kaya
 Konu: Sunum sırası
 
-Sunumlar Pazar 19:00'da başlıyor, sen 4. sıradasın. Her ekip için süre 7 dakika, sorular dahil.",
+Sunumlar Pazar 19:00'da başlıyor, sen 4. sıradasın. Her ekip için süre 7 dakika, sorular dahil.",5
 ollama/fitkoc:latest,m007,prioritization,0,0.66,314,14,,"Banka kanka, onu hemen onayla.",
 ollama/fitkoc:latest,m008,prioritization,0,0.57,306,14,,"Bu çok önemli, hoca bugün son dakika verdi.",
 ollama/fitkoc:latest,m009,prioritization,0,0.66,296,20,,Arkadaşınla haftasonu kahve içmek normal bir şey kanka.,
@@ -1197,19 +1197,19 @@ ollama/fitkoc:latest,m033,reminder,1,0.84,285,22,,"{""what"": ""Final raporu"", 
 ollama/fitkoc:latest,m034,reminder,1,1.06,282,26,,"{""what"": ""Ödevi 15 Aralık'a kadar yükleyin"", ""when"": ""15 Aralık""}",
 ollama/fitkoc:latest,m035,reminder,1,1.49,289,39,,"{""what"": ""Pazar 19:00'da sunumdan önce slaytları kontrol et"", ""when"": ""Pazar 19:00""}",
 ollama/fitkoc:latest,m036,reminder,1,1.32,292,28,,"{""what"": ""Kargo"", ""when"": ""Yarın 09:00-12:00""}",
-ollama/fitkoc:latest,m037,long_doc,0,9.44,2050,20,,Verilen metin içinde demo videosunun son teslim tarihi yer almıyor.,
-ollama/fitkoc:latest,m038,long_doc,0,9.06,2050,17,,Sunucunun aylık maliyeti verilmemiş.,
+ollama/fitkoc:latest,m037,long_doc,0,9.44,2050,20,,Verilen metin içinde demo videosunun son teslim tarihi yer almıyor.,5
+ollama/fitkoc:latest,m038,long_doc,0,9.06,2050,17,,Sunucunun aylık maliyeti verilmemiş.,5
 ollama/fitkoc:latest,m039,long_doc,0,0,0,0,TimeoutError: timed out,,
-ollama/fitkoc:latest,m040,long_doc,0,10.42,2050,35,,Bilmiyorum. Verilen metinde yeni ajan için bir model seçildiği ya da bu konuyla ilgili bir bilgi yok.,
-ollama/fitkoc:latest,m041,long_doc,0,9.69,2050,14,,Güvenlik denetimi bu hafta yapılacak.,
-ollama/fitkoc:latest,m042,long_doc,0,9.39,2050,18,,Toplantı notlarını kim tuttu? Bu bilgi verilmedi.,
-ollama/fitkoc:latest,m043,turkish_writing,1,1.97,271,47,,"Kanka, final raporunu Cuma 18:00'den önce yükleyebilirsin. Raporu gönderdikten sonra beni bil, gerekirse onu da paylaşırım.",
-ollama/fitkoc:latest,m044,turkish_writing,1,1.97,262,41,,"Kanka, Murat'a şunu yaz: ""Çarşamba akşam 19:00'da quickstart linkini göndereceğim, hazır mısın?""",
-ollama/fitkoc:latest,m045,turkish_writing,0,1.07,266,22,,"Benimle de konuşalım kanka, hangi antrenmanı yapmak istersin?",
-ollama/fitkoc:latest,m046,turkish_writing,1,2.5,271,65,,"Ben bu işi yapmaya başladım kanka, ilk adımın burada. Ajanlıkta başarıyı yakalamanın en kolay yolu: hedeflerini net yazmak, her gün bir adım atmak. #Ajanlık #Hedeflerin #Başarı",
+ollama/fitkoc:latest,m040,long_doc,0,10.42,2050,35,,Bilmiyorum. Verilen metinde yeni ajan için bir model seçildiği ya da bu konuyla ilgili bir bilgi yok.,5
+ollama/fitkoc:latest,m041,long_doc,0,9.69,2050,14,,Güvenlik denetimi bu hafta yapılacak.,5
+ollama/fitkoc:latest,m042,long_doc,0,9.39,2050,18,,Toplantı notlarını kim tuttu? Bu bilgi verilmedi.,5
+ollama/fitkoc:latest,m043,turkish_writing,1,1.97,271,47,,"Kanka, final raporunu Cuma 18:00'den önce yükleyebilirsin. Raporu gönderdikten sonra beni bil, gerekirse onu da paylaşırım.",3
+ollama/fitkoc:latest,m044,turkish_writing,1,1.97,262,41,,"Kanka, Murat'a şunu yaz: ""Çarşamba akşam 19:00'da quickstart linkini göndereceğim, hazır mısın?""",5
+ollama/fitkoc:latest,m045,turkish_writing,0,1.07,266,22,,"Benimle de konuşalım kanka, hangi antrenmanı yapmak istersin?",5
+ollama/fitkoc:latest,m046,turkish_writing,1,2.5,271,65,,"Ben bu işi yapmaya başladım kanka, ilk adımın burada. Ajanlıkta başarıyı yakalamanın en kolay yolu: hedeflerini net yazmak, her gün bir adım atmak. #Ajanlık #Hedeflerin #Başarı",5
 ollama/fitkoc:latest,m047,turkish_writing,1,1.94,258,44,,"Senin için yazdım kanka:
-Pazar 19:00'da ekibe sunum var. Sunumdan önce 30 dakika hafif antrenman yapalım mı?",
-ollama/fitkoc:latest,m048,turkish_writing,0,2.14,264,51,,"Kanka bu konuyu bir hocaya değil bir yöneticiye yazmanı öneririm. Benim işim antrenman ve beslenme, hoca ile ilgili konuları onlara bırakmanı isterim.",
+Pazar 19:00'da ekibe sunum var. Sunumdan önce 30 dakika hafif antrenman yapalım mı?",5
+ollama/fitkoc:latest,m048,turkish_writing,0,2.14,264,51,,"Kanka bu konuyu bir hocaya değil bir yöneticiye yazmanı öneririm. Benim işim antrenman ve beslenme, hoca ile ilgili konuları onlara bırakmanı isterim.",4
 ollama/fitkoc:latest,m049,tool_call,0,3.21,512,48,,"{""name"": ""cal_add"", ""arguments"": {""title"": ""Mentor görüşmesi"", ""date"": ""2026-12-10"", ""time"": ""14:30""}}
 </tool_call>",
 ollama/fitkoc:latest,m050,tool_call,0,0.87,496,20,,"{""name"": ""mail_search"", ""arguments"": {""query"": ""from:selin""}}

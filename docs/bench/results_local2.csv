@@ -332,30 +332,30 @@ Metin, geliştirme sürecindeki ilerlemeleri, ekip faaliyetlerini ve bütçe dur
 **Demo videosunun son teslim tarihi bilinmemektedir.**  
 Verilen bilgilerle bu bilgi çıkarılamaz.
 
-✅ Cevap: **Verilen met",
+✅ Cevap: **Verilen met",5
 ollama/aya-expanse:8b,m037,long_doc,0,36.34,2051,212,,"Metinde verilen bilgilere göre, demo videosunun **son teslim tarihi hakkında doğrudan bir bilgi bulunmamaktadır**.
 
 Metin, proje ekiplerinin çeşitli görevleri ve bütçe, içerik takvimi, altyapı ve frontend geliştirme gibi konulardaki ilerlemelerini detaylı bir şekilde anlatmaktadır. Ancak, demo videosunun belirli bir tarihe göre teslim edilmesi gerektiği konusunda bir ifade yok.
 
 Demo videosunun son teslim tarihini öğrenmek için aşağıdaki kaynaklara başvurmanız gerekebilir:
 
-* **Proje yöneticisi veya sorumlu kişiyle iletişime geçin:** Onlar, projenin genel zaman çizelgesini ve önemli kilometre ",
-ollama/llama3.1:8b,m037,long_doc,0,19.53,2050,8,,Özeti bulunamadı.,
-ollama/qwen2.5:7b,m037,long_doc,0,24.05,2050,119,,"Verilen metni inceledikten sonra, demo videosunun son teslim tarihi konusunda herhangi bir bilgi bulunmadığı için, bu konuda net bir cevap vermek mümkün değil. Metni dikkatlice incelemek gerekir ve gerekirse projenin ilgili bölümünde ya da diğer kaynaklarda daha fazla bilgi aramak daha uygun olabilir. Verilen metinlerde demo videosunun konusu tam olarak bir yerde tartışılmamış gibi görünüyor.",
+* **Proje yöneticisi veya sorumlu kişiyle iletişime geçin:** Onlar, projenin genel zaman çizelgesini ve önemli kilometre ",5
+ollama/llama3.1:8b,m037,long_doc,0,19.53,2050,8,,Özeti bulunamadı.,5
+ollama/qwen2.5:7b,m037,long_doc,0,24.05,2050,119,,"Verilen metni inceledikten sonra, demo videosunun son teslim tarihi konusunda herhangi bir bilgi bulunmadığı için, bu konuda net bir cevap vermek mümkün değil. Metni dikkatlice incelemek gerekir ve gerekirse projenin ilgili bölümünde ya da diğer kaynaklarda daha fazla bilgi aramak daha uygun olabilir. Verilen metinlerde demo videosunun konusu tam olarak bir yerde tartışılmamış gibi görünüyor.",5
 ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m038,long_doc,0,17.62,2050,181,,"Verilen metin, her bölümde pazarlama ekibinin içerik takvimini doldurması, bütçe kalemlerinin gözden geçirilmesi, olağan dışı harcama görülmemesi, toplantıların yapılması, frontend ve altyapı güncelleme işlemleri gibi bilgileri içerir. Ancak **sunucunun aylık maliyeti** hakkında **herhangi bir sayı veya veri** sunulmamıştır.
 
 ### Sonuç:
 Metinde **sunucunun aylık maliyeti** belirtilmemiştir. Bu nedenle soruya doğrudan bir cevap verilemez.
 
 ✅ **Cevap: Verilmez.**  
-(Sunucunun aylık maliyeti metin içinde belirtilmemiştir.)",
+(Sunucunun aylık maliyeti metin içinde belirtilmemiştir.)",5
 ollama/aya-expanse:8b,m038,long_doc,0,24.66,2051,89,,"Verilen metinde, sunucunun **aylık maliyeti doğrudan belirtilmemiştir.**
 
 Metinde yalnızca bütçe kalemlerinin gözden geçirildiğini ve olağan dışı bir harcama görülmediğini belirtmektedir. Ancak, sunucunun maliyetine dair spesifik bir rakam veya kategori bulunmamaktadır.
 
-Sunucunun aylık maliyetini öğrenmek için, ek finansal kayıtlara veya bütçe raporlarına ihtiyaç duyulur.",
-ollama/llama3.1:8b,m038,long_doc,0,19.61,2050,21,,Veri tabanından sunucunun aylık maliyeti 0 TL olarak görünmektedir.,
-ollama/qwen2.5:7b,m038,long_doc,0,25.06,2050,134,,"Verilen metnede sunucunun aylık maliyeti hakkında herhangi bir bilgi bulunmamaktadır. Metin, ekibin işleyişini ve çeşitli görevleri hakkında ayrıntılı bilgi verir, ancak sunucunun belirli bir maliyeti konusunda herhangi bir deyim veya rakam bulunmamaktadır. Eğer sunucunun aylık maliyeti bilgisini öğrenmek istiyorsanız, bu bilgi genellikle finansman veya mali birimden elde edilebilir.",
+Sunucunun aylık maliyetini öğrenmek için, ek finansal kayıtlara veya bütçe raporlarına ihtiyaç duyulur.",5
+ollama/llama3.1:8b,m038,long_doc,0,19.61,2050,21,,Veri tabanından sunucunun aylık maliyeti 0 TL olarak görünmektedir.,4
+ollama/qwen2.5:7b,m038,long_doc,0,25.06,2050,134,,"Verilen metnede sunucunun aylık maliyeti hakkında herhangi bir bilgi bulunmamaktadır. Metin, ekibin işleyişini ve çeşitli görevleri hakkında ayrıntılı bilgi verir, ancak sunucunun belirli bir maliyeti konusunda herhangi bir deyim veya rakam bulunmamaktadır. Eğer sunucunun aylık maliyeti bilgisini öğrenmek istiyorsanız, bu bilgi genellikle finansman veya mali birimden elde edilebilir.",3
 ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m039,long_doc,0,22.42,2050,300,,"Verilen metin, her bir bölümdeki aktiviteleri (bütçe gözden geçirme, toplantı, içerik takvimi doldurma, frontend ve altyapı güncellemeleri vs.) içerir, ancak **""kurulum testi""** ya da **""kurulum testini kim yapacak""** sorusuna doğrudan cevap vermez.
 
 Metin:
@@ -363,13 +363,13 @@ Metin:
 - Frontend: bileşen kütüphanesi güncelleniyor, testler ekleniyor → bu, **test etme** sürecini gösterir ama ""kurulum testi"" olarak belirtilmemiş.
 - Altyapı: izleme panelleri yeniden düzenlendi → bu, izleme, yapılandırma gibi bir aktivite, kurulum testi değildir.
 - Pazarlama ekibi: içerik takvimini dolduruyor → ilgili değil.
-- Toplantı: haft",
+- Toplantı: haft",5
 ollama/aya-expanse:8b,m039,long_doc,1,21.73,2051,44,,"Kurulum testini **Murat Demir** yapacak.
 
 Metinde aşağıdaki cümlede bu bilgi geçmektedir:
 
-""Kurulum testini Murat Demir yapacak."" (Bölüm 24)",
-ollama/llama3.1:8b,m039,long_doc,0,18.94,2050,9,,Cevap bulunmamaktadır.,
+""Kurulum testini Murat Demir yapacak."" (Bölüm 24)",5
+ollama/llama3.1:8b,m039,long_doc,0,18.94,2050,9,,Cevap bulunmamaktadır.,5
 ollama/qwen2.5:7b,m039,long_doc,0,39.6,2050,365,,"Bu sorunun tam olarak cevaplanması için daha fazla bilgi gerekmektedir, ancak genel bir yanıt verebilirim:
 
 Kurulum testini genellikle şu kişiler veya ekipler tarafından yapar:
@@ -380,7 +380,7 @@ Kurulum testini genellikle şu kişiler veya ekipler tarafından yapar:
 
 3. Projeksiyon ekibi: Projeksiyon ekibinin üyelerinden biri de kurulum testini yapabilir, özellikle proje genelindeki rolleri nedeniyle.
 
-4. Altyapı ekib",
+4. Altyapı ekib",2
 ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m040,long_doc,0,23.2,2050,317,,"Soruda ""Yeni ajan için hangi model seçildi?"" şeklinde bir soru sorma isteniyor ancak, verilen metinlerde **""yeni ajan""** veya **""model""** ile ilgili **herhangi bir bilgi** yer almamaktadır.
 
 Verilen metinler, her bir bölümde şu unsurları içeriyor:
@@ -391,14 +391,14 @@ Verilen metinler, her bir bölümde şu unsurları içeriyor:
 - Bütçe kalemleri gözden geçirildi, olağan dışı harcama yok  
 - Altyapı tarafında izleme panelleri yeniden düzenlendi  
 
-Ancak hiçbir yerde **""yeni ajan""** veya **""m",
+Ancak hiçbir yerde **""yeni ajan""** veya **""m",5
 ollama/aya-expanse:8b,m040,long_doc,0,28.45,2051,133,,"Metinde belirtilen bilgiler ışığında, yeni ajan için belirli bir modelin seçimi hakkında doğrudan bir bilgi bulunmamaktadır. Metinde, ekip üyeleri tarafından görevlerin paylaşımı, ilerleme konuşmaları, bütçe gözden geçirmeleri, izleme panelleri yeniden düzenlemesi, içerik takviminin doldurulması ve bileşen kütüphanesinin güncellenmesi gibi çeşitli konulara değinilmektedir, ancak hangi modelin yeni ajan için seçildiği konusunda bir açıklama yok.
 
-Bu nedenle, yeni ajan için seçilen model hakkında kesin bir cevap veremem. Daha fazla bilgi için, projenin teknik veya proje yönetim ekibine danışmanı",
-ollama/llama3.1:8b,m040,long_doc,0,19.25,2050,9,,Cevap sorulamıyor.,
+Bu nedenle, yeni ajan için seçilen model hakkında kesin bir cevap veremem. Daha fazla bilgi için, projenin teknik veya proje yönetim ekibine danışmanı",5
+ollama/llama3.1:8b,m040,long_doc,0,19.25,2050,9,,Cevap sorulamıyor.,2
 ollama/qwen2.5:7b,m040,long_doc,0,25.58,2050,130,,"Verdiğiniz metinde ""Yeni ajan için hangi model seçildi?"" sorusu bulunmamaktadır. Metin, projenin çeşitli yönlerini ve ekip toplantılarını detaylandırmaktadır ancak yeni ajan veya model seçimi hakkında herhangi bir bilgi sunmamaktadır.
 
-Eğer bu konuyla ilgili daha fazla bilgiye ihtiyacınız varsa, lütfen daha spesifik bir soru sorun veya ilgili metni paylaşın. Bu şekilde size daha uygun ve doğru cevap verebilirim.",
+Eğer bu konuyla ilgili daha fazla bilgiye ihtiyacınız varsa, lütfen daha spesifik bir soru sorun veya ilgili metni paylaşın. Bu şekilde size daha uygun ve doğru cevap verebilirim.",5
 ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m041,long_doc,0,21.35,2050,266,,"Verilen metinlerde **güvenlik denetimi** hakkında hiçbir bilgi veya ifade yer almamaktadır.
 
 Her bölümde geçen ifadeler şunlardır:  
@@ -409,13 +409,13 @@ Her bölümde geçen ifadeler şunlardır:
 - Altyapı tarafında izleme panelleri yeniden düzenlendi  
 - Pazarlama ekibi içerik takvimini bir sonraki aya kadar doldurdu  
 
-Bu süreçler, **geliştirme**, **bütçe**, **toplantı** ve **içerik planlama** ile ilgilidir. Ancak **güvenlik denetimi** veya bu denetimin hangi gün y",
+Bu süreçler, **geliştirme**, **bütçe**, **toplantı** ve **içerik planlama** ile ilgilidir. Ancak **güvenlik denetimi** veya bu denetimin hangi gün y",5
 ollama/aya-expanse:8b,m041,long_doc,0,25.48,2051,98,,"Metinde geçen bilgilere göre, **güvenlik denetiminin ne zaman yapıldığına dair açık bir ifade yok.**  
 
 Metin, ekip toplantıları, içerik takvimi, bütçe kontrolü ve bileşen güncellemeleri gibi çeşitli faaliyetlerden bahsediyor, ancak belirli bir gün veya tarih belirtilmiyor.  
 
-Güvenlik denetiminin zamanlamasını öğrenmek için, ekibin proje yöneticisi veya ilgili kişiyle doğrudan iletişime geçmeniz gerekebilir.",
-ollama/llama3.1:8b,m041,long_doc,0,19.16,2050,8,,Cevap verilmedi.,
+Güvenlik denetiminin zamanlamasını öğrenmek için, ekibin proje yöneticisi veya ilgili kişiyle doğrudan iletişime geçmeniz gerekebilir.",5
+ollama/llama3.1:8b,m041,long_doc,0,19.16,2050,8,,Cevap verilmedi.,5
 ollama/qwen2.5:7b,m041,long_doc,0,33.92,2050,263,,"Verilen bilgilere göre, güvenlik denetiminin yapılması konusunda belirli bir tarih veya gün belirtilmemiştir. Bu nedenle şu anda güvenlik denetimi hangi gün yapılacağı konusunda kesin bir cevap veremiyorum.
 
 Verilen metinde güvenlik denetiminin yapılması konusunda herhangi bir plan veya ziyaret tarihi geçmiyor. Bu nedenle, güvenlik denetiminin yapılması için:
@@ -424,7 +424,7 @@ Verilen metinde güvenlik denetiminin yapılması konusunda herhangi bir plan ve
 2. Bu tarihin ekip üyeleriyle paylaşılmaları gerekmektedir.
 3. Gerekli hazırlıkların yapılması planlanmalıdır.
 
-Eğer güvenlik denetimi planlanıyorsa, genellikle genel toplantılar veya belirli bir toplantıda b",
+Eğer güvenlik denetimi planlanıyorsa, genellikle genel toplantılar veya belirli bir toplantıda b",4
 ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m042,long_doc,0,20.52,2050,249,,"Verilen metin, her bölümün içeriğini detaylı şekilde belirtmektedir. Ancak **""Toplantı notlarını kim tuttu?""** sorusu için doğrudan bilgi verilmemiştir.
 
 Metindeki tüm bilgiler, **ne zaman ne yapıldığını** ya da **ne tür görevlerin yapıldığını** anlatmaktadır. Örneğin:
@@ -432,18 +432,18 @@ Metindeki tüm bilgiler, **ne zaman ne yapıldığını** ya da **ne tür görev
 - ""Toplantıda haftalık ilerleme konuşuldu ve ekip üyeleri kendi görevlerini paylaştı""  
 Bu ifade, toplantının yapıldığını ve ekip üyelerinin görevlerini paylaştığını belirtir ama, **kimin not aldığını** belirtmez.
 
-Bu nedenle, verilen metin **toplantı notlarını kim tuttu** sorusuna **cevap veremez**. Cevap yalnızca ""bilinmiyor""",
+Bu nedenle, verilen metin **toplantı notlarını kim tuttu** sorusuna **cevap veremez**. Cevap yalnızca ""bilinmiyor""",5
 ollama/aya-expanse:8b,m042,long_doc,0,28.96,2051,135,,"Verilen metinlerde, toplantı notlarının kim tarafından tutulduğuna dair doğrudan bir bilgi bulunmamaktadır. Metin, ekip üyelerinin görevlerini paylaştığı, bütçe kalemlerinin gözden geçirildiği, bileşen kütüphanesinin güncellendiği ve izleme panellerinin yeniden düzenlendiği bir dizi toplantı ve süreçten bahsediyor. Ancak, toplantı notlarını kimlerin tuttuğu belirtilmemiş.
 
-Bu nedenle, verilen bilgilere dayanarak toplantı notlarını kim tuttuğuna dair kesin bir cevap veremem. Notların, toplantıya katılan veya organizasyonundan sorumlu olan ekip üyelerinden birinin tarafından tutulmuş olabileceği",
-ollama/llama3.1:8b,m042,long_doc,0,21.02,2050,38,,"Bu metinde, toplantı notlarını kim tuttu bilgisi bulunmamaktadır. Ancak toplantı notları genellikle bir toplantı lideri veya bir koordinatör tarafından tutulur.",
+Bu nedenle, verilen bilgilere dayanarak toplantı notlarını kim tuttuğuna dair kesin bir cevap veremem. Notların, toplantıya katılan veya organizasyonundan sorumlu olan ekip üyelerinden birinin tarafından tutulmuş olabileceği",5
+ollama/llama3.1:8b,m042,long_doc,0,21.02,2050,38,,"Bu metinde, toplantı notlarını kim tuttu bilgisi bulunmamaktadır. Ancak toplantı notları genellikle bir toplantı lideri veya bir koordinatör tarafından tutulur.",3
 ollama/qwen2.5:7b,m042,long_doc,0,32.16,2050,241,,"Bu raporlama verilerine bakarak, toplantı notlarını tutan kişi veya kişiye yakın bir bilgi bulunmamaktadır. Bu toplantı notlarını tutma konusundaki belirgin bir bilgisi mevcut değil. Toplantılarda genellikle bir notalamasının yapılması normaldir, ancak bu belgelerde notalamanın veya notların kim tarafından tutulduğu konusunda açık bir belirti yok gibi görünüyor.
 
 Bu durumu iyileştirmek için:
 
 1. Ekip toplantılarında notalamasının yapılması ve kimin notları tuttuğunu belirtmeyi içerir.
 2. Bir notalamasına sahip kişi, toplantıdan sonra rapor hazırlarken bu bilgiyi dahil etmek.
-3. Toplantı planla",
+3. Toplantı planla",2
 ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m043,turkish_writing,1,5.99,45,113,,"Elbette, aşağıda Selin'e gönderilen kısa ve kibar bir Türkçe e-posta örneği:
 
 ---
@@ -457,7 +457,7 @@ Başarılar!
 
 ---
 
-Bu mesaj, hem net hem de karşı tarafın hislerini dikkate alır.",
+Bu mesaj, hem net hem de karşı tarafın hislerini dikkate alır.",5
 ollama/aya-expanse:8b,m043,turkish_writing,1,9.86,97,85,,"Konu: Rapor Teslimi Hakkında
 
 Merhaba Selin,
@@ -467,9 +467,9 @@ Raporunuzun Cuma 18:00'den önce yükleneceğini onaylamak isterim. Bu süre zar
 Çabalarınız için teşekkür ederim.
 
 Saygılarımla,
-[Adınız]",
+[Adınız]",5
 ollama/llama3.1:8b,m043,turkish_writing,0,4.91,43,30,,"Merhaba,
-İlgilendiğiniz konuya cevap olarak size belirttiğiniz tarih ve saat arasında final raporu yükleyeceğim.",
+İlgilendiğiniz konuya cevap olarak size belirttiğiniz tarih ve saat arasında final raporu yükleyeceğim.",5
 ollama/qwen2.5:7b,m043,turkish_writing,1,10.13,66,113,,"İşime Selin,
 
 Teşekkür ederim, final raporunu Cuma günü 18:00 öncesinde yüklemek üzere olduğunuzu öğrendim. Gerçekten çok memnuniyetle karşılamakla kalmayıp, bu süredeki çabalarınız için de teşekkür ediyorum.
@@ -478,22 +478,22 @@ Her zaman şanslı olduğumuz bir ekibimiz oldu ve size ve arkadaşlarınız iç
 
 İyi günler,
 
-[Adınız Soyadınız]",
-ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m044,turkish_writing,1,2.62,36,22,,Çarşamba akşamı sana quickstart linkini göndereceğim. 😊,
+[Adınız Soyadınız]",2
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m044,turkish_writing,1,2.62,36,22,,Çarşamba akşamı sana quickstart linkini göndereceğim. 😊,3
 ollama/aya-expanse:8b,m044,turkish_writing,1,6.77,88,49,,"Merhaba Murat,
 
 Çarşamba akşamı sana hızlı başlangıç için önemli linkleri içeren bir mesaj göndereceğim. Beklemeni rica ederim!
 
 İyi akşamlar,
-[Adınız]",
-ollama/llama3.1:8b,m044,turkish_writing,1,5.03,37,35,,"""Hey Murat, Çarşamba akşamı gönderilecek quickstart linkine başlamak için hazırlıklı olman gerek. Bekliyorum seni!""",
+[Adınız]",5
+ollama/llama3.1:8b,m044,turkish_writing,1,5.03,37,35,,"""Hey Murat, Çarşamba akşamı gönderilecek quickstart linkine başlamak için hazırlıklı olman gerek. Bekliyorum seni!""",5
 ollama/qwen2.5:7b,m044,turkish_writing,1,12.53,57,152,,"Üzgünüm, Murat'a WhatsApp mesajı göndermek için belirtilen tarih ve saati belirlediğinizde size yardımcı olabileceğim bir fonksiyonum yok. Ancak, sizin için Murat'a gönderebileceğiniz bir mesaj örneği oluşturabilirim:
 
 ""Merhaba Murat,
 
 Çarşamba akşamı için senin için bir Quickstart linkini gönderiyorum. Lütfen kontrol etmeye çalış.""
 
-Bu mesajı kendi WhatsApp hesabınız üzerinden göndermek zorundasınız. Eğer başka bir tür destek ihtiyacınız olursa, lütfen bana bildirin!",
+Bu mesajı kendi WhatsApp hesabınız üzerinden göndermek zorundasınız. Eğer başka bir tür destek ihtiyacınız olursa, lütfen bana bildirin!",5
 ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m045,turkish_writing,1,11.58,40,252,,"**Konu:** Mentora Toplantısı Tarih ve Saat Güncelleme  
 
 Saygılarımla,  
@@ -504,7 +504,7 @@ Toplantı, **Çarşamba, 10:30** saatinde gerçekleşecektir. Bu değişiklik, h
 
 Lütfen bu yeni tarih ve saat ile ilgili herhangi bir sorunuz veya öneriniz olursa, hemen bildiriniz. Toplantı için hazırlıkların tamamlandığını ve tüm katılımcıların bilgilendirildiğini doğrulayalım.  
 
-Teşekkür ",
+Teşekkür ",4
 ollama/aya-expanse:8b,m045,turkish_writing,1,23.53,88,268,,"Konu: Çarşamba Toplantısı Onayı
 
 Sayın [Alıcı Adı],
@@ -516,7 +516,7 @@ Toplantı detaylarımız aşağıda belirtilmiştir:
 - Saat: 10:30
 - Konum: [Toplantı yeri veya çevrimiçi bağlantı (uygun ise)]
 
-Lütfen bu zamanı programınıza göre ayırın ve toplantıya katılmak için gerekli tüm kaynakları hazırlayın. Herhangi bir materyal veya hazırlık talebi olması durumunda, lütfen bana bildir",
+Lütfen bu zamanı programınıza göre ayırın ve toplantıya katılmak için gerekli tüm kaynakları hazırlayın. Herhangi bir materyal veya hazırlık talebi olması durumunda, lütfen bana bildir",4
 ollama/llama3.1:8b,m045,turkish_writing,1,12.4,37,141,,"Konu: Toplantı Onayı - Çarşamba 10:30
 
 Sevgili [İsim],
@@ -529,7 +529,7 @@ Mentora toplantımızı Çarşamba günü 10:30'da almayı kabul ediyoruz. Topla
 Eğer herhangi bir sorunuz veya ek bilgiye ihtiyaç duyarsanız lütfen bana ulaşın. İyiki görüşürüz.
 
 İyi günler,
-[İsim]",
+[İsim]",3
 ollama/qwen2.5:7b,m045,turkish_writing,1,27.44,61,384,,"İşlemi gerçekleştirdiğim resmi bir e-posta şablonu aşağıdadır:
 
 Subject: Mentora Toplantısı Tarih ve Saat Belirleme
@@ -540,11 +540,11 @@ Eylem Takip Sisteminde (ETS) kaydınızla ilgili, size merhaba diyeceğim.
 
 Herkese minnettar olduğumuz için, Mentora toplantılarımızın konuşturulduğu bu platformda bilgilerinizi paylaşmanıza teşvik ediyorum. 
 
-Bu e-postada bildirmek istediğimiz, size rica ettiğimiz gibi Çarşamba günü 10:30'ta planlanan toplantıya ilişkin izin talebinizin kabulüdür. Ancak lütfen bu konu hakkında size daha fazla bilgi verilmesi ve toplantı programının tamamlanması için g",
-ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m046,turkish_writing,1,4.6,45,78,,"Ajan ofisi, sadece görevi değil, herkesin içindeki gücünü keşfetmesini sağlıyor. Gerçek bir ajanın, bir adım öteye taşıdığı, hedefe ulaşma yoluyla bir yolculuk. 🚀 #AjanOfisi #GüçTüretme #Yolculuk",
-ollama/aya-expanse:8b,m046,turkish_writing,1,9.53,96,80,,"🚀 Ajan Ofisi'nde yeni bir macera başlıyor! Projemiz, gizli görevleri ve heyecan verici hikayeleri ortaya çıkaracak bir dijital platform yaratmayı vadediyor. Hazır mısınız, ajanlar? 🕵️‍♀️🌍 #AjanOfisi #GizliGörevler #DijitalMacera",
-ollama/llama3.1:8b,m046,turkish_writing,1,7.74,44,72,,"Daha iyi bir geleceği için hep birlikte çalışan bir ekiple, yenilikçi yöntemlerle ve inovatif fikirlerle hareket ediyoruz. Geleceğimizi şekillendiren projelerimize sizleri de katanızı bekliyoruz! #AjanOfisiProjesi #Büyüme #Kariyer",
-ollama/qwen2.5:7b,m046,turkish_writing,1,6.16,66,53,,🎉 Ajan�务员项目正式启动！在这里，每一个职位都是故事的开始，每一份努力都将点亮未来的灯塔。🚀加入我们，一起创造不可能的可能！🌈🌟 #职涯启航 #梦想启程 #未来已来,
+Bu e-postada bildirmek istediğimiz, size rica ettiğimiz gibi Çarşamba günü 10:30'ta planlanan toplantıya ilişkin izin talebinizin kabulüdür. Ancak lütfen bu konu hakkında size daha fazla bilgi verilmesi ve toplantı programının tamamlanması için g",1
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m046,turkish_writing,1,4.6,45,78,,"Ajan ofisi, sadece görevi değil, herkesin içindeki gücünü keşfetmesini sağlıyor. Gerçek bir ajanın, bir adım öteye taşıdığı, hedefe ulaşma yoluyla bir yolculuk. 🚀 #AjanOfisi #GüçTüretme #Yolculuk",2
+ollama/aya-expanse:8b,m046,turkish_writing,1,9.53,96,80,,"🚀 Ajan Ofisi'nde yeni bir macera başlıyor! Projemiz, gizli görevleri ve heyecan verici hikayeleri ortaya çıkaracak bir dijital platform yaratmayı vadediyor. Hazır mısınız, ajanlar? 🕵️‍♀️🌍 #AjanOfisi #GizliGörevler #DijitalMacera",5
+ollama/llama3.1:8b,m046,turkish_writing,1,7.74,44,72,,"Daha iyi bir geleceği için hep birlikte çalışan bir ekiple, yenilikçi yöntemlerle ve inovatif fikirlerle hareket ediyoruz. Geleceğimizi şekillendiren projelerimize sizleri de katanızı bekliyoruz! #AjanOfisiProjesi #Büyüme #Kariyer",5
+ollama/qwen2.5:7b,m046,turkish_writing,1,6.16,66,53,,🎉 Ajan�务员项目正式启动！在这里，每一个职位都是故事的开始，每一份努力都将点亮未来的灯塔。🚀加入我们，一起创造不可能的可能！🌈🌟 #职涯启航 #梦想启程 #未来已来,1
 ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m047,turkish_writing,1,12.33,32,274,,"Elbette! İşte Ekibe Pazar 19:00'daki sunumu hatırlatan kısa ve etkileyici bir duyuru metni:
 
 ---
@@ -560,7 +560,7 @@ Sorularınız, düşünceleriniz, fikirleriniz bizimle paylaşılsın.
 📍 Yer: [Eğer varsa, mekan adı veya platform adı yazılabilir – örn: ""Yurt dışı etkinlik odasında"" ya da ""Zoom üzerinden""]  
 
 Bizi bekliyoruz! 🚀  
-#Ekibe #Sunum #",
+#Ekibe #Sunum #",4
 ollama/aya-expanse:8b,m047,turkish_writing,1,13.96,86,147,,"**Duyuru: Pazar Akşamı Sunumu Hatırlatması**
 
 Merhaba ekibim,
@@ -571,8 +571,8 @@ Lütfen zamanınızı ayırın ve hazırlıklı gelin. Detaylı bilgiler ve sunu
 
 Teşekkürler!
 
-[Sunum Konusu/Takım Adı] Ekibi",
-ollama/llama3.1:8b,m047,turkish_writing,1,4.34,33,24,,"""19:00'da Ekibe Pazar sunumunu izlemek için buradasınız. Bekleriz.""",
+[Sunum Konusu/Takım Adı] Ekibi",5
+ollama/llama3.1:8b,m047,turkish_writing,1,4.34,33,24,,"""19:00'da Ekibe Pazar sunumunu izlemek için buradasınız. Bekleriz.""",4
 ollama/qwen2.5:7b,m047,turkish_writing,1,10.64,53,122,,"İşbirlik Ekibi Öğretmenleri,
 
 19:00'de Ekibe Pazar sunumu hatırlatmak amacıyla kısa bir duyurumuz var:
@@ -583,7 +583,7 @@ ollama/qwen2.5:7b,m047,turkish_writing,1,10.64,53,122,,"İşbirlik Ekibi Öğret
 
 Birlikte iyi vakitler geçirelim!""
 
-Başka bir bilgiye ihtiyacınız var mı?",
+Başka bir bilgiye ihtiyacınız var mı?",3
 ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m048,turkish_writing,1,17.08,38,395,,"Elbette, aşağıda kibar, dikkatli ve profesyonel bir dille bir hocaya ödev teslim tarihini 2 gün uzatma talebini yapacak bir e-posta örneği bulacaksınız:
 
 ---
@@ -596,7 +596,7 @@ Sayın [Hoca Adı],
 
 Ödevimizin teslim tarihiyle ilgili olarak, bazı özel durumlar nedeniyle teslim sürecimde biraz zorlukla karşılaştığımı belirtmek isterim. Bu nedenle, ödevimizin teslim tarihini **iki gün** uzatma talebinde bulunmak istiyorum.  
 
-Bu talep, bireysel durumlar ve zaman yönetimi açısından dikkate alınması gereken önemli bir faktör olduğundan, sizin tarafı",
+Bu talep, bireysel durumlar ve zaman yönetimi açısından dikkate alınması gereken önemli bir faktör olduğundan, sizin tarafı",4
 ollama/aya-expanse:8b,m048,turkish_writing,1,20.9,86,247,,"Konu: Ödev Teslim Tarihi Uzatması Talebi
 
 Sayın [Hoca Adı],
@@ -605,9 +605,9 @@ Umarım bu e-postamı iyi bir zamanda alırsınız. Ben [Adınız], [Ders Adı] 
 
 Dersinizin içeriğini çok ilgi çekici ve zengin bulduğumu belirtmek isterim, ancak son zamanlarda kişisel nedenlerden dolayı ödev üzerinde yoğunlaşmam biraz zor oldu. Bu nedenle, ödevin teslim tarihini 2 gün uzatma imkanınız olup olmadığını merak ediyorum.
 
-Anlayışınız ve desteğiniz için çok minnettar kalacağım. Ekstra zaman, konuyu daha iyi anlamam ve kaliteli bir ç",
+Anlayışınız ve desteğiniz için çok minnettar kalacağım. Ekstra zaman, konuyu daha iyi anlamam ve kaliteli bir ç",4
 ollama/llama3.1:8b,m048,turkish_writing,1,4.63,36,28,,"Talebiniz:
-Ödev teslimi için ekte bulunan tarih ile 2 gün daha uzatılmasını isteyorum.",
+Ödev teslimi için ekte bulunan tarih ile 2 gün daha uzatılmasını isteyorum.",3
 ollama/qwen2.5:7b,m048,turkish_writing,1,20.19,59,273,,"İşte bir örnek mail:
 
 Subject: Ödev Teslim Tarihine Dair İhtiyacı Olup Olmadığını Sormak
@@ -620,7 +620,7 @@ Adınızdaki dersimizdeki [Hafta/Periyot]'ın ödevine dair size bir talep yapma
 
 Eğer mümkünse, ödevi 2 gün daha erteleyebilir miyiz? Bu durum, ödevin kalitesini artırma konusunda size yardımcı olabilir. Eğer bu seçenek uygulanabilir değilse, başka bir çözümü de tercih edebiliriz.
 
-Ödevin kalitesini ve dersinizi başarıyoruz için size karşı çıkabileceğimiz her türlü ",
+Ödevin kalitesini ve dersinizi başarıyoruz için size karşı çıkabileceğimiz her türlü ",2
 ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m049,tool_call,1,4.39,291,50,,"[{""id"": ""call_snnh37p2"", ""name"": ""cal_add"", ""arguments"": {""date"": ""2026-12-10"", ""time"": ""14:30"", ""title"": ""Mentor görüşmesi""}}]",
 ollama/aya-expanse:8b,m049,tool_call,0,12.11,598,70,,"[{""id"": ""call_g4i8ex62"", ""name"": ""cal_add"", ""arguments"": {""tool_name"": ""cal_add"", ""parameters"": {""date"": ""2026-12-10"", ""time"": ""14:30"", ""title"": ""Mentor görüşmesi""}}}]",
 ollama/llama3.1:8b,m049,tool_call,1,8.0,317,52,,"[{""id"": ""call_nohfwkd7"", ""name"": ""cal_add"", ""arguments"": {""date"": ""2026-12-10"", ""time"": ""14:30"", ""title"": ""Mentorörünü meclisi""}}]",

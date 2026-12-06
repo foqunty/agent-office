@@ -9,7 +9,7 @@ Which model each agent should use, from measured results, not guesses.
 - **Success:** the share of tasks that passed the check. Quota, auth and connection errors are left out, not scored 0.
 - **Latency:** average wall time per task, including CLI start-up for subscription CLIs.
 - **$/1k tasks:** measured tokens times the list price in `office.yaml`. Free tiers and local models are 0. For subscription CLIs (Claude, Codex) the column shows the API list price of the same model; on the subscription the extra cost is $0.
-- **TR (1-5):** Turkish quality of free-text answers (mail summary, calendar, long document, Turkish writing). Judged by Nemotron 3 Ultra, in batches, on language only.
+- **TR (1-5):** Turkish quality of free-text answers (mail summary, calendar, long document, Turkish writing). Judged by Nemotron 3 Ultra, in batches, on language only. Calendar answers are often a bare time such as "12:00", which the judge scores around 3, so a lower TR average there (Gemini 4 Neon: 4.5) says little about its Turkish; on mail, long documents and Turkish writing Neon scores 5.0.
 - **Full run vs screen:**
   - "Full run" models answered all 54 tasks.
   - "Screen" models answered 1 task per type (9 calls), to find candidates quickly.
@@ -22,27 +22,27 @@ Which model each agent should use, from measured results, not guesses.
 | Model | Tasks | Success | Avg latency | TR (1-5) |
 |---|---|---|---|---|
 | `antigravity/gemini-4-neon-low` | 54 | 98% | 8.0 s | 4.5 |
-| `nvidia/nvidia/nemotron-3-ultra-550b-a55b` | 54 | 96% | 7.9 s | 5.0 |
-| `ollama/qwen3.5:9b` | 53 | 96% | 78.7 s | – |
+| `nvidia/nvidia/nemotron-3-ultra-550b-a55b` | 54 | 96% | 7.9 s | 4.8 |
+| `ollama/qwen3.5:9b` | 53 | 96% | 78.7 s | 4.8 |
 | `claude_cli/opus` | 54 | 94% | 14.7 s | 5.0 |
 | `antigravity/gemini-4-carbon-low` | 54 | 93% | 9.2 s | 5.0 |
-| `ollama/gemma4:12b` | 53 | 92% | 38.9 s | – |
+| `ollama/gemma4:12b` | 53 | 92% | 38.9 s | 5.0 |
 | `antigravity/gemini-4-hydrogen-low` | 54 | 91% | 5.5 s | 5.0 |
 | `claude_cli/sonnet` | 54 | 91% | 15.3 s | 5.0 |
-| `openrouter/openrouter/free` | 53 | 89% | 6.4 s | 5.0 |
+| `openrouter/openrouter/free` | 53 | 89% | 6.4 s | 4.6 |
 | `gemini/gemini-3.5-flash-lite` | 54 | 87% | 1.6 s | 5.0 |
-| `groq/qwen/qwen3.8-27b` | 54 | 85% | 0.6 s | 4.9 |
-| `groq/openai/gpt-oss-120b` | 54 | 85% | 1.0 s | 4.9 |
-| `claude_cli/haiku` | 54 | 81% | 14.8 s | 4.6 |
-| `codex/default` | 54 | 80% | 7.2 s | 5.0 |
+| `groq/qwen/qwen3.8-27b` | 54 | 85% | 0.6 s | 4.8 |
+| `groq/openai/gpt-oss-120b` | 54 | 85% | 1.0 s | 5.0 |
+| `claude_cli/haiku` | 54 | 81% | 14.8 s | 4.5 |
+| `codex/default` | 54 | 80% | 7.2 s | 4.9 |
 | `cloudflare/@cf/openai/gpt-oss-120b` | 54 | 78% | 3.8 s | 4.8 |
 | `cohere/command-a-03-2025` | 54 | 76% | 4.6 s | 4.6 |
-| `ollama/qwen2.5:7b` | 54 | 67% | 10.9 s | 3.6 |
-| `ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M` | 54 | 65% | 6.6 s | 5.0 |
-| `ollama/aya-expanse:8b` | 54 | 57% | 11.8 s | 4.7 |
-| `ollama/granite4:7b-a1b-h` | 54 | 48% | 5.8 s | 4.0 |
-| `ollama/llama3.1:8b` | 54 | 48% | 7.6 s | 4.8 |
-| `ollama/fitkoc:latest` | 50 | 34% | 2.0 s | – |
+| `ollama/qwen2.5:7b` | 54 | 67% | 10.9 s | 3.3 |
+| `ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M` | 54 | 65% | 6.6 s | 4.7 |
+| `ollama/aya-expanse:8b` | 54 | 57% | 11.8 s | 4.8 |
+| `ollama/granite4:7b-a1b-h` | 54 | 48% | 5.8 s | 3.2 |
+| `ollama/llama3.1:8b` | 54 | 48% | 7.6 s | 4.5 |
+| `ollama/fitkoc:latest` | 50 | 34% | 2.0 s | 4.8 |
 <!-- /auto:full -->
 
 ## Per task type, full runs
@@ -54,7 +54,7 @@ Which model each agent should use, from measured results, not guesses.
 | Model | Success | Avg latency | $/1k tasks | TR (1-5) |
 |---|---|---|---|---|
 | `groq/qwen/qwen3.8-27b` | 100% (6) | 0.5 s | 0.00 (free tier) | 4.8 |
-| `ollama/fitkoc:latest` | 100% (6) | 2.1 s | 0 (local) | – |
+| `ollama/fitkoc:latest` | 100% (6) | 2.1 s | 0 (local) | 5.0 |
 | `gemini/gemini-3.5-flash-lite` | 100% (6) | 3.7 s | 0.14 (free tier) | 5.0 |
 | `openrouter/openrouter/free` | 100% (6) | 5.2 s | 0.00 (free tier) | 5.0 |
 | `ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M` | 100% (6) | 5.5 s | 0 (local) | 5.0 |
@@ -68,8 +68,8 @@ Which model each agent should use, from measured results, not guesses.
 | `claude_cli/haiku` | 100% (6) | 12.1 s | 0.02 (API list price; $0 on subscription) | 4.8 |
 | `claude_cli/opus` | 100% (6) | 12.5 s | 1.19 (API list price; $0 on subscription) | 5.0 |
 | `claude_cli/sonnet` | 100% (6) | 13.3 s | 0.69 (API list price; $0 on subscription) | 5.0 |
-| `ollama/gemma4:12b` | 100% (6) | 35.1 s | 0 (local) | – |
-| `ollama/qwen3.5:9b` | 100% (6) | 88.8 s | 0 (local) | – |
+| `ollama/gemma4:12b` | 100% (6) | 35.1 s | 0 (local) | 5.0 |
+| `ollama/qwen3.5:9b` | 100% (6) | 88.8 s | 0 (local) | 4.7 |
 | `cohere/command-a-03-2025` | 83% (6) | 5.0 s | 0.75 (free tier) | 5.0 |
 | `ollama/llama3.1:8b` | 83% (6) | 8.4 s | 0 (local) | 4.7 |
 | `groq/openai/gpt-oss-120b` | 67% (6) | 1.0 s | 0.00 (free tier) | 4.8 |
@@ -164,20 +164,20 @@ Which model each agent should use, from measured results, not guesses.
 | `antigravity/gemini-4-hydrogen-low` | 100% (6) | 5.8 s | 0.00 (free tier) | 5.0 |
 | `antigravity/gemini-4-neon-low` | 100% (6) | 10.5 s | 0.00 (free tier) | 3.0 |
 | `claude_cli/opus` | 100% (6) | 16.4 s | 1.50 (API list price; $0 on subscription) | 5.0 |
-| `nvidia/nvidia/nemotron-3-ultra-550b-a55b` | 100% (6) | 26.1 s | 0.00 (free tier) | – |
-| `ollama/gemma4:12b` | 100% (5) | 38.0 s | 0 (local) | – |
-| `ollama/qwen3.5:9b` | 100% (6) | 101.2 s | 0 (local) | – |
+| `nvidia/nvidia/nemotron-3-ultra-550b-a55b` | 100% (6) | 26.1 s | 0.00 (free tier) | 5.0 |
+| `ollama/gemma4:12b` | 100% (5) | 38.0 s | 0 (local) | 5.0 |
+| `ollama/qwen3.5:9b` | 100% (6) | 101.2 s | 0 (local) | 5.0 |
 | `groq/openai/gpt-oss-120b` | 83% (6) | 1.4 s | 0.00 (free tier) | 5.0 |
-| `codex/default` | 83% (6) | 6.7 s | 0.67 (API list price; $0 on subscription) | – |
+| `codex/default` | 83% (6) | 6.7 s | 0.67 (API list price; $0 on subscription) | 5.0 |
 | `antigravity/gemini-4-carbon-low` | 83% (6) | 7.0 s | 0.00 (free tier) | 5.0 |
-| `openrouter/openrouter/free` | 83% (6) | 7.2 s | 0.00 (free tier) | – |
+| `openrouter/openrouter/free` | 83% (6) | 7.2 s | 0.00 (free tier) | 5.0 |
 | `claude_cli/sonnet` | 83% (6) | 17.8 s | 0.84 (API list price; $0 on subscription) | 5.0 |
 | `cloudflare/@cf/openai/gpt-oss-120b` | 67% (6) | 4.0 s | 0.00 (free tier) | – |
 | `claude_cli/haiku` | 67% (6) | 17.9 s | 0.02 (API list price; $0 on subscription) | 4.0 |
 | `gemini/gemini-3.5-flash-lite` | 50% (6) | 1.1 s | 0.11 (free tier) | 5.0 |
 | `cohere/command-a-03-2025` | 50% (6) | 1.2 s | 0.60 (free tier) | 4.0 |
 | `groq/qwen/qwen3.8-27b` | 33% (6) | 0.5 s | 0.00 (free tier) | 5.0 |
-| `ollama/granite4:7b-a1b-h` | 33% (6) | 4.1 s | 0 (local) | – |
+| `ollama/granite4:7b-a1b-h` | 33% (6) | 4.1 s | 0 (local) | 3.0 |
 | `ollama/llama3.1:8b` | 33% (6) | 5.0 s | 0 (local) | 5.0 |
 | `ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M` | 33% (6) | 5.2 s | 0 (local) | 5.0 |
 | `ollama/aya-expanse:8b` | 33% (6) | 9.8 s | 0 (local) | 5.0 |
@@ -217,53 +217,53 @@ Which model each agent should use, from measured results, not guesses.
 |---|---|---|---|---|
 | `groq/qwen/qwen3.8-27b` | 100% (6) | 1.0 s | 0.00 (free tier) | 5.0 |
 | `gemini/gemini-3.5-flash-lite` | 100% (6) | 1.2 s | 1.47 (free tier) | 5.0 |
-| `openrouter/openrouter/free` | 100% (6) | 2.8 s | 0.00 (free tier) | – |
+| `openrouter/openrouter/free` | 100% (6) | 2.8 s | 0.00 (free tier) | 5.0 |
 | `cohere/command-a-03-2025` | 100% (6) | 4.4 s | 10.37 (free tier) | 5.0 |
-| `nvidia/nvidia/nemotron-3-ultra-550b-a55b` | 100% (6) | 5.1 s | 0.00 (free tier) | – |
+| `nvidia/nvidia/nemotron-3-ultra-550b-a55b` | 100% (6) | 5.1 s | 0.00 (free tier) | 5.0 |
 | `antigravity/gemini-4-hydrogen-low` | 100% (6) | 5.2 s | 0.00 (free tier) | 5.0 |
-| `codex/default` | 100% (6) | 6.3 s | 21.76 (API list price; $0 on subscription) | – |
+| `codex/default` | 100% (6) | 6.3 s | 21.76 (API list price; $0 on subscription) | 5.0 |
 | `antigravity/gemini-4-neon-low` | 100% (6) | 7.8 s | 0.00 (free tier) | 5.0 |
 | `antigravity/gemini-4-carbon-low` | 100% (6) | 8.8 s | 0.00 (free tier) | 5.0 |
 | `claude_cli/opus` | 100% (6) | 14.4 s | 21.83 (API list price; $0 on subscription) | 5.0 |
 | `claude_cli/haiku` | 100% (6) | 14.5 s | 0.43 (API list price; $0 on subscription) | 5.0 |
 | `claude_cli/sonnet` | 100% (6) | 14.5 s | 13.04 (API list price; $0 on subscription) | 5.0 |
-| `ollama/gemma4:12b` | 100% (6) | 78.8 s | 0 (local) | – |
-| `ollama/qwen3.5:9b` | 100% (6) | 79.1 s | 0 (local) | – |
+| `ollama/gemma4:12b` | 100% (6) | 78.8 s | 0 (local) | 5.0 |
+| `ollama/qwen3.5:9b` | 100% (6) | 79.1 s | 0 (local) | 5.0 |
 | `groq/openai/gpt-oss-120b` | 67% (6) | 1.0 s | 0.00 (free tier) | 5.0 |
 | `cloudflare/@cf/openai/gpt-oss-120b` | 67% (6) | 3.2 s | 0.00 (free tier) | 5.0 |
-| `ollama/aya-expanse:8b` | 17% (6) | 27.6 s | 0 (local) | – |
-| `ollama/fitkoc:latest` | 0% (5) | 9.6 s | 0 (local) | – |
-| `ollama/granite4:7b-a1b-h` | 0% (6) | 9.9 s | 0 (local) | – |
-| `ollama/llama3.1:8b` | 0% (6) | 19.6 s | 0 (local) | – |
-| `ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M` | 0% (6) | 20.8 s | 0 (local) | – |
-| `ollama/qwen2.5:7b` | 0% (6) | 30.1 s | 0 (local) | – |
+| `ollama/aya-expanse:8b` | 17% (6) | 27.6 s | 0 (local) | 5.0 |
+| `ollama/fitkoc:latest` | 0% (5) | 9.6 s | 0 (local) | 5.0 |
+| `ollama/granite4:7b-a1b-h` | 0% (6) | 9.9 s | 0 (local) | 3.7 |
+| `ollama/llama3.1:8b` | 0% (6) | 19.6 s | 0 (local) | 4.0 |
+| `ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M` | 0% (6) | 20.8 s | 0 (local) | 5.0 |
+| `ollama/qwen2.5:7b` | 0% (6) | 30.1 s | 0 (local) | 3.5 |
 
 ### Turkish writing
 
 | Model | Success | Avg latency | $/1k tasks | TR (1-5) |
 |---|---|---|---|---|
-| `groq/qwen/qwen3.8-27b` | 100% (6) | 0.8 s | 0.00 (free tier) | – |
-| `groq/openai/gpt-oss-120b` | 100% (6) | 1.0 s | 0.00 (free tier) | – |
-| `cloudflare/@cf/openai/gpt-oss-120b` | 100% (6) | 4.0 s | 0.00 (free tier) | – |
+| `groq/qwen/qwen3.8-27b` | 100% (6) | 0.8 s | 0.00 (free tier) | 4.2 |
+| `groq/openai/gpt-oss-120b` | 100% (6) | 1.0 s | 0.00 (free tier) | 5.0 |
+| `cloudflare/@cf/openai/gpt-oss-120b` | 100% (6) | 4.0 s | 0.00 (free tier) | 5.0 |
 | `antigravity/gemini-4-hydrogen-low` | 100% (6) | 5.5 s | 0.00 (free tier) | 4.8 |
 | `antigravity/gemini-4-neon-low` | 100% (6) | 7.4 s | 0.00 (free tier) | 5.0 |
-| `ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M` | 100% (6) | 9.0 s | 0 (local) | – |
+| `ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M` | 100% (6) | 9.0 s | 0 (local) | 3.7 |
 | `antigravity/gemini-4-carbon-low` | 100% (6) | 9.2 s | 0.00 (free tier) | 4.8 |
-| `nvidia/nvidia/nemotron-3-ultra-550b-a55b` | 100% (6) | 10.9 s | 0.00 (free tier) | – |
-| `ollama/aya-expanse:8b` | 100% (6) | 14.1 s | 0 (local) | – |
-| `ollama/qwen2.5:7b` | 100% (6) | 14.5 s | 0 (local) | – |
-| `claude_cli/haiku` | 100% (6) | 15.5 s | 0.06 (API list price; $0 on subscription) | – |
+| `nvidia/nvidia/nemotron-3-ultra-550b-a55b` | 100% (6) | 10.9 s | 0.00 (free tier) | 4.2 |
+| `ollama/aya-expanse:8b` | 100% (6) | 14.1 s | 0 (local) | 4.7 |
+| `ollama/qwen2.5:7b` | 100% (6) | 14.5 s | 0 (local) | 2.3 |
+| `claude_cli/haiku` | 100% (6) | 15.5 s | 0.06 (API list price; $0 on subscription) | 4.3 |
 | `claude_cli/opus` | 100% (6) | 18.0 s | 3.93 (API list price; $0 on subscription) | 5.0 |
-| `claude_cli/sonnet` | 100% (6) | 18.5 s | 1.88 (API list price; $0 on subscription) | – |
+| `claude_cli/sonnet` | 100% (6) | 18.5 s | 1.88 (API list price; $0 on subscription) | 5.0 |
 | `cohere/command-a-03-2025` | 100% (6) | 18.8 s | 1.27 (free tier) | 4.5 |
-| `ollama/qwen3.5:9b` | 100% (5) | 142.1 s | 0 (local) | – |
+| `ollama/qwen3.5:9b` | 100% (5) | 142.1 s | 0 (local) | 4.4 |
 | `gemini/gemini-3.5-flash-lite` | 83% (6) | 1.5 s | 0.35 (free tier) | 5.0 |
-| `ollama/granite4:7b-a1b-h` | 83% (6) | 5.5 s | 0 (local) | – |
-| `ollama/llama3.1:8b` | 83% (6) | 6.5 s | 0 (local) | – |
-| `openrouter/openrouter/free` | 83% (6) | 13.7 s | 0.00 (free tier) | – |
-| `ollama/gemma4:12b` | 83% (6) | 74.9 s | 0 (local) | – |
-| `ollama/fitkoc:latest` | 67% (6) | 1.9 s | 0 (local) | – |
-| `codex/default` | 67% (6) | 7.3 s | 1.44 (API list price; $0 on subscription) | – |
+| `ollama/granite4:7b-a1b-h` | 83% (6) | 5.5 s | 0 (local) | 2.2 |
+| `ollama/llama3.1:8b` | 83% (6) | 6.5 s | 0 (local) | 4.2 |
+| `openrouter/openrouter/free` | 83% (6) | 13.7 s | 0.00 (free tier) | 3.5 |
+| `ollama/gemma4:12b` | 83% (6) | 74.9 s | 0 (local) | 4.8 |
+| `ollama/fitkoc:latest` | 67% (6) | 1.9 s | 0 (local) | 4.5 |
+| `codex/default` | 67% (6) | 7.3 s | 1.44 (API list price; $0 on subscription) | 4.5 |
 
 ### Tool-call accuracy
 
@@ -363,59 +363,59 @@ The Gemini CLI no longer serves individual accounts, so the office reaches the G
 <!-- auto:screen -->
 | Model | Tasks | Success | Avg latency | TR (1-5) |
 |---|---|---|---|---|
-| `gemini/gemini-3.8-flash` | 10 | 100% | 162.6 s | – |
+| `gemini/gemini-3.8-flash` | 10 | 100% | 162.6 s | 5.0 |
 | `groq/openai/gpt-oss-20b` | 9 | 100% | 0.7 s | 5.0 |
 | `gemini/gemini-3.1-flash-lite` | 9 | 100% | 0.8 s | 5.0 |
 | `cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast` | 9 | 100% | 1.2 s | 5.0 |
-| `cohere/north-mini-code-1.0` | 9 | 100% | 1.0 s | 5.0 |
-| `gemini/gemini-3.6-flash` | 9 | 100% | 3.4 s | – |
-| `cloudflare/@cf/meta/llama-4-scout-17b-16e-instruct` | 9 | 100% | 1.6 s | – |
-| `gemini/gemini-robotics-er-2-preview` | 9 | 100% | 2.0 s | – |
-| `nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | 9 | 100% | 2.9 s | – |
-| `cohere/command-r-plus-08-2024` | 9 | 100% | 4.4 s | – |
-| `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | 9 | 100% | 3.3 s | – |
-| `gemini/gemini-4-hydrogen` | 9 | 100% | 27.1 s | – |
-| `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` | 9 | 100% | 7.0 s | – |
-| `cloudflare/@cf/qwen/qwen3.8-27b` | 9 | 100% | 5.4 s | – |
-| `cohere/command-a-reasoning-08-2025` | 9 | 100% | 5.5 s | – |
-| `cloudflare/@cf/google/gemma-4-26b-a4b-it` | 9 | 100% | 13.2 s | – |
-| `nvidia/thinkingmachines/inkling-2-small` | 9 | 100% | 29.0 s | – |
-| `cloudflare/@cf/zai-org/glm-4.7-flash` | 9 | 100% | 11.7 s | – |
-| `nvidia/stepfun-ai/step-5-preview` | 9 | 100% | 18.4 s | – |
-| `nvidia/minimaxai/minimax-m3.1-flash` | 9 | 100% | 105.1 s | – |
-| `nvidia/mistralai/mistral-large-4-1t-a52b` | 8 | 100% | 51.2 s | – |
+| `cohere/north-mini-code-1.0` | 9 | 100% | 1.0 s | 4.0 |
+| `gemini/gemini-3.6-flash` | 9 | 100% | 3.4 s | 5.0 |
+| `cloudflare/@cf/meta/llama-4-scout-17b-16e-instruct` | 9 | 100% | 1.6 s | 5.0 |
+| `gemini/gemini-robotics-er-2-preview` | 9 | 100% | 2.0 s | 5.0 |
+| `nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | 9 | 100% | 2.9 s | 4.0 |
+| `cohere/command-r-plus-08-2024` | 9 | 100% | 4.4 s | 5.0 |
+| `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | 9 | 100% | 3.3 s | 5.0 |
+| `gemini/gemini-4-hydrogen` | 9 | 100% | 27.1 s | 5.0 |
+| `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` | 9 | 100% | 7.0 s | 5.0 |
+| `cloudflare/@cf/qwen/qwen3.8-27b` | 9 | 100% | 5.4 s | 5.0 |
+| `cohere/command-a-reasoning-08-2025` | 9 | 100% | 5.5 s | 5.0 |
+| `cloudflare/@cf/google/gemma-4-26b-a4b-it` | 9 | 100% | 13.2 s | 5.0 |
+| `nvidia/thinkingmachines/inkling-2-small` | 9 | 100% | 29.0 s | 5.0 |
+| `cloudflare/@cf/zai-org/glm-4.7-flash` | 9 | 100% | 11.7 s | 5.0 |
+| `nvidia/stepfun-ai/step-5-preview` | 9 | 100% | 18.4 s | 5.0 |
+| `nvidia/minimaxai/minimax-m3.1-flash` | 9 | 100% | 105.1 s | 5.0 |
+| `nvidia/mistralai/mistral-large-4-1t-a52b` | 8 | 100% | 51.2 s | 5.0 |
 | `gemini/gemini-3.1-flash-lite-preview` | 9 | 89% | 1.9 s | 5.0 |
 | `gemini/gemini-flash-lite-latest` | 9 | 89% | 0.6 s | 5.0 |
 | `nvidia/nvidia/nemotron-3.5-bolt-e4b` | 9 | 89% | 0.6 s | 5.0 |
 | `cohere/command-r7b-12-2024` | 9 | 89% | 1.0 s | 5.0 |
-| `cloudflare/@cf/mistralai/mistral-small-3.1-24b-instruct` | 9 | 89% | 1.8 s | 5.0 |
-| `cohere/c4ai-aya-expanse-32b` | 9 | 89% | 1.4 s | – |
-| `cohere/command-r-08-2024` | 9 | 89% | 6.2 s | – |
-| `cohere/command-r7b-arabic-02-2025` | 8 | 88% | 2.0 s | 5.0 |
-| `cohere/command-a-plus-05-2026` | 8 | 88% | 1.7 s | – |
+| `cloudflare/@cf/mistralai/mistral-small-3.1-24b-instruct` | 9 | 89% | 1.8 s | 4.3 |
+| `cohere/c4ai-aya-expanse-32b` | 9 | 89% | 1.4 s | 5.0 |
+| `cohere/command-r-08-2024` | 9 | 89% | 6.2 s | 5.0 |
+| `cohere/command-r7b-arabic-02-2025` | 8 | 88% | 2.0 s | 4.0 |
+| `cohere/command-a-plus-05-2026` | 8 | 88% | 1.7 s | 5.0 |
 | `nvidia/poolside/laguna-xs-2.1` | 9 | 78% | 1.0 s | 5.0 |
 | `cloudflare/@cf/aisingapore/gemma-sea-lion-v4-27b-it` | 9 | 78% | 0.9 s | 5.0 |
 | `cloudflare/@cf/qwen/qwen2.5-coder-32b-instruct` | 9 | 78% | 2.5 s | 5.0 |
 | `cohere/command-a-vision-07-2025` | 9 | 78% | 1.5 s | 5.0 |
 | `cloudflare/@cf/openai/gpt-oss-20b` | 9 | 78% | 2.1 s | 5.0 |
-| `cohere/c4ai-aya-vision-32b` | 9 | 78% | 1.5 s | – |
-| `nvidia/nvidia/ising-calibration-1.5-31b` | 9 | 78% | 3.9 s | – |
-| `cloudflare/@cf/mistral/mistral-7b-instruct-v0.2-lora` | 9 | 78% | 6.8 s | – |
+| `cohere/c4ai-aya-vision-32b` | 9 | 78% | 1.5 s | 5.0 |
+| `nvidia/nvidia/ising-calibration-1.5-31b` | 9 | 78% | 3.9 s | 5.0 |
+| `cloudflare/@cf/mistral/mistral-7b-instruct-v0.2-lora` | 9 | 78% | 6.8 s | 4.0 |
 | `ollama/mistral:7b` | 9 | 78% | 10.0 s | 2.7 |
 | `ollama/gemma2:9b` | 9 | 78% | 8.8 s | 4.7 |
-| `cloudflare/@cf/daily-co/phonellm-mini-alpha-2` | 9 | 67% | 1.1 s | 5.0 |
+| `cloudflare/@cf/daily-co/phonellm-mini-alpha-2` | 9 | 67% | 1.1 s | 3.7 |
 | `cohere/tiny-aya-global` | 9 | 67% | 0.8 s | 5.0 |
-| `cloudflare/@cf/ibm-granite/granite-4.0-h-micro` | 9 | 67% | 2.1 s | – |
-| `groq/allam-2-7b` | 8 | 62% | 0.9 s | 2.0 |
-| `gemini/gemma-4-26b-a4b-it` | 8 | 62% | 10.4 s | – |
+| `cloudflare/@cf/ibm-granite/granite-4.0-h-micro` | 9 | 67% | 2.1 s | 4.0 |
+| `groq/allam-2-7b` | 8 | 62% | 0.9 s | 1.5 |
+| `gemini/gemma-4-26b-a4b-it` | 8 | 62% | 10.4 s | 3.7 |
 | `cohere/tiny-aya-fire` | 9 | 56% | 0.8 s | 5.0 |
 | `cohere/tiny-aya-water` | 9 | 56% | 0.8 s | 5.0 |
 | `cohere/tiny-aya-earth` | 9 | 56% | 0.8 s | 5.0 |
 | `ollama/llama3.2:3b` | 9 | 56% | 3.6 s | 3.0 |
 | `ollama/phi3.5:latest` | 9 | 56% | 8.6 s | 1.7 |
 | `ollama/hf.co/foqunty/fitkoc-qwen-v4-gguf:Q4_K_M` | 9 | 44% | 2.6 s | 5.0 |
-| `ollama/hf.co/foqunty/fitkoc-llama-gguf:Q4_K_M` | 9 | 44% | 2.1 s | – |
-| `ollama/hf.co/foqunty/fitkoc-qwen-gguf:Q4_K_M` | 8 | 38% | 2.8 s | – |
+| `ollama/hf.co/foqunty/fitkoc-llama-gguf:Q4_K_M` | 9 | 44% | 2.1 s | 4.0 |
+| `ollama/hf.co/foqunty/fitkoc-qwen-gguf:Q4_K_M` | 8 | 38% | 2.8 s | 4.0 |
 <!-- /auto:screen -->
 
 ## Every model the keys can reach
@@ -426,4 +426,3 @@ The Gemini CLI no longer serves individual accounts, so the office reaches the G
 
 Providers without a working key or plan are not used by the office and are not listed.
 
-TR scores are still being filled in for some models; a dash means not judged yet.

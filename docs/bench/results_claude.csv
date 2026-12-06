@@ -139,9 +139,9 @@ Merhaba Selin,
 Teşekkür ederim. Final raporu Cuma günü saat 18:00'den önce yükleyeceğim.
 
 İyi çalışmalar,
-[Adınız]",
+[Adınız]",5
 claude_cli/sonnet,m041,long_doc,1,14.67,4333,13,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacak.,5
-claude_cli/haiku,m044,turkish_writing,1,13.81,23,17,,"Merhaba Murat, quickstart linkini çarşamba akşamı sana göndereceğim.",
+claude_cli/haiku,m044,turkish_writing,1,13.81,23,17,,"Merhaba Murat, quickstart linkini çarşamba akşamı sana göndereceğim.",4
 claude_cli/sonnet,m042,long_doc,1,13.85,4240,9,,Toplantı notlarını Selin Kaya tuttu.,5
 claude_cli/haiku,m045,turkish_writing,1,17.08,21,183,,"**Konu:** Toplantı Saati Değişikliği Hakkında Onayım
 
@@ -161,7 +161,7 @@ Saygılarımla,
 
 ---
 
-Göndermeden önce `[ ]` içindeki alanları doldurmanız yeterli. Çarşamba gününün tarihini (9 Aralık 2026",
+Göndermeden önce `[ ]` içindeki alanları doldurmanız yeterli. Çarşamba gününün tarihini (9 Aralık 2026",5
 claude_cli/sonnet,m043,turkish_writing,1,16.48,27,89,,"**Konu:** Re: Final Raporu
 
 Merhaba Selin,
@@ -175,13 +175,13 @@ Alfred
 
 ---
 
-Daha resmî bir ton istersen ""Merhaba Selin"" yerine ""Sayın Selin Hanım"" ve ""İyi çalışmalar dilerim"" yerine ""Saygılarımla"" kullanabilirsin.",
+Daha resmî bir ton istersen ""Merhaba Selin"" yerine ""Sayın Selin Hanım"" ve ""İyi çalışmalar dilerim"" yerine ""Saygılarımla"" kullanabilirsin.",5
 claude_cli/haiku,m046,turkish_writing,1,16.49,28,103,,"Ofisinde kimse yok ama işler bitiyor. Ajan Ofisi, yapay zekâ ajanlarının görev paylaşıp birlikte çalıştığı, ilerlemeyi gerçek zamanlı takip ettiğin sanal bir çalışma alanı. Sen yönetici koltuğunda otur, gerisini ajanlar halletsin.
 
 #AjanOfisi #YapayZeka #Otomasyon
 
-Proje dosyalarına bakmadım, metni adından yola çıkarak yazdım. Özelliklerini ya da hedef kitleyi paylaşırsan caption'ı buna göre netleştirebilirim.",
-claude_cli/sonnet,m044,turkish_writing,1,12.14,23,17,,"Murat, selam! Quickstart linkini Çarşamba akşamı sana göndereceğim. 👍",
+Proje dosyalarına bakmadım, metni adından yola çıkarak yazdım. Özelliklerini ya da hedef kitleyi paylaşırsan caption'ı buna göre netleştirebilirim.",5
+claude_cli/sonnet,m044,turkish_writing,1,12.14,23,17,,"Murat, selam! Quickstart linkini Çarşamba akşamı sana göndereceğim. 👍",5
 claude_cli/haiku,m047,turkish_writing,1,12.96,16,85,,"Aşağıda, bilgileri kendiniz doldurabileceğiniz kısa bir duyuru metni var:
 
 ---
@@ -194,7 +194,7 @@ Lütfen zamanında katılın. Görüşmek üzere!
 
 ---
 
-Sunumun konusunu, yerini ya da bağlantısını verirseniz metni buna göre düzenleyebilirim.",
+Sunumun konusunu, yerini ya da bağlantısını verirseniz metni buna göre düzenleyebilirim.",5
 claude_cli/sonnet,m045,turkish_writing,1,17.6,21,157,,"**Konu:** Toplantı Saati Değişikliği Hakkında – Çarşamba 10:30
 
 Sayın [Mentorun Adı Soyadı],
@@ -214,7 +214,7 @@ Saygılarımla,
 
 ---
 
-Maili size ya da mentörün bir mesajına yanıt olarak yazdıysam, gönderen ve alıcı rollerini ona göre değiştirebilirim. Daha samimi ya da daha kısa ",
+Maili size ya da mentörün bir mesajına yanıt olarak yazdıysam, gönderen ve alıcı rollerini ona göre değiştirebilirim. Daha samimi ya da daha kısa ",5
 claude_cli/haiku,m048,turkish_writing,1,16.41,20,229,,"Konu: Ödev teslim süresi uzatma talebi. Aşağıda kibar, kısa ve resmi bir mail taslağı var. Ad, ders adı ve tarihleri kendi bilgilerinize göre değiştirebilirsiniz.
 
 **Konu:** Ödev Teslim Tarihi Hakkında Rica
@@ -223,7 +223,7 @@ Sayın [Hocamın Adı] Hocam,
 
 [Ders Adı] dersinin [Ödev Adı] ödevi için verdiğiniz teslim tarihini [Mevcut Tarih] olarak not aldım. Ödevi zamanında tamamlamak için elimden geleni yaptım; ancak [kısa, dürüst bir sebep, örneğin: beklenmedik bir sağlık sorunu / yoğun sınav dönemi / ... ] nedeniyle ödevi bu tarihte teslim etmekte güçlük çekiyorum.
 
-Bu nedenle, teslim tarihinin 2 gün uzatılması k",
+Bu nedenle, teslim tarihinin 2 gün uzatılması k",2
 claude_cli/sonnet,m046,turkish_writing,1,22.49,28,131,,"**Caption:**
 
 Bir ofis düşün: duvarları değil, fikirleri konuşturuyor. ✨ Ajans ofisi projemizde yaratıcılığı tetikleyen açık alanlar, ilham veren detaylar ve ekibin birlikte üretmesini kolaylaştıran bir düzen tasarladık. Çalışma alanı, markanın hikâyesini anlatan bir sahneye dönüştü.
@@ -231,7 +231,7 @@ Bir ofis düşün: duvarları değil, fikirleri konuşturuyor. ✨ Ajans ofisi p
 #ajansofisi #ofistasarımı #içmimari
 
 ---
-Projeyi ofis iç mekân tasarımı olarak varsaydım. Proje bir dijital ajansın kendi ofisi ya da başka bir şeyse, mesela marka, lokasyon veya metrekare gibi detaylarla caption'ı buna göre uyarlayabilirim.",
+Projeyi ofis iç mekân tasarımı olarak varsaydım. Proje bir dijital ajansın kendi ofisi ya da başka bir şeyse, mesela marka, lokasyon veya metrekare gibi detaylarla caption'ı buna göre uyarlayabilirim.",5
 claude_cli/haiku,m049,tool_call,0,23.62,176,139,,"Etkinliği ekleyemedim: Google Calendar'a etkinlik oluşturma izni verilmediği için araç çalışmadı. Bu yüzden takvimde henüz bir değişiklik yok.
 
 Kısa bir not: ilk denediğim `cal_add` aracı bu oturumda mevcut değildi. Bunun yerine Google Calendar bağlayıcısını kullanmayı denedim.
@@ -255,7 +255,7 @@ Teşekkürler, görüşmek üzere!
 
 ---
 
-İsterseniz daha resmi ya da daha samimi bir tonda yazabilirim. Toplantı linkini veya yerini de ekleyebilirim.",
+İsterseniz daha resmi ya da daha samimi bir tonda yazabilirim. Toplantı linkini veya yerini de ekleyebilirim.",5
 claude_cli/haiku,m050,tool_call,1,22.49,171,41,,"Gmail'e erişim izni verilmediği için kullanıcının tanımladığı `mail_search` aracını deniyorum.
 
 ```tool
@@ -269,7 +269,7 @@ Umarım iyisinizdir. [Ders Adı] dersi kapsamında verilen [Ödev Adı] ödevini
 
 Ödev üzerinde çalışıyorum ancak [kısaca neden: örneğin yoğun sınav haftası / sağlık sorunu / ailevi bir durum] nedeniyle ödevi planladığım kalitede tamamlayamadım. Ödevi daha özenli ve eksiksiz teslim edebilmek için, mümkünse teslim süresinin 2 gün uzatılmasını rica ediyorum.
 
-Bu talebin sizin için uygun olup olmadığını öğrenmek isterim. Uygun görmeniz hâlinde ödevi yeni belirlenecek tar",
+Bu talebin sizin için uygun olup olmadığını öğrenmek isterim. Uygun görmeniz hâlinde ödevi yeni belirlenecek tar",5
 claude_cli/haiku,m051,tool_call,1,13.97,169,13,,"```tool
 {""name"": ""budget_status"", ""arguments"": {}}
 ```",
