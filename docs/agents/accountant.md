@@ -32,4 +32,4 @@ Tracks tokens, money spent, remaining budget, cost per agent and per model; warn
 | (21:00 cron) | Günlük harcama raporu |
 
 ## Known issues
-- Subscription CLIs (Codex, Gemini CLI) count as $0; their tokens are estimates.
+- Subscription CLIs (Claude, Codex, Antigravity) count as $0; their tokens are estimates.

@@ -1,0 +1,357 @@
+model,id,type,ok,latency,tokens_in,tokens_out,error,answer,tr
+antigravity/gemini-4-hydrogen-low,m001,mail_summary,1,5.8,66,44,,"Selin Kaya, proje teslimi kapsamında final raporunun Cuma 18:00'e kadar yüklenmesini istiyor. Ayrıca sunum slaytlarının da Perşembe akşamı kendisine gönderilmesini talep ediyor.",5
+antigravity/gemini-4-neon-low,m001,mail_summary,1,7.98,66,43,,"Selin Kaya, proje teslimi kapsamında final raporunun Cuma 18:00'e kadar yüklenmesini istiyor. Ayrıca sunum slaytlarının Perşembe akşamı kendisine gönderilmesini talep ediyor.",5
+antigravity/gemini-4-carbon-low,m001,mail_summary,1,8.06,66,40,,"Selin Kaya, Alfred'den proje teslimi kapsamında sunum slaytlarını Perşembe akşamı kendisine göndermesini ve final raporunu Cuma 18:00'e kadar yüklemesini istiyor.",5
+antigravity/gemini-4-hydrogen-low,m002,mail_summary,1,6.89,66,46,,"Murat Demir, Python 3.12 kullanarak Perşembe akşamı saat 20:00'de kurulum testini yapacağını bildiriyor. Test öncesinde Quickstart linkinin Çarşamba'ya kadar gönderilmesini rica ediyor.",5
+antigravity/gemini-4-carbon-low,m002,mail_summary,1,9.14,66,49,,"Murat Demir, Python 3.12 kullanarak Perşembe akşamı saat 20:00'de kurulum testi yapacağını bildiriyor. Bunun için quickstart bağlantısının Çarşamba gününe kadar kendisine gönderilmesini rica ediyor.",5
+antigravity/gemini-4-hydrogen-low,m003,mail_summary,1,5.25,62,57,,"Muhasebe tarafından gönderilen e-postada, Alfred'in Kasım ayına ait 1.250 TL tutarındaki faturasının son ödeme tarihinin 15 Aralık olduğu bildirilmektedir. Ödemenin gecikmesi durumunda %2 oranında faiz uygulanacağı belirtilmiştir.",5
+antigravity/gemini-4-neon-low,m002,mail_summary,1,13.92,66,45,,"Murat Demir, Python 3.12 kullanarak Perşembe akşamı 20:00'de kurulum testi yapacağını bildiriyor. Bunun için Quickstart linkinin Çarşamba'ya kadar kendisine gönderilmesini istiyor.",5
+antigravity/gemini-4-hydrogen-low,m004,mail_summary,1,5.87,61,34,,"Mentor, Salı 14:00'teki toplantının Çarşamba 10:30'a alınmasını istiyor. Bu saat uygun değilse alternatif olarak Perşembe 16:00 öneriliyor.",5
+antigravity/gemini-4-carbon-low,m003,mail_summary,1,6.84,62,48,,"Muhasebe departmanı, Alfred'e Kasım ayına ait 1.250 TL tutarındaki faturanın son ödeme tarihinin 15 Aralık olduğunu bildiriyor. Ödemenin gecikmesi durumunda ise %2 faiz uygulanacağı belirtiliyor.",5
+antigravity/gemini-4-neon-low,m003,mail_summary,1,7.16,62,45,,"Muhasebe tarafından gönderilen e-postaya göre, Kasım ayına ait 1.250 TL tutarındaki faturanızın son ödeme tarihi 15 Aralık'tır. Ödemenin gecikmesi durumunda %2 faiz uygulanacaktır.",5
+antigravity/gemini-4-hydrogen-low,m005,mail_summary,1,5.54,59,35,,48213 numaralı siparişiniz yarın 09:00-12:00 saatleri arasında teslim edilecektir. Evde bulunmamanız halinde kargonuz komşunuza bırakılacaktır.,5
+antigravity/gemini-4-carbon-low,m004,mail_summary,1,7.34,61,40,,"Mentor, Salı 14:00'teki toplantının Çarşamba 10:30'a ertelenmesi gerektiğini belirtiyor. Eğer bu saat uygun değilse alternatif olarak Perşembe 16:00 öneriliyor.",5
+antigravity/gemini-4-hydrogen-low,m006,mail_summary,1,6.27,55,42,,Selin Kaya'nın gönderdiği maile göre sunumlar Pazar günü saat 19:00'da başlayacak ve siz 4. sırada yer alıyorsunuz. Sorular dahil her ekip için 7 dakika süre ayrılmıştır.,5
+antigravity/gemini-4-carbon-low,m005,mail_summary,1,7.74,59,37,,48213 numaralı siparişiniz yarın 09:00-12:00 saatleri arasında kargo tarafından teslim edilecektir; evde bulunmamanız halinde komşunuza bırakılacaktır.,5
+antigravity/gemini-4-hydrogen-low,m007,prioritization,1,5.37,59,36,,"urgent
+Hesapta şüpheli işlem tespit edildiği ve 1 saat içinde müdahale edilmezse kartın bloke edileceği belirtildiği için acil aksiyon gerektirir.",
+antigravity/gemini-4-carbon-low,m006,mail_summary,1,6.4,55,37,,Selin Kaya'dan gelen maile göre sunumlar Pazar günü saat 19:00'da başlayacak ve sen 4. sıradasın. Sorular dahil her ekibe 7 dakika süre ayrılmıştır.,5
+antigravity/gemini-4-hydrogen-low,m008,prioritization,1,6.01,51,30,,"urgent
+
+Final projesi teslim saatine (18:00) yalnızca yaklaşık 20 dakika kaldığı için acil aksiyon alınması gerekmektedir.",
+antigravity/gemini-4-neon-low,m004,mail_summary,1,20.92,61,41,,"Mentor, Salı 14:00'teki toplantının Çarşamba 10:30'a alınması gerektiğini bildiriyor. Bu saat uygun değilse toplantının Perşembe 16:00'da yapılabileceğini belirtiyor.",5
+antigravity/gemini-4-hydrogen-low,m009,prioritization,1,5.08,46,30,,"low
+Mesaj hafta sonu için samimi bir kahve daveti içeriyor ve özellikle ""acelesi yok"" denildiği için düşük önceliklidir.",
+antigravity/gemini-4-carbon-low,m007,prioritization,1,7.77,59,42,,"urgent
+Hesap güvenliğini ilgilendiren şüpheli bir işlem söz konusu olduğu ve kartın bloke edilmemesi için 1 saat gibi çok kısa bir süre tanındığı için bu mesaj acildir.",
+antigravity/gemini-4-hydrogen-low,m010,prioritization,1,5.06,47,24,,"low
+
+Bu mesaj acil bir eylem gerektirmeyen, yalnızca haftalık bilgilendirme amaçlı bir bültendir.",
+antigravity/gemini-4-neon-low,m005,mail_summary,1,7.99,59,35,,48213 numaralı siparişiniz yarın 09:00-12:00 saatleri arasında teslim edilecektir. Evde bulunmamanız halinde kargonuz komşunuza bırakılacaktır.,5
+antigravity/gemini-4-hydrogen-low,m011,prioritization,1,5.67,54,37,,"normal
+Yarınki teslim süresi makul bir planlama penceresi sunduğu ve acil bir kriz ya da anlık müdahale gerektirmediği için mesaj normal önceliklidir.",
+antigravity/gemini-4-carbon-low,m008,prioritization,1,9.82,51,32,,"urgent
+Final projesi gibi kritik bir ödevin son teslim saatine (18:00) çok az süre kaldığı için bu mesaj acil aksiyon gerektirir.",
+antigravity/gemini-4-neon-low,m006,mail_summary,1,7.09,55,35,,"Selin Kaya, Pazar günü saat 19:00'da başlayacak sunumlarda 4. sırada olduğunu bildiriyor. Sorular dahil her ekip için 7 dakika süre ayrılmış.",5
+antigravity/gemini-4-hydrogen-low,m012,prioritization,1,5.77,49,39,,"normal
+
+İade tarihine henüz 5 gün olduğu için acil bir müdahale gerektirmez, ancak zamanında teslimat için dikkate alınması gereken standart bir hatırlatmadır.",
+antigravity/gemini-4-neon-low,m007,prioritization,1,7.69,59,33,,"urgent
+Hesapta şüpheli işlem tespit edilmesi ve 1 saat içinde işlem yapılmazsa kartın bloke edilecek olması acil müdahale gerektirir.",
+antigravity/gemini-4-hydrogen-low,m013,routing,1,5.02,94,6,,"[""gmail"", ""time_manager""]",
+antigravity/gemini-4-carbon-low,m009,prioritization,1,13.87,46,29,,"low
+Gündelik bir sosyal davet içerdiği ve gönderen kişi açıkça acelesi olmadığını belirttiği için önceliği düşüktür.",
+antigravity/gemini-4-hydrogen-low,m014,routing,1,5.33,89,3,,"[""accountant""]",
+antigravity/gemini-4-neon-low,m008,prioritization,1,8.67,51,34,,"urgent
+Final projesinin teslimi bugün saat 18:00'de olduğu ve son teslim vaktine çok az süre kaldığı için acil aksiyon alınması gerekiyor.",
+antigravity/gemini-4-carbon-low,m010,prioritization,1,5.75,47,28,,"low
+
+Bu mesaj, acil bir eylem veya yanıt gerektirmeyen bilgilendirme amaçlı rutin bir haftalık haber bültenidir.",
+antigravity/gemini-4-hydrogen-low,m015,routing,1,5.57,96,5,,"[""frontend"", ""backend""]",
+antigravity/gemini-4-neon-low,m009,prioritization,1,7.36,46,23,,"low
+Mesaj acelesi olmadığı özellikle belirtilmiş, sosyal bir hafta sonu planı teklifi içeriyor.",
+antigravity/gemini-4-carbon-low,m011,prioritization,1,6.59,54,35,,"normal
+Acil bir kriz durumu olmamakla birlikte yarına kadar tamamlanması gereken belirli bir teslim süresi bulunduğu için normal önceliklidir.",
+antigravity/gemini-4-hydrogen-low,m016,routing,1,5.04,95,3,,"[""hf_scout""]",
+antigravity/gemini-4-hydrogen-low,m017,routing,1,5.45,96,10,,"[""marketing_manager"", ""content_creator""]",
+antigravity/gemini-4-neon-low,m010,prioritization,1,7.58,47,23,,"low
+Haftalık teknoloji haberleri bülteni acil bir eylem gerektirmediği için düşük önceliklidir.",
+antigravity/gemini-4-hydrogen-low,m018,routing,1,4.97,94,3,,"[""whatsapp""]",
+antigravity/gemini-4-neon-low,m011,prioritization,1,7.54,54,30,,"normal
+Yarına kadar tamamlanması istenen rutin bir iş talebi olduğu ve acil bir durum içermediği için normal önceliklidir.",
+antigravity/gemini-4-hydrogen-low,m019,numeric,1,5.33,30,1,,"4,50",
+antigravity/gemini-4-hydrogen-low,m020,numeric,1,4.54,27,1,,72,
+antigravity/gemini-4-neon-low,m012,prioritization,1,7.19,49,36,,"normal
+Kitabın iade tarihine henüz 5 gün olduğu için acil bir durum yoktur, ancak son tarihi kaçırmamak adına normal öncelikli bir hatırlatmadır.",
+antigravity/gemini-4-hydrogen-low,m021,numeric,1,5.0,33,1,,1.44,
+antigravity/gemini-4-neon-low,m013,routing,1,6.43,94,6,,"[""gmail"", ""time_manager""]",
+antigravity/gemini-4-hydrogen-low,m022,numeric,1,4.8,35,1,,4.2,
+antigravity/gemini-4-neon-low,m014,routing,1,6.43,89,3,,"[""accountant""]",
+antigravity/gemini-4-hydrogen-low,m023,numeric,1,5.35,31,1,,"0,16",
+antigravity/gemini-4-hydrogen-low,m024,numeric,1,4.77,26,1,,"1,5",
+antigravity/gemini-4-neon-low,m015,routing,1,6.52,96,5,,"[""frontend"", ""backend""]",
+antigravity/gemini-4-hydrogen-low,m025,calendar,1,5.55,64,1,,12:00,
+antigravity/gemini-4-neon-low,m016,routing,1,6.06,95,3,,"[""hf_scout""]",
+antigravity/gemini-4-carbon-low,m012,prioritization,0,49.92,49,30,,"low
+
+Kitabın iade tarihine henüz 5 gün olduğu ve anlık bir aksiyon gerektirmediği için bu rutin bir hatırlatma mesajıdır.",
+antigravity/gemini-4-hydrogen-low,m026,calendar,1,5.4,60,1,,hayır,
+antigravity/gemini-4-neon-low,m017,routing,1,7.66,96,10,,"[""marketing_manager"", ""content_creator""]",
+antigravity/gemini-4-hydrogen-low,m027,calendar,1,5.56,56,3,,Ekip toplantısı,
+antigravity/gemini-4-carbon-low,m013,routing,1,8.27,94,6,,"[""gmail"", ""time_manager""]",
+antigravity/gemini-4-neon-low,m018,routing,1,5.74,94,3,,"[""whatsapp""]",
+antigravity/gemini-4-hydrogen-low,m028,calendar,1,5.42,48,1,,5.5,
+antigravity/gemini-4-carbon-low,m014,routing,1,5.87,89,3,,"[""accountant""]",
+antigravity/gemini-4-neon-low,m019,numeric,1,6.96,30,1,,"4,5",
+antigravity/gemini-4-hydrogen-low,m029,calendar,1,5.64,59,1,,17:30,
+antigravity/gemini-4-carbon-low,m015,routing,1,8.94,96,5,,"[""frontend"", ""backend""]",
+antigravity/gemini-4-neon-low,m020,numeric,1,6.17,27,1,,72,
+antigravity/gemini-4-hydrogen-low,m030,calendar,1,7.16,68,103,,"Perşembe (10.12.2026) programı için boş aralıklara yerleştirilmiş 3 kısa çalışma bloğu:
+
+1. **10:30-11:00:** Ders sonrası hızlı tekrar ve eksik/zor konuları işaretleme.
+2. **12:15-12:50:** Öğle arası sonrası özet notları ve temel kavramları gözden geçirme.
+3. **15:15-16:15:** Çıkmış sorular ve örnek problemler üzerinden pratik yapma.
+
+*(Not: Akşam 17:30 sonrası yorgunluğa göre hafif bir son tekrar eklenebilir.)*",5
+antigravity/gemini-4-carbon-low,m016,routing,1,6.46,95,3,,"[""hf_scout""]",
+antigravity/gemini-4-neon-low,m021,numeric,1,7.02,33,1,,"1,44",
+antigravity/gemini-4-hydrogen-low,m031,reminder,0,6.71,39,23,,"```json
+{
+  ""what"": ""Murat'a Quickstart linkini göndermek"",
+  ""when"": ""2026-12-09 akşamı""
+}
+```",
+antigravity/gemini-4-carbon-low,m017,routing,1,5.99,96,10,,"[""marketing_manager"", ""content_creator""]",
+antigravity/gemini-4-neon-low,m022,numeric,1,5.65,35,1,,4.2,
+antigravity/gemini-4-hydrogen-low,m032,reminder,1,6.29,35,14,,"{""what"": ""Dedeyi aramak (doğum günü)"", ""when"": ""Perşembe""}",
+antigravity/gemini-4-carbon-low,m018,routing,1,6.07,94,3,,"[""whatsapp""]",
+antigravity/gemini-4-neon-low,m023,numeric,1,7.16,31,1,,"0,16",
+antigravity/gemini-4-hydrogen-low,m033,reminder,0,6.46,33,22,,"```json
+{""what"": ""Final raporu teslimi (Selin)"", ""when"": ""2026-12-11T18:00:00+03:00""}
+```",
+antigravity/gemini-4-carbon-low,m019,numeric,1,6.68,30,1,,"4,50",
+antigravity/gemini-4-neon-low,m024,numeric,1,6.36,26,1,,"1,5",
+antigravity/gemini-4-hydrogen-low,m034,reminder,1,6.03,32,11,,"{""what"": ""Ödev yükleme"", ""when"": ""2026-12-15""}",
+antigravity/gemini-4-carbon-low,m020,numeric,1,8.06,27,1,,72,
+antigravity/gemini-4-hydrogen-low,m035,reminder,0,6.12,37,23,,"```json
+{""what"": ""sunumdan önce slaytları kontrol et"", ""when"": ""2026-12-06T19:00:00+03:00""}
+```",
+antigravity/gemini-4-neon-low,m025,calendar,1,7.59,64,1,,12:00,
+antigravity/gemini-4-hydrogen-low,m036,reminder,0,4.76,34,17,,"{""what"": ""Kargo gelecek, evde ol"", ""when"": ""2026-12-07 09:00-12:00""}",
+antigravity/gemini-4-neon-low,m026,calendar,1,6.17,60,1,,hayır,
+antigravity/gemini-4-carbon-low,m021,numeric,1,7.71,33,1,,"1,44",
+antigravity/gemini-4-hydrogen-low,m037,long_doc,1,4.84,4265,16,,Demo videosunun son teslim tarihi 9 Aralık olarak belirlenmiştir.,5
+antigravity/gemini-4-carbon-low,m022,numeric,1,6.26,35,1,,"4,2",
+antigravity/gemini-4-neon-low,m027,calendar,1,7.05,56,3,,Ekip toplantısı,
+antigravity/gemini-4-hydrogen-low,m038,long_doc,1,4.93,4271,14,,Sunucunun aylık maliyeti 37 dolar olarak hesaplanmıştır.,5
+antigravity/gemini-4-hydrogen-low,m039,long_doc,1,5.46,4318,9,,Kurulum testini Murat Demir yapacak.,5
+antigravity/gemini-4-neon-low,m028,calendar,1,7.92,48,1,,5.5,
+antigravity/gemini-4-carbon-low,m023,numeric,1,8.51,31,1,,"0,16",
+antigravity/gemini-4-hydrogen-low,m040,long_doc,1,6.22,4315,11,,Yeni ajan için seçilen model Granite 4 oldu.,5
+antigravity/gemini-4-carbon-low,m024,numeric,1,6.3,26,1,,"1,5",
+antigravity/gemini-4-hydrogen-low,m041,long_doc,1,5.11,4333,13,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacak.,5
+antigravity/gemini-4-carbon-low,m025,calendar,1,6.05,64,1,,12:00,
+antigravity/gemini-4-hydrogen-low,m042,long_doc,1,4.73,4240,9,,Toplantı notlarını Selin Kaya tuttu.,5
+antigravity/gemini-4-carbon-low,m026,calendar,1,5.94,60,1,,hayır,
+antigravity/gemini-4-hydrogen-low,m043,turkish_writing,1,5.28,27,36,,"Merhaba Selin,
+
+Bilgilendirme için teşekkür ederim. Final raporunu Cuma günü saat 18:00'den önce yükleyeceğim.
+
+İyi çalışmalar dilerim,
+[Adınız]",5
+antigravity/gemini-4-neon-low,m029,calendar,1,23.02,59,1,,17:30,
+antigravity/gemini-4-carbon-low,m027,calendar,1,6.64,56,3,,Ekip toplantısı,
+antigravity/gemini-4-hydrogen-low,m044,turkish_writing,1,5.58,23,19,,"Selam Murat, quickstart linkini Çarşamba akşamı göndereceğim. Görüşmek üzere!",5
+antigravity/gemini-4-hydrogen-low,m045,turkish_writing,1,4.84,21,80,,"Konu: Toplantı Saati Güncellemesi Hakkında (Çarşamba 10:30)
+
+Sayın [Mentorun Adı/Unvanı],
+
+Toplantımızın Çarşamba günü saat 10:30'a alınması benim için uygundur, bu güncellemeyi memnuniyetle kabul ediyorum.
+
+Belirtilen gün ve saatte görüşmek üzere.
+
+Saygılarımla,
+
+[Adınız Soyadınız]  
+[İletişim Bilgileriniz / Ünvanınız]",5
+antigravity/gemini-4-carbon-low,m028,calendar,1,5.52,48,1,,"5,5",
+antigravity/gemini-4-neon-low,m030,calendar,1,11.5,68,156,,"**Perşembe (10.12.2026) Final Hazırlık Planı**
+
+Boş aralıklara yerleştirilmiş 3 kısa çalışma bloğu:
+
+1. **10:30–11:00 (30 dk) – Hızlı Tekrar:** Yapay Zeka dersi sonrası notları gözden geçirme, temel kavram ve formülleri çıkarma.
+2. **12:15–12:50 (35 dk) – Soru Çözümü:** Kısa mola sonrası çıkmış sorular veya örnek problemler üzerinde pratik yapma.
+3. **15:15–16:15 (60 dk) – Eksik Kapatma ve Özet:** Laboratuvar sonrası zorlanılan konulara odaklanma ve Cuma sabahı bakılacak kısa özet notlarını tamamlama.
+
+*Not: 17:30 sonrası zihni yormadan hafif bir genel tekrar yapıp erken dinlenmeniz final günü",3
+antigravity/gemini-4-hydrogen-low,m046,turkish_writing,1,6.24,28,88,,"Yapay zeka ajanlarının sadece kod yazdığı değil, gerçek bir ofis düzeninde birlikte çalıştığı yeni dünyaya hoş geldiniz! 🚀 Ajan Ofisi projesiyle farklı uzmanlıklara sahip otonom ajanları tek bir çatı altında buluşturup iş akışlarını baştan tanımlıyoruz. Geleceğin çalışma modelini bugünden keşfetmeye hazır mısınız?
+
+#AjanOfisi #YapayZeka #OtonomSistemler",5
+antigravity/gemini-4-carbon-low,m029,calendar,0,5.95,59,1,,00:00,
+antigravity/gemini-4-hydrogen-low,m047,turkish_writing,1,5.07,16,40,,"Merhaba ekip,
+
+Pazar günü saat **19:00**'daki sunumumuzu hatırlatmak isterim. Katılımınız ve varsa son hazırlıklarınız için şimdiden teşekkürler.
+
+Görüşmek üzere!",5
+antigravity/gemini-4-neon-low,m031,reminder,1,8.78,39,15,,"{""what"": ""Quickstart linkini at"", ""when"": ""Çarşamba akşamı""}",
+antigravity/gemini-4-hydrogen-low,m048,turkish_writing,1,6.18,20,168,,"**Konu:** [Ders Kodu / Ders Adı] – [Ödev Adı] Teslim Tarihi Hakkında
+
+Sayın [Hocanın Unvanı ve Soyadı] Hocam,
+
+Umarım iyisinizdir.
+
+[Ders Adı] dersi kapsamında verilen [Ödev Adı] ödevi üzerinde çalışmaktayım. Ödevi beklediğiniz kalitede ve eksiksiz bir şekilde tamamlayabilmek için [kısa gerekçe: örn. diğer derslerimin yoğunluğu / yaşadığım teknik bir aksaklık / sağlık durumum] nedeniyle biraz daha zamana ihtiyaç duyuyorum.
+
+Mümkünse ödevin teslim tarihini 2 gün uzatarak [Yeni Tarih] tarihine kadar teslim etmeme izin verebilir misiniz?
+
+Anlayışınız ve desteğiniz için şimdiden çok teşekkür ederi",4
+antigravity/gemini-4-carbon-low,m030,calendar,1,12.06,68,291,,"**Perşembe (10.12.2026) – Final Sınavı Hazırlık Planı**
+
+Takvimindeki boşluklara ve geçiş/yemek molalarına göre yerleştirilmiş 3 kısa çalışma bloğu:
+
+* **1. Blok | 12:10 - 12:50 (40 dk) – Hızlı Konu Özeti:** Toplantı sonrası kısa bir molanın ardından temel kavramları, formülleri ve ders notlarındaki kritik başlıkları gözden geçir.
+* **2. Blok | 15:15 - 16:15 (60 dk) – Soru Çözümü ve Pratik:** Laboratuvar sonrası dinlenip çıkmış sınav sorularını veya örnek problemleri çözerek eksik noktalarını belirle.
+* **3. Blok | 18:00 - 19:00 (60 dk) – Son Tekrar:** Mentor görüşmesinden sonra 2. blokta takı",5
+antigravity/gemini-4-neon-low,m032,reminder,1,6.78,35,14,,"{""what"": ""Dedeyi doğum günü için ara"", ""when"": ""Perşembe""}",
+antigravity/gemini-4-hydrogen-low,m049,tool_call,1,4.96,176,28,,"```tool
+{""name"": ""cal_add"", ""arguments"": {""title"": ""Mentor görüşmesi"", ""date"": ""2026-12-10"", ""time"": ""14:30""}}
+```",
+antigravity/gemini-4-carbon-low,m031,reminder,1,5.7,39,15,,"{""what"": ""Quickstart linkini at"", ""when"": ""Çarşamba akşamı""}",
+antigravity/gemini-4-neon-low,m033,reminder,1,6.98,33,13,,"{""what"": ""Final raporu teslimi"", ""when"": ""Cuma 18:00""}",
+antigravity/gemini-4-hydrogen-low,m050,tool_call,1,7.06,171,17,,"```tool
+{""name"": ""mail_search"", ""arguments"": {""query"": ""Selin""}}
+```",
+antigravity/gemini-4-hydrogen-low,m051,tool_call,1,4.62,169,13,,"```tool
+{""name"": ""budget_status"", ""arguments"": {}}
+```",
+antigravity/gemini-4-neon-low,m034,reminder,1,7.3,32,11,,"{""what"": ""Ödevi yükle"", ""when"": ""2026-12-15""}",
+antigravity/gemini-4-hydrogen-low,m052,tool_call,0,6.08,178,22,,"```tool
+{""name"": ""remember"", ""arguments"": {""key"": ""email_length"", ""value"": ""short""}}
+```",
+antigravity/gemini-4-neon-low,m035,reminder,1,7.56,37,17,,"{""what"": ""Sunumdan önce slaytları kontrol et"", ""when"": ""Pazar 19:00""}",
+antigravity/gemini-4-hydrogen-low,m053,tool_call,1,5.94,171,17,,"```tool
+{""name"": ""mail_search"", ""arguments"": {""query"": ""fatura""}}
+```",
+antigravity/gemini-4-neon-low,m036,reminder,0,8.37,34,17,,"{""what"": ""Kargo gelecek, evde ol"", ""when"": ""2026-12-07 09:00-12:00""}",
+antigravity/gemini-4-hydrogen-low,m054,tool_call,1,5.2,177,27,,"```tool
+{""name"": ""cal_add"", ""arguments"": {""title"": ""Final sınavı"", ""date"": ""2026-12-11"", ""time"": ""09:00""}}
+```",
+antigravity/gemini-4-neon-low,m037,long_doc,1,7.17,4265,11,,Demo videosunun son teslim tarihi 9 Aralık'tır.,5
+antigravity/gemini-4-neon-low,m038,long_doc,1,7.5,4271,13,,Sunucunun aylık maliyeti 37 dolar olarak hesaplandı.,5
+antigravity/gemini-4-carbon-low,m032,reminder,1,45.59,35,14,,"{""what"": ""Dedeyi doğum günü için ara"", ""when"": ""Perşembe""}",
+antigravity/gemini-4-neon-low,m039,long_doc,1,6.56,4318,9,,Kurulum testini Murat Demir yapacak.,5
+antigravity/gemini-4-neon-low,m040,long_doc,1,5.82,4315,11,,Yeni ajan için seçilen model Granite 4 oldu.,5
+antigravity/gemini-4-carbon-low,m033,reminder,1,8.49,33,13,,"{""what"": ""Final raporu teslimi"", ""when"": ""Cuma 18:00""}",
+antigravity/gemini-4-carbon-low,m034,reminder,1,5.74,32,11,,"{""what"": ""Ödevi yükle"", ""when"": ""2026-12-15""}",
+antigravity/gemini-4-neon-low,m041,long_doc,1,6.88,4333,13,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacak.,5
+antigravity/gemini-4-carbon-low,m035,reminder,1,5.79,37,17,,"{""what"": ""Sunumdan önce slaytları kontrol et"", ""when"": ""Pazar 19:00""}",
+antigravity/gemini-4-neon-low,m042,long_doc,1,12.75,4240,9,,Toplantı notlarını Selin Kaya tuttu.,5
+antigravity/gemini-4-carbon-low,m036,reminder,0,8.39,34,17,,"{""what"": ""Kargo gelecek, evde ol"", ""when"": ""2026-12-07 09:00-12:00""}",
+antigravity/gemini-4-neon-low,m043,turkish_writing,1,7.2,27,37,,"Merhaba Selin,
+
+Bilgilendirme için teşekkür ederim. Final raporunu Cuma günü saat 18:00'den önce yüklemiş olacağım.
+
+İyi çalışmalar dilerim,  
+[Adınız]",5
+antigravity/gemini-4-carbon-low,m037,long_doc,1,7.33,4265,16,,Demo videosunun son teslim tarihi 9 Aralık olarak belirlenmiştir.,5
+antigravity/gemini-4-neon-low,m044,turkish_writing,1,7.43,23,19,,"Selam Murat, quickstart linkini Çarşamba akşamı göndereceğim. Görüşmek üzere!",5
+antigravity/gemini-4-carbon-low,m038,long_doc,1,6.77,4271,14,,Sunucunun aylık maliyeti 37 dolar olarak hesaplanmıştır.,5
+antigravity/gemini-4-neon-low,m045,turkish_writing,1,6.41,21,78,,"**Konu:** Toplantı Saati Güncellemesi Hakkında
+
+Sayın [Mentorun Adı / Hocam],
+
+Toplantımızın Çarşamba günü saat 10:30'a alınması benim için de uygundur. Belirtilen tarih ve saatte katılım sağlayacağım.
+
+Anlayışınız ve bilgilendirmeniz için teşekkür eder, iyi çalışmalar dilerim.
+
+Saygılarımla,  
+[Adınız Soyadınız]",5
+antigravity/gemini-4-neon-low,m046,turkish_writing,1,8.17,28,75,,"7/24 çalışan, hiç yorulmayan ve tüm işleri otonom yöneten bir ekip hayal et! 🤖✨
+
+Ajan Ofisi ile yapay zeka ajanlarını tek bir çatı altında toplayıp iş akışlarını saniyeler içinde otomatikleştirebilirsin. Geleceğin çalışma alanını keşfetmek için biodaki linke göz at!
+
+#AjanOfisi #YapayZeka #Otomasyon",5
+antigravity/gemini-4-carbon-low,m039,long_doc,1,19.15,4318,9,,Kurulum testini Murat Demir yapacaktır.,5
+antigravity/gemini-4-neon-low,m047,turkish_writing,1,6.33,16,45,,"Merhaba ekip,
+
+Küçük bir hatırlatma: **Pazar günü saat 19:00'da** sunumumuz var. Katılımınızı ve varsa sunum öncesi son hazırlıklarınızı tamamlamanızı rica ederim.
+
+Görüşmek üzere!",5
+antigravity/gemini-4-carbon-low,m040,long_doc,1,7.35,4315,10,,Yeni ajan için seçilen model Granite 4'tür.,5
+antigravity/gemini-4-neon-low,m048,turkish_writing,1,9.11,20,177,,"**Konu:** [Ders Adı] – [Ödev Adı] Teslim Tarihi Uzatma Talebi
+
+Sayın [Unvan ve Soyadınız, örn. Prof. Dr. Yılmaz / Hocam],
+
+Umarım iyisinizdir.
+
+[Ders Adı] dersi kapsamında verilen [Ödev Adı] ödevi üzerinde çalışmaktayım. [İsteğe bağlı: Kısa ve dürüst bir gerekçe, örn. ""Bu hafta yaşanan yoğunluk / sağlık durumum nedeniyle""] ödevi beklediğim özenle tamamlayabilmek için biraz daha zamana ihtiyaç duyuyorum.
+
+Mümkünse ödevin teslim tarihini **2 gün** uzatarak **[Yeni Teslim Tarihi]** tarihinde teslim etmem konusunda bana yardımcı olabilir misiniz?
+
+Anlayışınız ve desteğiniz için şimdiden çok teşekk",5
+antigravity/gemini-4-carbon-low,m041,long_doc,1,5.83,4333,14,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacaktır.,5
+antigravity/gemini-4-neon-low,m049,tool_call,1,7.1,176,28,,"```tool
+{""name"": ""cal_add"", ""arguments"": {""title"": ""Mentor görüşmesi"", ""date"": ""2026-12-10"", ""time"": ""14:30""}}
+```",
+antigravity/gemini-4-carbon-low,m042,long_doc,1,6.09,4240,9,,Toplantı notlarını Selin Kaya tuttu.,5
+antigravity/gemini-4-neon-low,m050,tool_call,1,6.44,171,17,,"```tool
+{""name"": ""mail_search"", ""arguments"": {""query"": ""Selin""}}
+```",
+antigravity/gemini-4-carbon-low,m043,turkish_writing,1,7.48,27,36,,"Merhaba Selin,
+
+Mesajın için teşekkür ederim. Final raporunu Cuma günü saat 18:00'den önce yüklemiş olacağım. 
+
+İyi çalışmalar dilerim,
+[Adınız]",5
+antigravity/gemini-4-neon-low,m051,tool_call,1,8.19,169,13,,"```tool
+{""name"": ""budget_status"", ""arguments"": {}}
+```",
+antigravity/gemini-4-carbon-low,m044,turkish_writing,1,5.85,23,19,,"Selam Murat, quickstart linkini Çarşamba akşamı göndereceğim. Görüşmek üzere!",5
+antigravity/gemini-4-neon-low,m052,tool_call,1,6.76,178,32,,"```tool
+{""name"": ""remember"", ""arguments"": {""key"": ""email_style"", ""value"": ""Maillerin her zaman kısa olmasını tercih ediyor""}}
+```",
+antigravity/gemini-4-carbon-low,m045,turkish_writing,1,7.61,21,92,,"**Konu:** Toplantı Saati Onayı – Çarşamba, 10:30
+
+Sayın [Mentorun Adı Soyadı / Ünvanı],
+
+Nazik bilgilendirmeniz için teşekkür ederim. Toplantımızı Çarşamba günü saat 10:30'da gerçekleştirmek benim için de uygundur. 
+
+Belirttiğiniz gün ve saatte görüşmek üzere, iyi çalışmalar dilerim.
+
+Saygılarımla,
+
+[Adınız Soyadınız]  
+[Ünvanınız / Bölümünüz]  
+[İletişim Bilgileriniz]",5
+antigravity/gemini-4-neon-low,m053,tool_call,1,7.5,171,17,,"```tool
+{""name"": ""mail_search"", ""arguments"": {""query"": ""fatura""}}
+```",
+antigravity/gemini-4-carbon-low,m046,turkish_writing,1,8.79,28,77,,"Uyurken bile tıkır tıkır çalışan bir ekibiniz olduğunu hayal edin. 🤖✨
+
+**Ajan Ofisi** ile yapay zeka ajanlarınızı tek bir dijital çatı altında buluşturuyor, iş akışlarınızı 7/24 kesintisiz bir otonom güce dönüştürüyoruz. Geleceğin çalışma modeliyle tanışmaya hazır mısınız?
+
+#AjanOfisi #YapayZeka #OtonomGelecek",4
+antigravity/gemini-4-neon-low,m054,tool_call,1,7.92,177,27,,"```tool
+{""name"": ""cal_add"", ""arguments"": {""title"": ""Final sınavı"", ""date"": ""2026-12-11"", ""time"": ""09:00""}}
+```",
+antigravity/gemini-4-carbon-low,m047,turkish_writing,1,15.34,16,150,,"İletişim dilinize göre kullanabileceğiniz kısa seçenekler (şu an Pazar akşamüstü olduğu için ""bu akşam"" vurgusu eklendi):
+
+**Samimi / Slack & WhatsApp için:**
+> Selam ekip! 👋 Bu akşam (Pazar) saat **19:00**'daki sunumumuzu hatırlatmak istedim. Bağlantı linki aşağıda, görüşmek üzere!
+> 🔗 [Toplantı Linki]
+
+**Daha kurumsal:**
+> Merhaba ekip,
+> Bu akşam saat **19:00**'da gerçekleşecek olan sunumumuzu hatırlatmak isterim. Vaktinde katılımınızı rica ederim.
+> 🔗 Katılım linki: [Toplantı Linki]
+
+*(Not: Sunum haftaya Pazar ise metindeki ""Bu akşam"" ifadesini **""Pazar günü""** olarak değiştirebilirsiniz.)",5
+antigravity/gemini-4-carbon-low,m048,turkish_writing,1,10.02,20,265,,"Aşağıdaki taslağı kendi bilgilerinize göre düzenleyerek kullanabilirsiniz:
+
+---
+
+**Konu:** [Dersin Kodu ve Adı] – [Ödevin Adı] Teslim Tarihi Uzatma Talebi – [Adınız Soyadınız]
+
+Sayın [Hocanın Unvanı ve Soyadı / Örn: Prof. Dr. Yılmaz veya Hocam],
+
+Umarım iyisinizdir. [Dersin Adı] dersi kapsamında [Mevcut Teslim Tarihi] tarihinde teslim edilmesi gereken [Ödevin Adı/Konusu] ödevi hakkında size yazıyorum.
+
+Ödev üzerinde çalışmaya devam ediyorum ve büyük bir kısmını tamamladım; ancak [kısaca geçerli mazeretiniz: örn. bu hafta üst üste gelen sınav yoğunluğu / beklenmedik bir sağlık durumu / veri top",5
+antigravity/gemini-4-carbon-low,m049,tool_call,1,6.33,176,28,,"```tool
+{""name"": ""cal_add"", ""arguments"": {""title"": ""Mentor görüşmesi"", ""date"": ""2026-12-10"", ""time"": ""14:30""}}
+```",
+antigravity/gemini-4-carbon-low,m050,tool_call,1,6.49,171,17,,"```tool
+{""name"": ""mail_search"", ""arguments"": {""query"": ""Selin""}}
+```",
+antigravity/gemini-4-carbon-low,m051,tool_call,1,5.87,169,13,,"```tool
+{""name"": ""budget_status"", ""arguments"": {}}
+```",
+antigravity/gemini-4-carbon-low,m052,tool_call,0,6.52,178,22,,"```tool
+{""name"": ""remember"", ""arguments"": {""key"": ""email_length"", ""value"": ""short""}}
+```",
+antigravity/gemini-4-carbon-low,m053,tool_call,1,10.49,171,17,,"```tool
+{""name"": ""mail_search"", ""arguments"": {""query"": ""fatura""}}
+```",
+antigravity/gemini-4-carbon-low,m054,tool_call,1,7.31,177,27,,"```tool
+{""name"": ""cal_add"", ""arguments"": {""title"": ""Final sınavı"", ""date"": ""2026-12-11"", ""time"": ""09:00""}}
+```",

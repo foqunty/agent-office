@@ -7,7 +7,7 @@ from .llm import expand
 
 # provider → model company (for the "max 40% from one company" rule)
 COMPANY = {"openai": "openai", "codex": "openai", "anthropic": "anthropic", "claude_cli": "anthropic",
-           "gemini": "google", "gemini_cli": "google", "deepseek": "deepseek", "mistral": "mistral",
+           "gemini": "google", "antigravity": "google", "deepseek": "deepseek", "mistral": "mistral",
            "cohere": "cohere", "ollama": "local", "openrouter": "openrouter", "zai": "zhipu"}
 
 
@@ -22,7 +22,7 @@ def report(cfg) -> dict:
     agents = [a for a in cfg.agents.values() if a.enabled]
     primaries = [expand(a.model) for a in agents]
     all_models = {expand(m) for a in agents for m in a.chain} | {expand(m) for m in cfg.free_chain}
-    family = {"codex": "openai", "claude_cli": "anthropic", "gemini_cli": "gemini"}
+    family = {"codex": "openai", "claude_cli": "anthropic", "antigravity": "gemini"}
     providers = {family.get(m.split("/")[0], m.split("/")[0]) for m in all_models}
     companies = collections.Counter(company_of(m) for m in primaries)
     free = {m for m in all_models if (cfg.pricing.get(m) or cfg.pricing.get(m.split("/")[0] + "/*") or {}).get("free")

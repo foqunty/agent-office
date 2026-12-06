@@ -25,7 +25,7 @@ from .llm import ModelRouter, _estimate_tokens, parse_text_tool_calls, text_tool
 TASKS = ROOT / "tests" / "model_tasks.jsonl"
 OUT = Path(os.environ.get("BENCH_OUT") or ROOT / "docs" / "bench" / "results.csv")
 FIELDS = ["model", "id", "type", "ok", "latency", "tokens_in", "tokens_out", "error", "answer", "tr"]
-JUDGE = "groq/openai/gpt-oss-120b"
+JUDGE = "nvidia/nvidia/nemotron-3-ultra-550b-a55b"
 # subscription CLIs are priced at the API list price of the model behind them
 API_EQUIV = {"claude_cli/haiku": "anthropic/claude-haiku-5-5", "claude_cli/sonnet": "anthropic/claude-sonnet-5-5",
              "claude_cli/opus": "anthropic/claude-opus-5-5", "codex/default": "openai/gpt-5.5"}
@@ -34,7 +34,12 @@ _write = threading.Lock()
 
 
 def load_tasks() -> list[dict]:
-    return [json.loads(line) for line in TASKS.read_text(encoding="utf-8").splitlines() if line.strip()]
+    tasks = [json.loads(line) for line in TASKS.read_text(encoding="utf-8").splitlines() if line.strip()]
+    per_type = int(os.environ.get("BENCH_PER_TYPE") or 0)  # quick screen: first N tasks of each type
+    if per_type:
+        seen = defaultdict(int)
+        tasks = [t for t in tasks if (seen.__setitem__(t["type"], seen[t["type"]] + 1) or seen[t["type"]]) <= per_type]
+    return tasks
 
 
 def _clean(text: str) -> str:
@@ -196,14 +201,30 @@ def judge() -> None:
         print(f"judged {model} {type_}: {[r['tr'] for r in batch]}", flush=True)
 
 
-def summary() -> dict:
+def all_rows() -> list[dict]:
+    """Every results*.csv merged; for a model measured in several files, a run without errors wins per task."""
+    best = {}
+    for f in sorted(OUT.parent.glob("results*.csv")):
+        if f.name == "results_all.csv":
+            continue
+        with f.open(encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                key = (r["model"], r["id"])
+                if key not in best or (best[key]["error"] and not r["error"]):
+                    best[key] = r
+    return list(best.values())
+
+
+def summary(rows: list[dict] | None = None) -> dict:
     cfg = load_config()
     agg = defaultdict(lambda: {"n": 0, "ok": 0, "lat": [], "tin": 0, "tout": 0, "tr": []})
-    for r in _rows():
+    for r in rows if rows is not None else _rows():
+        if r["error"]:  # quota, auth or connection problems are not model answers: left out, not scored 0
+            continue
         a = agg[(r["type"], r["model"])]
         a["n"] += 1
         a["ok"] += int(r["ok"] or 0)
-        if not r["error"]:
+        if True:
             a["lat"].append(float(r["latency"]))
             a["tin"] += int(r["tokens_in"])
             a["tout"] += int(r["tokens_out"])
@@ -221,9 +242,9 @@ def summary() -> dict:
     return out
 
 
-def table() -> str:
+def table(rows: list[dict] | None = None) -> str:
     lines = ["| Task type | Model | Success | Avg latency | $/1k tasks | TR (1-5) |", "|---|---|---|---|---|---|"]
-    for (type_, model), s in sorted(summary().items(), key=lambda kv: (kv[0][0], -kv[1]["success"],
+    for (type_, model), s in sorted(summary(rows).items(), key=lambda kv: (kv[0][0], -kv[1]["success"],
                                                                         kv[1]["latency"] or 999)):
         cost = f"{s['usd_per_1k']:.2f}" + (" (free tier)" if s["free"] and not model.startswith("ollama/") else "")
         if model.startswith("ollama/"):

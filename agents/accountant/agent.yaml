@@ -48,4 +48,4 @@ examples:
 - in: (21:00 cron)
   out: Günlük harcama raporu
 known_issues:
-- Subscription CLIs (Codex, Gemini CLI) count as $0; their tokens are estimates.
+- Subscription CLIs (Claude, Codex, Antigravity) count as $0; their tokens are estimates.

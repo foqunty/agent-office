@@ -6,8 +6,8 @@
 Deadlines, weekly plans from task PDFs, focus blocks in free calendar slots, estimate vs actual time, conflicts.
 
 ## Model
-- Primary: `nvidia/nvidia/nemotron-3-ultra-550b-a55b` — Planning is frequent and simple; a fast cheap model is enough.
-- Fallback: `gemini/gemini-3.5-flash-lite`, `ollama/${OLLAMA_MODEL}` → then the office free chain: `groq/openai/gpt-oss-120b`, `nvidia/nvidia/nemotron-3-ultra-550b-a55b`, `cloudflare/@cf/openai/gpt-oss-120b`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
+- Primary: `nvidia/nvidia/nemotron-3-ultra-550b-a55b` — Nemotron 3 Ultra scored 100% on calendar planning in the benchmark and is free on NVIDIA; Gemini 4 Neon (subscription) is the first fallback, also 100% on calendar.
+- Fallback: `antigravity/gemini-4-neon-low`, `gemini/gemini-3.5-flash-lite`, `ollama/${OLLAMA_MODEL}` → then the office free chain: `groq/openai/gpt-oss-120b`, `nvidia/nvidia/nemotron-3-ultra-550b-a55b`, `cloudflare/@cf/openai/gpt-oss-120b`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
 
 ## Tools
 - `cal_events`

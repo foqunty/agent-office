@@ -412,6 +412,6 @@ def test_private_context_never_reaches_free_or_third_party_models():
     for agent in office.cfg.agents.values():
         chain = office.router.full_chain(agent.chain, private=True)
         assert chain, agent.name
-        assert all(m.split("/")[0] in {"ollama", "claude_cli", "codex"} for m in chain), (agent.name, chain)
+        assert all(m.split("/")[0] in {"ollama", "claude_cli", "codex", "antigravity"} for m in chain), (agent.name, chain)
     tl = office.router.full_chain(office.cfg.agents["time_manager"].chain, private=True)
-    assert tl[0].startswith(("claude_cli", "ollama"))
+    assert tl[0].startswith(("claude_cli", "ollama", "antigravity"))

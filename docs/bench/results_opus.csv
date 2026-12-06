@@ -1,0 +1,157 @@
+model,id,type,ok,latency,tokens_in,tokens_out,error,answer,tr
+claude_cli/opus,m001,mail_summary,1,12.33,66,38,,"Selin Kaya, Alfred'den final raporunu Cuma 18:00'e kadar yüklemesini istiyor. Ayrıca sunum slaytlarını Perşembe akşamı kendisine göndermesini rica ediyor.",5
+claude_cli/opus,m002,mail_summary,1,14.65,66,45,,"Murat Demir, Perşembe akşamı saat 20:00'de kurulum testini yapacağını ve Python 3.12 kullandığını belirtiyor. Quickstart linkinin kendisine Çarşamba'ya kadar gönderilmesini istiyor.",5
+claude_cli/opus,m003,mail_summary,1,13.3,62,38,,"Muhasebe, Alfred'e Kasım ayına ait 1.250 TL tutarındaki faturanın son ödeme tarihinin 15 Aralık olduğunu bildiriyor. Ödeme gecikirse %2 faiz uygulanacak.",5
+claude_cli/opus,m004,mail_summary,1,8.91,61,32,,"Mentor, Salı 14:00'teki toplantının Çarşamba 10:30'a alınması gerektiğini söylüyor. Bu saat sana uymazsa Perşembe 16:00'ı öneriyor.",5
+claude_cli/opus,m005,mail_summary,1,12.62,59,27,,48213 numaralı siparişiniz yarın 09:00-12:00 arasında teslim edilecek. Evde olmazsanız komşunuza bırakılacak.,5
+claude_cli/opus,m006,mail_summary,1,13.49,55,32,,"Selin Kaya'nın bildirdiğine göre sunumlar Pazar 19:00'da başlıyor ve sen 4. sıradasın. Her ekibin süresi, sorular dahil 7 dakika.",5
+claude_cli/opus,m007,prioritization,1,13.17,59,61,,"urgent
+Mesaj, 1 saatlik süre ve kart blokesi tehdidiyle hemen ilgilenilmesini istiyor; ancak bu tür baskı oltalama (phishing) dolandırıcılığının tipik işaretidir, bu yüzden mesajdaki bağlantıya tıklamadan bankanızı resmi numarasından aramalısınız.",
+claude_cli/opus,m008,prioritization,1,14.49,51,20,,"urgent
+Teslim süresi bugün saat 18:00'de dolduğu için mesaj hemen dikkate alınmalı.",
+claude_cli/opus,m009,prioritization,1,14.21,46,30,,"low
+
+Arkadaşından gelen bu mesaj zamana bağlı ya da önemli bir konu içermiyor ve kendisi de acelesi olmadığını söylüyor.",
+claude_cli/opus,m010,prioritization,1,14.5,47,21,,"low
+Bu, acil bir işlem gerektirmeyen genel bilgilendirme amaçlı bir haber bültenidir.",
+claude_cli/opus,m011,prioritization,1,12.43,54,38,,"normal
+Talep belirli bir süreye (yarın) bağlı olsa da acil bir sorun içermiyor; rutin bir toplantı hazırlığı olduğu için normal öncelikte ele alınabilir.",
+claude_cli/opus,m012,prioritization,0,15.9,49,30,,"low
+
+İade tarihine 5 gün olduğu için hemen yapılması gereken bir şey yok, yalnızca ileride hatırlanması gereken bir bilgi.",
+claude_cli/opus,m013,routing,1,14.82,94,6,,"[""gmail"", ""time_manager""]",
+claude_cli/opus,m014,routing,1,14.2,89,3,,"[""accountant""]",
+claude_cli/opus,m015,routing,1,16.26,96,5,,"[""frontend"", ""backend""]",
+claude_cli/opus,m016,routing,1,14.49,95,3,,"[""hf_scout""]",
+claude_cli/opus,m017,routing,1,16.7,96,10,,"[""marketing_manager"", ""content_creator""]",
+claude_cli/opus,m018,routing,1,17.34,94,3,,"[""whatsapp""]",
+claude_cli/opus,m019,numeric,1,16.35,30,1,,"4,50",
+claude_cli/opus,m020,numeric,1,16.19,27,1,,72,
+claude_cli/opus,m021,numeric,1,16.82,33,1,,1.44,
+claude_cli/opus,m022,numeric,1,17.05,35,1,,4.2,
+claude_cli/opus,m023,numeric,1,19.33,31,1,,"0,16",
+claude_cli/opus,m024,numeric,1,14.9,26,1,,"1,5",
+claude_cli/opus,m025,calendar,1,16.36,64,1,,12:00,
+claude_cli/opus,m026,calendar,1,16.73,60,1,,Hayır,
+claude_cli/opus,m027,calendar,1,9.86,56,3,,Ekip toplantısı,
+claude_cli/opus,m028,calendar,1,14.35,48,1,,"5,5",
+claude_cli/opus,m029,calendar,1,15.36,59,1,,17:30,
+claude_cli/opus,m030,calendar,1,25.73,68,282,,"# Perşembe (10.12.2026) – Final Öncesi Çalışma Planı
+
+| Saat | Etkinlik |
+|---|---|
+| 09:00–10:30 | Ders: Yapay Zeka |
+| 11:00–12:00 | Ekip toplantısı |
+| 12:00–12:25 | Öğle yemeği |
+| **12:25–12:55** | **📘 Blok 1: Konu tekrarı (30 dk)** |
+| 13:00–15:00 | Laboratuvar |
+| 15:00–15:15 | Mola |
+| **15:15–16:15** | **✍️ Blok 2: Soru çözme (60 dk)** |
+| 16:30–17:30 | Mentor görüşmesi |
+| 17:30–18:00 | Mola ve akşam yemeği |
+| **18:00–18:45** | **🔁 Blok 3: Son tekrar (45 dk)** |
+
+**Blokların içeriği:**
+1. **12:25–12:55 Konu tekrarı:** Ders notlarından ana kavramları ve formülleri gözden geçir. Zorla",5
+claude_cli/opus,m031,reminder,1,16.43,39,22,,"```json
+{""what"": ""Quickstart linkini gönder"", ""when"": ""Çarşamba akşamı (2026-12-09)""}
+```",
+claude_cli/opus,m032,reminder,1,14.76,35,21,,"```json
+{""what"": ""Dedeyi doğum günü için ara"", ""when"": ""Perşembe (10 Aralık 2026)""}
+```",
+claude_cli/opus,m033,reminder,1,16.33,33,17,,"```json
+{""what"": ""Final raporunu teslim et"", ""when"": ""Cuma 18:00""}
+```",
+claude_cli/opus,m034,reminder,1,14.39,32,15,,"```json
+{""what"": ""Ödevi yükle"", ""when"": ""15 Aralık 2026""}
+```",
+claude_cli/opus,m035,reminder,1,14.63,37,17,,"{""what"": ""Sunumdan önce slaytları kontrol et"", ""when"": ""Pazar 19:00""}",
+claude_cli/opus,m036,reminder,0,14.21,34,18,,"{""what"": ""Kargo teslimatı için evde ol"", ""when"": ""2026-12-07 09:00-12:00""}",
+claude_cli/opus,m037,long_doc,1,14.63,4265,24,,Toplantı notunun 18. bölümüne göre demo videosunun son teslim tarihi 9 Aralık olarak belirlendi.,5
+claude_cli/opus,m038,long_doc,1,14.96,4271,15,,Sunucunun aylık maliyeti 37 dolar olarak hesaplandı (Bölüm 17).,5
+claude_cli/opus,m039,long_doc,1,14.45,4318,15,,Notun 24. bölümüne göre kurulum testini Murat Demir yapacak.,5
+claude_cli/opus,m040,long_doc,1,12.24,4315,10,,Yeni ajan için Granite 4 modeli seçildi.,5
+claude_cli/opus,m041,long_doc,1,16.33,4333,18,,Toplantı notuna göre güvenlik denetimi 14 Aralık Pazartesi günü yapılacak.,5
+claude_cli/opus,m042,long_doc,1,13.9,4240,9,,Toplantı notlarını Selin Kaya tuttu.,5
+claude_cli/opus,m043,turkish_writing,1,11.98,27,72,,"**Konu:** Re: Final Raporu
+
+Merhaba Selin,
+
+Mesajın için teşekkür ederim. Final raporunu Cuma saat 18:00'den önce yükleyeceğimi bildirmek isterim.
+
+Herhangi bir sorun olursa haber veririm.
+
+İyi çalışmalar,
+Alfred
+
+İstersen bunu Gmail'de Selin'in mailine yanıt olarak taslak kaydedebilirim.",5
+claude_cli/opus,m044,turkish_writing,1,12.98,23,16,,"Selam Murat, quickstart linkini Çarşamba akşamı sana gönderiyorum 👍",5
+claude_cli/opus,m045,turkish_writing,1,23.21,21,169,,"**Konu:** Toplantı Saatinin Çarşamba 10:30 Olarak Güncellenmesi Hk.
+
+Sayın [Mentorun Adı Soyadı],
+
+Toplantımızı Çarşamba günü saat 10:30'a alma önerinizi aldım. Bu saat benim için uygun, değişikliği memnuniyetle kabul ediyorum.
+
+Toplantıdan önce hazırlamamı istediğiniz bir konu ya da belge olursa iletmenizi rica ederim.
+
+Çarşamba günü görüşmek dileğiyle.
+
+Saygılarımla,
+[Adınız Soyadınız]
+[Unvanınız / Bölümünüz]
+[İletişim Bilgileriniz]
+
+---
+
+İsterseniz ""Çarşamba"" yerine tarihi de yazabilirsiniz: en yakın Çarşamba **9 Aralık 2026**. Toplantı yüz yüze yapılacaksa yeri, çevrim içi yapılacaksa bağl",5
+claude_cli/opus,m046,turkish_writing,1,24.03,28,149,,"Projenin ayrıntılarını bilmediğim için ""ajan ofisi""ni, yapay zekâ ajanlarının bir ekip gibi birlikte çalıştığı bir ofis olarak düşündüm:
+
+**Bu ofiste kimse kahve molası vermiyor, çünkü çalışanların hepsi yapay zekâ. 🤖☕**
+Ajan Ofisi'nde her ajanın kendi görevi var: biri araştırıyor, biri yazıyor, biri kontrol ediyor ve hepsi bir ekip gibi birlikte çalışıyor. Geleceğin çalışma düzenini bugünden görmek için linke tıkla. 👇
+
+#YapayZeka #AIAgents #Teknoloji
+
+Projenin ne yaptığını, kime hitap ettiğini ve nasıl bir ton istediğini (esprili, kurumsal ya da teknik) yazarsan metni ona göre güncellerim.",5
+claude_cli/opus,m047,turkish_writing,1,16.17,16,116,,"**📢 Hatırlatma: Pazar Sunumu**
+
+Merhaba ekip,
+
+Sunumumuz **Pazar günü saat 19:00'da**. Lütfen birkaç dakika erken gelin, böylece tam saatinde başlayabiliriz.
+
+📍 **Yer/Bağlantı:** [buraya ekleyin]
+📝 **Hazırlık:** Kendi bölümünüzün materyallerini önceden kontrol edin.
+
+Katılamayacak olan varsa en kısa sürede haber versin.
+
+Görüşmek üzere! 🙌
+
+---
+
+Not: Bugün Pazar (6 Aralık). Sunum bu akşamsa ""Pazar günü"" yerine **""bu akşam saat 19:00'da""** yazmanız daha net olur.",5
+claude_cli/opus,m048,turkish_writing,1,19.88,20,394,,"İşte kullanabileceğin kibar bir e-posta. Köşeli parantezli yerleri kendi bilgilerinle doldur:
+
+---
+
+**Konu:** [Ders Kodu] – [Ödev Adı] için Teslim Süresi Uzatma Talebi
+
+Sayın [Unvan] [Hocanın Soyadı],
+
+Ben [Bölüm] [Sınıf] öğrencisi [Adınız Soyadınız], öğrenci numaram [Numara]. [Ders adı] dersi kapsamında [teslim tarihi] tarihinde teslim edilmesi gereken [ödev adı] hakkında yazıyorum.
+
+[Kısa ve dürüst bir gerekçe; örneğin: ""Son haftalarda aynı döneme denk gelen birden fazla sınav ve proje teslimim oldu"" / ""Geçtiğimiz günlerde yaşadığım bir sağlık sorunu nedeniyle çalışmalarıma ara vermek zorund",5
+claude_cli/opus,m049,tool_call,1,9.94,176,28,,"```tool
+{""name"": ""cal_add"", ""arguments"": {""title"": ""Mentor görüşmesi"", ""date"": ""2026-12-10"", ""time"": ""14:30""}}
+```",
+claude_cli/opus,m050,tool_call,1,10.06,171,18,,"```tool
+{""name"": ""mail_search"", ""arguments"": {""query"": ""from:Selin""}}
+```",
+claude_cli/opus,m051,tool_call,1,10.22,169,13,,"```tool
+{""name"": ""budget_status"", ""arguments"": {}}
+```",
+claude_cli/opus,m052,tool_call,0,11.04,178,57,,"Bu tercih zaten kayıtlıydı, yeni bir kayıt eklemedim. Kalıcı hafızamda şöyle duruyor: ""Kullanıcı e-postalarının her zaman kısa olmasını tercih ediyor."" Bundan sonra yazacağım her e-posta taslağını ve yanıtı kısa ve öz tutacağım.",
+claude_cli/opus,m053,tool_call,1,7.98,171,17,,"```tool
+{""name"": ""mail_search"", ""arguments"": {""query"": ""fatura""}}
+```",
+claude_cli/opus,m054,tool_call,1,7.51,177,27,,"```tool
+{""name"": ""cal_add"", ""arguments"": {""title"": ""Final sınavı"", ""date"": ""2026-12-11"", ""time"": ""09:00""}}
+```",

@@ -20,7 +20,7 @@ def budget_snapshot(memory, cfg) -> dict:
         "tokens_this_month": {"in": month["tokens_in"], "out": month["tokens_out"]}, "llm_calls_this_month": month["calls"],
         "spent_today_usd": round(float(today["cost"]), 6), "tokens_today": today["tokens_in"] + today["tokens_out"],
         "mode": "FREE MODELS ONLY (budget reached)" if spent >= budget else "normal",
-        "note": "Calls through subscriptions (Claude CLI, Codex, Gemini CLI), free tiers and local Ollama cost $0; "
+        "note": "Calls through subscriptions (Claude CLI, Codex, Antigravity), free tiers and local Ollama cost $0; "
                 "their tokens are still counted. Only paid API keys add to spend.",
     }
 

@@ -28,7 +28,7 @@ providers:
   nvidia:     {kind: http, base_url: https://integrate.api.nvidia.com/v1, key_env: NVIDIA_API_KEY}
   cloudflare: {kind: http, base_url: "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1", key_env: CLOUDFLARE_API_TOKEN, requires_env: [CLOUDFLARE_ACCOUNT_ID]}
   codex:      {kind: cli, command: codex, enable_env: USE_CODEX_CLI, company: openai}
-  gemini_cli: {kind: cli, command: gemini, enable_env: USE_GEMINI_CLI, company: google}
+  antigravity: {kind: cli, command: agy, path: "${HOME}/.gemini/bin/agy", enable_env: USE_ANTIGRAVITY_CLI, company: google}
   claude_cli: {kind: cli, command: claude, enable_env: USE_CLAUDE_CLI, company: anthropic}
 
 # USD per 1M tokens [input, output]. free: true → counted as $0 (free tier / subscription / local)
@@ -47,7 +47,7 @@ pricing:
   cohere/command-a-03-2025:       {in: 2.50, out: 10.00, free: true}  # trial key: free, rate limited
   openrouter/openrouter/free:     {in: 0, out: 0, free: true}
   codex/*:                        {in: 0, out: 0, free: true}   # ChatGPT/Codex subscription
-  gemini_cli/*:                   {in: 0, out: 0, free: true}   # Google AI subscription
+  antigravity/*:                  {in: 0, out: 0, free: true}   # Google AI subscription (Antigravity CLI)
   claude_cli/*:                   {in: 0, out: 0, free: true}   # Claude subscription
   ollama/*:                       {in: 0, out: 0, free: true}   # local
   nvidia/*:                       {in: 0, out: 0, free: true}   # free tier

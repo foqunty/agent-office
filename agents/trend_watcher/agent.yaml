@@ -1,8 +1,9 @@
 name: trend_watcher
 role: Follows viral Instagram reels/sounds/formats and reports to the content creator what to copy (format, hook, length,
   sound).
-model: gemini/gemini-3.5-flash-lite
+model: antigravity/gemini-4-neon-low
 fallback:
+- gemini/gemini-3.5-flash-lite
 - groq/qwen/qwen3.8-27b
 - ollama/gemma4:12b
 tools:
@@ -35,7 +36,8 @@ keywords:
 - popüler video
 - ses
 - sound
-model_reason: Free tier and multimodal; trend scans run often.
+model_reason: Gemini 4 Neon on the Google AI subscription (Antigravity CLI) scored 98% on the model benchmark at
+  about 8 s and costs nothing extra; the free Gemini Flash-Lite API is the fallback when the CLI is off.
 examples:
 - in: Şu an ne viral?
   out: 3 format + hook + süre

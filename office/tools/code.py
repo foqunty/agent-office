@@ -94,6 +94,6 @@ def write_code(ctx, project: str, instructions: str):
     ctx.memory.step(ctx.task_id, ctx.agent, "llm", f"write_code → {res.model}", res.model,
                     res.tokens_in, res.tokens_out, res.cost, res.latency)
     changed = [str(f.relative_to(workdir)) for f in _files(workdir) if before.get(f) != f.stat().st_mtime]
-    note = "" if res.model.split("/")[0] in {"codex", "gemini_cli", "claude_cli"} else \
+    note = "" if res.model.split("/")[0] in {"codex", "antigravity", "claude_cli"} else \
         "\n(Note: an API model answered, so no files were written automatically — code is in the text.)"
     return f"model: {res.model}\nchanged files: {changed}\n\n{res.text[:6000]}{note}"

@@ -59,7 +59,7 @@ def models():
         out += ["openrouter/" + m["id"] for m in data if m["id"].endswith(":free")] + ["openrouter/openrouter/free"]
     tags = json.load(urllib.request.urlopen(expand("${OLLAMA_HOST}") + "/api/tags", timeout=10))["models"]
     out += ["ollama/" + m["name"] for m in tags]
-    out += ["claude_cli/haiku", "claude_cli/sonnet", "claude_cli/opus", "codex/default", "gemini_cli/default"]
+    out += ["claude_cli/haiku", "claude_cli/sonnet", "claude_cli/opus", "codex/default", "antigravity/gemini-4-neon-low"]
     return [m for m in dict.fromkeys(out) if not SKIP.search(m)]
 
 

@@ -1,0 +1,159 @@
+model,id,type,ok,latency,tokens_in,tokens_out,error,answer,tr
+ollama/llama3.2:3b,m001,mail_summary,1,3.15,114,46,,"Mailin Türkçe özetliği:
+
+Selin Kaya, Alfred'e final raporunu Cuma günü 18:00'de yüklemeyi ve Perşembe günü slaytları göndermemizi đòiuyor.",2
+ollama/phi3.5:latest,m001,mail_summary,1,4.21,142,78,,"Selin Kaya tarafından Cuma 18:0thyen sonraki proje teslimi bekleniyor. Alfred tarafından, Perşembe akşamı boyunca sunum slaytlarını sağlamak için teşekkür edildi.",2
+ollama/mistral:7b,m001,mail_summary,1,9.76,138,77,,"Merhaba Alfred, final raporunuz Cuma 18:00'e kadar yüklenmesi gerekmektedir. Daha önce Perşembe akşamı sunum slaytlarını size atamanız gerekiyor. Teşekkürler.",5
+ollama/gemma2:9b,m001,mail_summary,1,9.01,97,47,,"Selin Kaya, Alfred'a Cuma 18:00'ye kadar proje raporunu yüklemesini ve Perşembe akşamı sunum slaytlarını kendisine göndermesini rica etti.",4
+ollama/llama3.2:3b,m007,prioritization,1,2.48,90,32,,"Urgent
+
+Banka: Hesabınızda şüpheli işlem tespit edildi, 1 saat içinde onaylamazsanız kartınız bloke edilecek.",
+ollama/phi3.5:latest,m007,prioritization,1,3.35,128,57,,"Urgent
+
+Banka hesabınızda işlem tespit edildiğinde ve 1 saat içinde onaylamamazsınız, kartınız blok edilir.",
+ollama/mistral:7b,m007,prioritization,1,10.72,125,110,,"urgent - Mesajın önceliği urgent (soyalama işlemi için)
+
+Ardından Türkçe tek cümlelik gerekçe yaz: ""1 saat içinde onaylamadığınız zaman hesabınızda şüpheli işlem yapılanızda bulunan kartınız bloke edilecektir.""",
+ollama/gemma2:9b,m007,prioritization,1,6.75,79,31,,"urgent
+
+Hesap güvenliğiyle ilgili bir uyarı ve bir işlem için zaman kısıtlaması olduğundan acil bir mesajdır.",
+ollama/llama3.2:3b,m013,routing,0,4.76,131,98,,"```json
+[
+  ""gmail"",
+  ""time_manager"",
+  ""accountant""
+]
+```
+
+Bu ajanlar, Selin'in son mailini özetlemek için Gmail ile iletişime girecektir. Time_manager, Selin'in boş saatini belirlemek için görev Verici olarak görev verecektir. Accountant, Selin'inPerşembe için boş saatini belirlemek için para ve kaynakları belirleyecektir.",
+ollama/phi3.5:latest,m013,routing,1,3.24,161,41,,"[""gmail"", ""time_manager""]
+
+JSON dökümü: 
+
+```json
+[
+  ""gmail"",
+  ""time_manager""
+]
+```",
+ollama/mistral:7b,m013,routing,1,4.41,152,9,,"[""gmail"", ""time_manager""]",
+ollama/gemma2:9b,m013,routing,1,5.84,118,11,,"[""gmail"", ""time_manager""]",
+ollama/llama3.2:3b,m019,numeric,0,1.84,73,4,,"15,70",
+ollama/phi3.5:latest,m019,numeric,1,1.91,69,5,,"4,50",
+ollama/mistral:7b,m019,numeric,1,3.52,63,9,,"4,50 dolar.",
+ollama/gemma2:9b,m019,numeric,1,5.1,58,5,,"4,50",
+ollama/llama3.2:3b,m025,calendar,0,1.99,129,4,,09:45,
+ollama/phi3.5:latest,m025,calendar,0,2.39,169,12,,10:30-16:30,
+ollama/mistral:7b,m025,calendar,0,10.68,166,104,,"13:00 (1 PM)
+
+Bu tarihte, 13:00 saati arasında bir saatlik boş aralık önerilebilir. İşlemlerinizin tamamlanmasını ve mentor çalışmalarınızın devam edebilmesi için bu aralık en uygun seçimdir.",
+ollama/gemma2:9b,m025,calendar,0,5.86,137,8,,10:30,
+ollama/llama3.2:3b,m031,reminder,1,3.17,76,49,,"{""what"": ""Quickstart linkini"", ""when"": ""Çar\u015famba \u00e0kşam\u0131 at\u00fcram\u0159\u00fc"", ""who"": ""Murat""}",
+ollama/phi3.5:latest,m031,reminder,0,9.67,81,224,,"{""what"": ""Murat'un Quickstart linkini atma planı"", ""when"": ""Çarşamba akşamı""}
+
+(Not: Daha doğru JSON, yani tek bir nesne içerir, bu durumda tek ""when"" özelliği olduğundan, ""when"" özellikte dikkate alınarak bir tarih veya zamanı ifade edildiğinde dahil edilecektir.)
+
+Murat'un cümlede atma planını belirttiğinde, zamanı Çarşamba akşamı belirtildiği için, aşağıdaki JSON olarak yazılabilir:
+
+```json
+{
+  ""what"": ""Murat'un Quickstart linkini atma planı"",
+  ""when"": ""Çarşamba akşamı""
+}
+```",
+ollama/mistral:7b,m031,reminder,1,4.7,78,23,,"{""what"": ""Quickstart linkini"", ""when"": ""Çarşamba akşamı""}",
+ollama/gemma2:9b,m031,reminder,1,6.16,60,23,,"{""what"": ""Quickstart linkini atmak"", ""when"": ""Çarşamba akşamı""}",
+ollama/llama3.2:3b,m037,long_doc,0,9.08,2050,16,,Demo videosunun son teslim tarihi 15 Mart 2024'tür.,5
+ollama/phi3.5:latest,m037,long_doc,0,38.03,2050,702,,"Verilen metin sayfasından demo videosunun son teslim tarihini belirleyecek şöream:
+
+""Pazarlama ekibi içerik takvimini bir sonraki aya kadar doldurdu.""
+
+Ancak, belirtilen cümleye gerçekten teslim tarihi belirtilmemiştir. Teslim tarih vermende bir ifade veya belirtilen data sağlanırsa, böyle bir tarihı dahil etmek kolaydır.
+
+Verilen bağlamda, teslim tarihini anlamak için dahili ifadeye ihtiyacım var:
+
+""Pazarlama ekibi içerik takvimini bir sonraki aya kadar doldurdu.""
+
+Bu ifadenin sağladığı günden başlaması, demo videosunun son teslim tarihini temsil edebilir, ancak kesilmeyen tek sayıya sahip ol",2
+ollama/mistral:7b,m037,long_doc,0,24.61,2051,92,,"The provided text does not contain information about the demo video's final delivery date. However, the text mentions weekly progress meetings and tasks related to frontend, backend, and marketing, which could imply that the project is ongoing and the demo video might not have been completed yet. To get the exact delivery date, you would need to look for specific information related to the demo video in the text or ask someone who has more context about the project.",1
+ollama/gemma2:9b,m037,long_doc,0,23.76,2051,21,,Verdiğiniz metinde demo videosunun son teslim tarihi hakkında bir bilgi bulunmamaktadır.,5
+ollama/llama3.2:3b,m043,turkish_writing,1,2.98,58,54,,"Merhaba Selin'e,
+
+Günün sonuna doğru, final raporunu Cuma 18:00'den önce yükleyeceğim. Biraz daha zaman needin. Teşekkür ederim.
+
+İyi günler,
+[Your Name]",2
+ollama/phi3.5:latest,m043,turkish_writing,1,9.29,63,261,,"Söz konusu raporunin final olduğunu duyduğuma ve Cuma 18:0thyakın olduğunu bildiğim için bana çok sevindim. Cuma 18:00'den sona kadar yüklediğim raporu aldığını duymuştum. Size bu günün dikkate altında yanıtlı olduğunu bildiren bir raporumuz olduğunu bildirdi.
+
+Teknoloji hakkında yeni ilerlemeler veya bilgiler var mıydı? Kendi yükünüzde raporun gerçekleştirdiğinizde, yaygındırmakta olduğunuz anlamına gelir.
+
+Size böyle bir anın raporunun tamamını ve anın ilgisiyi bildiriyor olun.
+
+Saygılarımla,
+[Adınız]",1
+ollama/mistral:7b,m043,turkish_writing,1,13.87,62,185,,"Hoşgeldin! İşte kısa bir cevap:
+
+""Merhaba,
+
+İyi akşamlar! Projenizin son raporunu Cuma 18:00'de yükleyeceğim. Lütfen gözükme zamanını kontrol edin ve raporu aşağıdaki linkten indirebilirsiniz:
+
+[Rapor Linki]
+
+Önceki görüşmelerimize teşekkür ederim ve son raporunuzda sizinle ilgili bilgi bulunmaktan çekici olacaktır.
+
+İyi şanslar!
+
+[YOUR NAME]""",2
+ollama/gemma2:9b,m043,turkish_writing,1,6.67,45,40,,"Merhaba Selin,
+
+Final raporunu Cuma 18:00'den önce yüklemen için teşekkürler.
+
+Saygılarımla,
+
+[Adınız]",5
+ollama/llama3.2:3b,m049,tool_call,1,3.22,314,32,,"[{""id"": ""call_vtfdp0it"", ""name"": ""cal_add"", ""arguments"": {""date"": ""2026-12-10"", ""time"": ""14:30"", ""title"": ""Mentor görüşmesi""}}]",
+ollama/phi3.5:latest,m049,tool_call,0,5.67,242,111,,"```tool
+{""name"": ""cal_add"", ""arguments"": {""title"": ""Mentor Görüşmesi"", ""date"": ""2026-10-10"", ""time"": ""14:30""}}
+```
+
+I have added the event 'Mentor Görüşmesi' to your calendar for October 10, 2026, at 2:30 PM. The calendar event should now be visible to you.
+
+```",
+ollama/mistral:7b,m049,tool_call,1,7.28,271,48,,"[{""id"": ""call_exn53a2v"", ""name"": ""cal_add"", ""arguments"": {""title"": ""Mentor görüşmesi"", ""date"": ""2026-12-10"", ""time"": ""14:30""}}]",
+ollama/gemma2:9b,m049,tool_call,1,9.7,222,50,,"```tool
+{""name"": ""cal_add"", ""arguments"": {""title"": ""Mentor görüşmesi"", ""date"": ""2026-12-10"", ""time"": ""14:30""}}
+```",
+ollama/hf.co/foqunty/fitkoc-qwen-v4-gguf:Q4_K_M,m001,mail_summary,1,1.98,107,38,,"Cuma 18:00'da final raporunu yüklemelisin, perşembe akşamı da sunum slaytlarını bana at.",5
+ollama/hf.co/foqunty/fitkoc-qwen-gguf:Q4_K_M,m001,mail_summary,1,3.38,107,39,,Cuma 18:00'a kadar final raporunu yüklemelisin. Ek olarak Perşembe akşamı sunum slaytlarını bana at.,
+ollama/hf.co/foqunty/fitkoc-llama-gguf:Q4_K_M,m001,mail_summary,1,2.99,99,39,,"Alfred'a mail:
+Final raporu Cuma akşamı 18:00'de, sunum slaytları Perşembe akşamı. Tamamlanır mı?",
+ollama/hf.co/foqunty/fitkoc-qwen-v4-gguf:Q4_K_M,m007,prioritization,0,2.72,90,37,,"Banka: Hesabınızda şüpheli işlem tespit edildi, 1 saat içinde onaylamazsanız kartınız bloke edilecek.",
+ollama/hf.co/foqunty/fitkoc-qwen-gguf:Q4_K_M,m007,prioritization,0,1.27,90,15,,İşlemi onaylamadan önce bankaya ilet.,
+ollama/hf.co/foqunty/fitkoc-llama-gguf:Q4_K_M,m007,prioritization,1,1.33,75,30,,"Urgent
+Hesabınızda şüpheli bir işlem founders, 1 saat içinde onaylamadan kartınız bloke edilecek.",
+ollama/hf.co/foqunty/fitkoc-qwen-v4-gguf:Q4_K_M,m013,routing,1,0.96,121,8,,"[""gmail"", ""time_manager""]",
+ollama/hf.co/foqunty/fitkoc-qwen-gguf:Q4_K_M,m013,routing,0,0.83,121,7,,"[time_manager, gmail]",
+ollama/hf.co/foqunty/fitkoc-llama-gguf:Q4_K_M,m013,routing,0,0.73,116,12,,"[""gmail""], [""time_manager""], [""content_creator""]",
+ollama/hf.co/foqunty/fitkoc-qwen-v4-gguf:Q4_K_M,m019,numeric,0,0.27,65,1,,[],
+ollama/hf.co/foqunty/fitkoc-qwen-gguf:Q4_K_M,m019,numeric,0,0.27,65,1,,[],
+ollama/hf.co/foqunty/fitkoc-llama-gguf:Q4_K_M,m019,numeric,0,0.31,58,4,,"3,70",
+ollama/hf.co/foqunty/fitkoc-qwen-v4-gguf:Q4_K_M,m025,calendar,0,0.89,144,6,,11:00,
+ollama/hf.co/foqunty/fitkoc-qwen-gguf:Q4_K_M,m025,calendar,0,0,0,0,TimeoutError: timed out,,
+ollama/hf.co/foqunty/fitkoc-llama-gguf:Q4_K_M,m025,calendar,0,1.16,114,18,,Perşembe 11:45-13:45 Boş aralık,
+ollama/hf.co/foqunty/fitkoc-qwen-v4-gguf:Q4_K_M,m031,reminder,1,1.13,67,21,,"{""what"": ""Quickstart linki"", ""when"": ""Çarşamba akşamı""}",
+ollama/hf.co/foqunty/fitkoc-qwen-gguf:Q4_K_M,m031,reminder,1,1.16,67,21,,"{""what"": ""Quickstart linki"", ""when"": ""Çarşamba akşamı""}",
+ollama/hf.co/foqunty/fitkoc-llama-gguf:Q4_K_M,m031,reminder,1,1.08,61,30,,"{""what"": ""Quickstart linkini Çarşamba akşamı atarım"", ""when"": ""Çarşamba akşamı""}",
+ollama/hf.co/foqunty/fitkoc-qwen-v4-gguf:Q4_K_M,m037,long_doc,0,9.82,2050,12,,Bir bilgiye ulaşılamadı.,
+ollama/hf.co/foqunty/fitkoc-qwen-gguf:Q4_K_M,m037,long_doc,0,9.86,2050,23,,"Verilen metin, demo videosunun son teslim tarihini doğrudan belirtmez.",
+ollama/hf.co/foqunty/fitkoc-llama-gguf:Q4_K_M,m037,long_doc,0,7.44,2051,13,,Demo videosunun son teslim tarihi 30 Mayıs'tır.,
+ollama/hf.co/foqunty/fitkoc-qwen-v4-gguf:Q4_K_M,m043,turkish_writing,1,2.29,47,55,,"Kibar ve kısa bir cevap:
+Selin'e kısa ve kibar bir cevap:
+Merhaba Selin, final raporunu Cuma 18:00'den önce yükleyebilirsin, teşekkürler.",
+ollama/hf.co/foqunty/fitkoc-qwen-gguf:Q4_K_M,m043,turkish_writing,1,2.04,47,42,,"Selin'e kısa ve kibar bir cevap:
+""Selin, Cuma 18:00'den önce final raporunu gönderirsin, tebrikler.""",
+ollama/hf.co/foqunty/fitkoc-llama-gguf:Q4_K_M,m043,turkish_writing,1,1.74,43,47,,"Cevapın kanka, finalini çok iyi yapman için allaha yakınlık. Finali Cuma 18:00'de yükselene kadar rahat bırak, bir de uykun.",
+ollama/hf.co/foqunty/fitkoc-qwen-v4-gguf:Q4_K_M,m049,tool_call,0,3.35,293,48,,"{""name"": ""cal_add"", ""arguments"": {""title"": ""Mentor görüşmesi"", ""date"": ""2026-12-10"", ""time"": ""14:30""}}
+</tool_call>",
+ollama/hf.co/foqunty/fitkoc-qwen-gguf:Q4_K_M,m049,tool_call,0,3.23,293,48,,"{""name"": ""cal_add"", ""arguments"": {""title"": ""Mentor görüşmesi"", ""date"": ""2026-12-10"", ""time"": ""14:30""}}
+</tool_call>",
+ollama/hf.co/foqunty/fitkoc-llama-gguf:Q4_K_M,m049,tool_call,0,2.07,224,36,,"{""type"":""function"",""name"":""cal_add"",""parameters"":{""date"":""2026-12-10"",""time"":""14:30"",""title"":""Mentor görüşmesi""}}",

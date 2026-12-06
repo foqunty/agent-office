@@ -1,0 +1,216 @@
+model,ok,latency,answer,error
+groq/qwen/qwen3.8-27b,1,0.44,"Yapay zekâ ajanı, çevresini izleyip mantıksal çıkarımlarda bulunarak belirli hedeflere ulaşmak adına otonom olarak kararlar alan ve eylemlerde bulunan programla",
+groq/openai/gpt-oss-120b,1,0.86,"Yapay zeka ajanı, belirli bir ortamda algılayarak, karar vererek ve eylem gerçekleştirerek görevleri otomatik olarak yerine getiren, öğrenme ve adaptasyon yeten",
+groq/allam-2-7b,1,3.0,"Yapay zeka ajanı, bilgisayar algoritması veya proje dinamikleriyle uyumlu bir şekilde aynı şekilde düşünmüş, özelleştirilmiş ve öğrenmiş olan bir kişi veya karm",
+groq/openai/gpt-oss-20b,1,0.61,"Yapay zeka ajanı, çevresini algılayarak öğrenen, karar veren ve eylemde bulunan, belirli bir hedefe ulaşmayı amaçlayan bağımsız yazılım ya da sistemdir.",
+gemini/gemma-4-26b-a4b-it,1,8.81,"<thought>*   Question: ""Yapay zeka ajanı nedir?"" (What is an AI agent?)
+    *   Constraint: ""Türkçe tek cümleyle cevap ver"" (Answer in a single Turkish sentence",
+gemini/gemma-4-31b-it,0,,,"HTTP 503: [{
+  ""error"": {
+    ""code"": 503,
+    ""message"": ""This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."",
+    ""status"": ""UNAVAILABL"
+gemini/gemini-flash-latest,0,,,The read operation timed out
+gemini/gemini-flash-lite-latest,1,0.93,"Yapay zeka ajanı, çevresini algılayıp analiz ederek belirli hedeflere ulaşmak için insan müdahalesi olmadan özerk kararlar alabilen ve eylemler gerçekleştirebil",
+gemini/gemini-pro-latest,0,,,"HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.go"
+gemini/gemini-2.5-pro,0,,,"HTTP 404: [{
+  ""error"": {
+    ""code"": 404,
+    ""message"": ""This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest f"
+gemini/gemini-2.5-flash,0,,,"HTTP 404: [{
+  ""error"": {
+    ""code"": 404,
+    ""message"": ""This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the l"
+gemini/gemini-2.5-flash-lite,0,,,"HTTP 404: [{
+  ""error"": {
+    ""code"": 404,
+    ""message"": ""This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for "
+gemini/gemini-3-flash-preview,0,,,"HTTP 503: [{
+  ""error"": {
+    ""code"": 503,
+    ""message"": ""This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."",
+    ""status"": ""UNAVAILABL"
+gemini/gemini-3.1-pro-preview,0,,,"HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.go"
+gemini/gemini-3.1-pro-preview-customtools,0,,,"HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.go"
+gemini/gemini-3.1-flash-lite-preview,1,0.84,"Yapay zeka ajanı, çevresini algılayıp analiz ederek belirli hedeflere ulaşmak için kendi kararlarını veren ve otonom bir şekilde aksiyon alabilen yazılım sistem",
+gemini/gemini-3.1-flash-lite,1,1.42,"Yapay zeka ajanı, çevresini algılayıp analiz ederek belirli hedeflere ulaşmak için kendi kararlarını veren ve özerk bir şekilde eyleme geçen yazılımsal bir sist",
+gemini/nano-banana-pro-preview,0,,,"HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.go"
+gemini/gemini-nano-banana-2.1,0,,,"HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.go"
+gemini/gemini-3.5-flash,0,,,The read operation timed out
+gemini/gemini-3.5-flash-lite,1,0.85,"Yapay zeka ajanı, çevresini algılayan, veri toplayan ve belirlenen hedeflere ulaşmak için insan müdahalesi olmadan otonom kararlar alıp eylem gerçekleştiren akı",
+gemini/gemini-omni-flash-preview,0,,,"HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.go"
+gemini/gemini-omni-1.1-flash,0,,,"HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.go"
+gemini/gemini-omni-1.2-flash,0,,,"HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.go"
+gemini/gemini-3.6-flash,1,85.07,"Yapay zeka ajanı, çevresini algılayarak belirli hedeflere ulaşmak amacıyla kendi kendine karar alabilen ve otonom bir şekilde eyleme geçen akıllı bir yazılım si",
+gemini/gemini-3.7-flash,0,,,The read operation timed out
+gemini/gemini-3.8-flash,0,,,The read operation timed out
+gemini/gemini-4-argon,0,,,"HTTP 404: [{
+  ""error"": {
+    ""code"": 404,
+    ""message"": ""This model models/gemini-4-argon is no longer available to new users. Please update your code to use models/gemini-4-carbon for the latest fe"
+gemini/gemini-4-carbon,0,,,"HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.go"
+gemini/gemini-4-hydrogen,1,7.69,"Yapay zeka ajanı, çevresini algılayarak belirli hedeflere ulaşmak için kendi başına kararlar alabilen ve eylemler gerçekleştirebilen otonom bir yazılım sistemid",
+gemini/gemini-4-neon,0,,,"HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.go"
+gemini/gemini-robotics-er-2-preview,1,2.1,"Yapay zeka ajanı, çevresini algılayarak belirli hedeflere ulaşmak amacıyla bağımsız bir şekilde karar alan ve eyleme geçen otonom bir sistemdir.",
+gemini/gemini-2.5-computer-use-preview-10-2025,0,,,"HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.go"
+gemini/antigravity-preview-05-2026,0,,,"HTTP 400: [{
+  ""error"": {
+    ""code"": 400,
+    ""message"": ""This model only supports Interactions API."",
+    ""status"": ""INVALID_ARGUMENT""
+  }
+}
+]"
+gemini/antigravity-preview-09-2026,0,,,"HTTP 400: [{
+  ""error"": {
+    ""code"": 400,
+    ""message"": ""This model only supports Interactions API."",
+    ""status"": ""INVALID_ARGUMENT""
+  }
+}
+]"
+gemini/antigravity-preview-latest,0,,,"HTTP 400: [{
+  ""error"": {
+    ""code"": 400,
+    ""message"": ""This model only supports Interactions API."",
+    ""status"": ""INVALID_ARGUMENT""
+  }
+}
+]"
+gemini/deep-research-max-preview-04-2026,0,,,"HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.go"
+gemini/deep-research-preview-04-2026,0,,,"HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.go"
+cohere/c4ai-aya-expanse-32b,1,1.39,"Yapay zeka ajanı, insanlara yardımcı olmak için tasarlanmış, doğal dil işleme ve makine öğrenimi teknolojilerini kullanarak görevleri otomatikleştiren ve karar ",
+cohere/c4ai-aya-vision-32b,1,1.36,"Yapay zeka ajanı, belirli görevleri yerine getirmek için tasarlanmış, çevreleriyle etkileşime geçebilen ve genellikle insan benzeri zekayı taklit eden yazılım p",
+cohere/command-a-03-2025,1,1.11,"Yapay zeka ajanı, belirli görevleri yerine getirmek için yapay zeka teknolojisini kullanan, otonom bir yazılım veya sistemdir.",
+cohere/command-a-plus-05-2026,1,1.42,"Yapay zeka ajanı, çevresiyle etkileşim halinde olan, algılayan, karar veren ve eyleme geçen bağımsız bir yazılım veya sistemdir.",
+cohere/command-a-reasoning-08-2025,1,11.55,"Yapay zeka ajanı, çevresini algılayan, belirli amaçlara ulaşmak için eylemlerde bulunan otonom bir sistemdir.",
+cohere/command-a-vision-07-2025,1,0.98,"Yapay zeka ajanı, belirli görevleri yerine getirmek için programlanmış bir yazılım veya algoritma türüdür.",
+cohere/command-r-08-2024,1,7.71,"Yapay zeka ajanı, belirli bir görevi yerine getirmek için tasarlanmış, insan benzeri zeka ve karar verme yeteneğine sahip sanal varlıklardır.",
+cohere/command-r-plus-08-2024,1,1.11,"Yapay zeka ajanı, belirli görevleri yerine getirmek ve kullanıcıya yardımcı olmak için tasarlanmış, doğal dil işleme ve makine öğrenimi gibi teknolojileri kulla",
+cohere/command-r7b-12-2024,1,0.86,"Yapay zeka ajanı, insan gibi düşünme, karar verme ve problem çözme yetisine sahip bir bilgisayar programıdır.",
+cohere/command-r7b-arabic-02-2025,1,0.64,"Yapay zeka ajanı, insan benzeri zeka ve davranışları taklit eden bir yazılım sistemidir.",
+cohere/north-mini-code-1.0,1,0.95,"Yapay zeka ajanı, hedeflerini gerçekleştirmek için bilgi edinme, düşünme ve eylem yürütme yeteneklerine sahip, otonom veya yardımcı olarak çalışan, genellikle b",
+cohere/tiny-aya-earth,1,0.71,"Yapay zeka ajanı, belirli görevleri yerine getirmek veya kullanıcı isteklerini yerine getirmek için tasarlanmış, yapay zeka teknolojisini kullanan bir yazılım v",
+cohere/tiny-aya-fire,1,0.7,"Yapay zeka ajanı, belirli görevleri yerine getirmek veya insanlara yardımcı olmak için tasarlanmış, yapay zeka teknolojisini kullanan bir yazılım veya sistemdir",
+cohere/tiny-aya-global,1,0.7,"Yapay zeka ajanı, belirli görevleri yerine getirmek için tasarlanmış ve insan benzeri zeka özelliklerine sahip bir bilgisayar programıdır.",
+cohere/tiny-aya-water,1,0.72,"Yapay zeka ajanı, belirli görevleri yerine getirmek veya insanlara yardımcı olmak için tasarlanmış, yapay zeka teknolojisini kullanan bir yazılım veya sistemdir",
+nvidia/bigcode/starcoder2-15b,0,,,"HTTP 404: 404 page not found
+"
+nvidia/fastino/gliner2-pii,0,,,"HTTP 422: {""error"":{""message"":""invalid extraction request; check model, messages, labels and parameters""}}"
+nvidia/google/gemma-3-12b-it,0,,,"HTTP 404: {""status"":404,""title"":""Not Found"",""detail"":""Function 'ee47df99-c92b-4dc9-b3a7-f3fb0f087b73': Not found for account '7xVjvvCvMZttA2bfY1u60TdrYv3Dpv54qFaeopgGDT4'""}"
+nvidia/google/gemma-3-4b-it,0,,,"HTTP 404: {""status"":404,""title"":""Not Found"",""detail"":""Function 'c322f327-55a3-4af3-a91f-c757e2b8b135': Not found for account '7xVjvvCvMZttA2bfY1u60TdrYv3Dpv54qFaeopgGDT4'""}"
+nvidia/minimaxai/minimax-m3.1-flash,1,99.1,"Yapay zekâ ajanı, çevresini algılayarak karar alan, plan yapan ve verilen görevleri otonom olarak tamamlayan yapay zekâ tabanlı bir sistemdir.",
+nvidia/mistralai/mistral-large-4-1t-a52b,1,41.73,"Yapay zeka ajanı, çevresini algılayıp bu verileri analiz ederek belirli hedeflere ulaşmak için otonom veya yarı-otonom kararlar alıp eylemler gerçekleştirebilen",
+nvidia/moonshotai/kimi-k3.1-pro,0,,,"HTTP 503: {""message"":""router policy class \""default\"" queue max_wait_ms limit reached (current=15000, limit=15000)"",""type"":""Overloaded"",""code"":503,""details"":{""policy_class"":""default"",""limit_kind"":""max"
+nvidia/nvidia/ai-synthetic-video-detector,0,,,"HTTP 500: {""type"":""urn:nvcf-worker-service:problem-details:internal-server-error"", ""title"":""Internal Server Error"", ""status"":500, ""detail"":""Internal error while making inference request""}"
+nvidia/nvidia/cosmos-reason2-8b,0,,,"HTTP 404: {""status"":404,""title"":""Not Found"",""detail"":""Function 'e199b43b-6c62-4a63-9379-f60e1a953236': Not found for account '7xVjvvCvMZttA2bfY1u60TdrYv3Dpv54qFaeopgGDT4'""}"
+nvidia/nvidia/ising-calibration-1.5-31b,1,1.14,"Gözetim ve ayarlama ihtiyacı olmadan, veri okuma, yorumlama ve karar verme yeteneğine sahip özelleştirilmiş bir yapay zeka modelidir.",
+nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning,1,2.7,"Yapay zeka ajanı, verilerden öğrenerek belirli görevleri yerine getiren ve karar verme yeteneğine sahip bir sistemdir.",
+nvidia/nvidia/nemotron-3-ultra-550b-a55b,1,4.31,"Yapay zeka ajanı, ortamını algılayarak hedeflerine ulaşmak için otonom karar veren ve eylem gerçekleştiren bir yazılım sistemidir.",
+nvidia/nvidia/nemotron-3.5-bolt-e4b,1,0.71,"Yapay zeka ajanı, belirli bir ortamda algılar alıp buna göre eylemler gerçekleştirebilen yazılımsal bir varlıktır.",
+nvidia/nvidia/nemotron-3.5-lightning-30b-a3b,1,2.7,"Yapay zeka ajanı, ortamını algılayıp hedefine ulaşmak için kendi başına kararlar alır ve eylemler gerçekleştiren bir sistemdir.",
+nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b,1,2.24,"Yapay zeka ajanı, çevresini algılayarak, özerk olarak karar verebilen ve belirli hedefleri başarmak için eylem gerçekleştiren bir yapay zeka sistemidir.",
+nvidia/perplexity-ai/pplx-decider-v1.3,0,,,"HTTP 404: 404 page not found
+"
+nvidia/poolside/laguna-xs-2.1,1,0.9,"Yapay zeka ajanı, belirli bir görevi otonom olarak yerine getirmek için yapay zekâ temelli karar vericilerdir.",
+nvidia/stepfun-ai/step-5-preview,1,7.76,"Yapay zeka ajanı, belirli bir hedefe ulaşmak için çevresini algılayıp karar vererek otonom eylemler gerçekleştiren yazılım sistemidir.",
+nvidia/thinkingmachines/inkling-2-small,1,20.28,"Yapay zeka ajanı, bir hedefe ulaşmak için çevresini algılayan, karar veren ve ona göre eyleme geçen sistemdir.",
+nvidia/z-ai/glm-5.3-flash,0,,,The read operation timed out
+cloudflare/@cf/thinkingmachines/inkling-2-small,0,,,"HTTP 403: {""errors"":[{""message"":""AiError: Model @cf/thinkingmachines/inkling-2-small is not available on the Workers Free plan: Model @cf/thinkingmachines/inkling-2-small is not available on the Worke"
+cloudflare/@cf/openai/gpt-oss-120b,1,2.02,"Yapay zeka ajanı, belirli görevleri yerine getirmek, kararlar almak ve çevresiyle etkileşime girerek öğrenmek için tasarlanmış, algoritmalar ve veriyle çalışan ",
+cloudflare/@cf/cloudflare/clairic-flash,0,,,"HTTP 400: {""errors"":[{""message"":""AiError: Bad input: Error: required properties at '/' are 'model,fields' (a69fee80-ee6c-46e1-a409-932fb7cc9022)"",""code"":5006}],""success"":false,""result"":{},""messages"":["
+cloudflare/@cf/mistral/mistral-7b-instruct-v0.2-lora,1,11.24,"Yapay zeka ajanı, yapay zekaların ve otomatik işleri gerçekleştirmesini mümkün kılan bir sistem veya makineydir. Bu, genellikle görsel ve ses bilgisini işleme, ",
+cloudflare/@cf/zai-org/glm-5.3,0,,,"HTTP 403: {""errors"":[{""message"":""AiError: Model @cf/zai-org/glm-5.3 is not available on the Workers Free plan: Model @cf/zai-org/glm-5.3 is not available on the Workers Free plan. Upgrade to access th"
+cloudflare/@cf/utter-project/eurollm-9b-it,0,,,"HTTP 400: {""errors"":[{""message"":""AiError: AiError: AI model does not have config (99d517b5-817c-467e-a652-f3f15fa006b3)"",""code"":4003}],""success"":false,""result"":{},""messages"":[]}"
+cloudflare/@cf/cloudflare/clef,0,,,"HTTP 400: {""errors"":[{""message"":""AiError: Bad input: Error: required properties at '/' are 'model,state,questions' (fb48333f-97f8-4e78-9101-7c0001650bf3)"",""code"":5006}],""success"":false,""result"":{},""me"
+cloudflare/@cf/zai-org/glm-4.7-flash,1,12.04,"Yapay zeka ajanı, çevresini algılayarak belirli bir amacı gerçekleştirmek adına kendi kendine kararlar atan ve etkileşime giren yazılımdır.",
+cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast,1,1.01,"Yapay zeka ajanı, belirli bir ortamda belirli bir görevi gerçekleştirmek için tasarlanmış ve programlanmış bir yapay zeka sistemidir.",
+cloudflare/@cf/ibm-granite/granite-4.0-h-micro,1,2.28,"Yapay zeka ajanı, bilgisayarlar ve diğer sistemlerin insan gibi düşünme ve öğrenme yeteneklerini serbestçe kullanmasına yönelik çözümlerdir.",
+cloudflare/@cf/cloudflare/clairic,0,,,"HTTP 400: {""errors"":[{""message"":""AiError: Bad input: Error: required properties at '/' are 'model,fields' (e0fcdbb5-6c51-4537-85eb-236e455fd48d)"",""code"":5006}],""success"":false,""result"":{},""messages"":["
+cloudflare/@cf/swiss-ai/apertus-v1.5-8b,0,,,"HTTP 403: {""errors"":[{""message"":""AiError: Ai: This account is not allowed to access @cf/swiss-ai/apertus-v1.5-8b. (7052bfea-347c-4eb7-9149-f4a15cfed406)"",""code"":5018}],""success"":false,""result"":{},""mes"
+cloudflare/@cf/cloudflare/clef-omni,0,,,"HTTP 400: {""errors"":[{""message"":""AiError: Bad input: Error: required properties at '/' are 'model,state,questions' (229b3635-5a15-40e7-b22d-1c4692402b45)"",""code"":5006}],""success"":false,""result"":{},""me"
+cloudflare/@cf/qwen/qwen2.5-coder-32b-instruct,1,1.71,"Yapay zeka ajanı, belirli bir ortamda görevi olan ve bu ortamla etkileşime geçen, kararlar alabilen ve eylemler gerçekleştirebilen yazılı bir sistemdir.",
+cloudflare/@cf/aisingapore/gemma-sea-lion-v4-27b-it,1,0.96,"Yapay zeka ajanı, belirli bir ortamda hedeflerine ulaşmak için algılayıp hareket edebilen, öğrenen ve karar veren bir yazılım veya robotik sistemdir.",
+cloudflare/@cf/google/gemma-4-26b-a4b-it,1,11.23,"Yapay zeka ajanı, belirli bir hedefi gerçekleştirmek amacıyla çevresini algılayan, analiz eden ve otonom bir şekilde kararlar alarak eyleme geçen akıllı bir yaz",
+cloudflare/@cf/mistralai/mistral-small-3.1-24b-instruct,1,1.12,"Yapay zeka ajanı, kullanıcılara çeşitli görevleri otomatik olarak yerine getiren, öğrenme ve karar verme yeteneklerine sahip bir bilgisayar programıdır.",
+cloudflare/@cf/meta/llama-3.2-11b-vision-instruct,0,,,"HTTP 403: {""errors"":[{""message"":""AiError: Model Agreement: Prior to using this model, you must submit the prompt 'agree'. By submitting ‘agree’, you  hereby agree to the llama-3.2-11b-vision-instruct "
+cloudflare/@cf/daily-co/phonellm-mini-alpha-2,1,0.85,"Yapay zeka (YZ) çifti migyasından oluşur: bilgisayar bilimi (BK) mühendisliği, bilimsel algoritmalar ve kod geliştirmeyle; çevrim dışı bilgisayar bilimi ise ins",
+cloudflare/@cf/qwen/qwen3.8-27b,1,2.67,"Yapay zeka ajanı, hedeflerine ulaşmak için çevresini algılayıp karar alarak eylemler gerçekleştirebilen otonom yapay zeka sistemidir.",
+cloudflare/@cf/deepseek-ai/deepseek-v4.1-flash-1017,0,,,"HTTP 403: {""errors"":[{""message"":""AiError: Model @cf/deepseek-ai/deepseek-v4.1-flash-1017 is not available on the Workers Free plan: Model @cf/deepseek-ai/deepseek-v4.1-flash-1017 is not available on t"
+cloudflare/@cf/openai/gpt-oss-20b,1,1.37,"Yapay zeka ajanı, çevresiyle etkileşime girerek verilen hedeflere ulaşmak için öğrenme, karar verme ve eylem yeteneklerine sahip bir yazılım sistemidir.",
+cloudflare/@cf/meta/llama-4-scout-17b-16e-instruct,1,1.33,"Yapay zeka ajanı; çevresini algılayabilen, öğrenebilen, hatırlayabilen ve karar verebilen; ayrıca insan gibi davranabilen ve düşünebilen yapay zeka tabanlı bir ",
+cloudflare/@cf/cloudflare/clef-flash,0,,,"HTTP 400: {""errors"":[{""message"":""AiError: Bad input: Error: required properties at '/' are 'model,state,questions' (f66ee187-9fd9-4f53-8efd-fcf668a37bb5)"",""code"":5006}],""success"":false,""result"":{},""me"
+openrouter/~recursive/flint-latest:free,0,,,"HTTP 429: {""error"":{""message"":""Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=f"
+openrouter/recursive/flint-v1.1:free,0,,,"HTTP 429: {""error"":{""message"":""Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=f"
+openrouter/scaledown/toolcall:free,0,,,"HTTP 400: {""error"":{""message"":""The toolcall model requires a non-empty 'tools' array; it can only respond with a tool choice"",""code"":400,""metadata"":{""provider_name"":""ScaleDown""}},""user_id"":""user_3N36e"
+openrouter/baidu/ernie-5.5-flash-preview:free,0,,,"HTTP 429: {""error"":{""message"":""Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=f"
+openrouter/liquid/lfm-3-1.7b:free,0,,,"HTTP 429: {""error"":{""message"":""Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=f"
+openrouter/particle-ai/particle-1:free,0,,,"HTTP 429: {""error"":{""message"":""Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=f"
+openrouter/nvidia/nemotron-3.5-super-vl:free,0,,,"HTTP 429: {""error"":{""message"":""Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=f"
+openrouter/nvidia/nemotron-3.5-lightning:free,0,,,"HTTP 429: {""error"":{""message"":""Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=f"
+openrouter/nvidia/nemotron-3-ultra-550b-a55b:free,0,,,"HTTP 429: {""error"":{""message"":""Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=f"
+openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,0,,,"HTTP 429: {""error"":{""message"":""Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=f"
+openrouter/google/gemma-4-26b-a4b-it:free,0,,,"HTTP 429: {""error"":{""message"":""Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=f"
+openrouter/google/gemma-4-31b-it:free,0,,,"HTTP 429: {""error"":{""message"":""Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=f"
+openrouter/openrouter/free,0,,,"HTTP 429: {""error"":{""message"":""Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=f"
+claude_cli/haiku,1,16.03,"Yapay zeka ajanı, bir hedefe ulaşmak için ortamını algılayan, planlayan, araçlar kullanan ve gerektiğinde kendi eylemlerinin sonucuna göre adımlarını uyarlayara",
+claude_cli/sonnet,1,17.77,"Yapay zeka ajanı, belirli bir hedefe ulaşmak için çevresini algılayıp kararlar alan, araçları kullanarak adımları kendi başına planlayıp uygulayan yapay zeka si",
+claude_cli/opus,1,21.53,"Yapay zekâ ajanı, bir hedefe ulaşmak için çevresini algılayan, kendi kararlarını veren ve araç kullanarak çok adımlı görevleri büyük ölçüde kendi başına yürüten",
+codex/default,1,11.23,"Yapay zekâ ajanı, belirli bir hedefe ulaşmak için çevresinden bilgi alan, bu bilgiyi değerlendirerek karar veren ve harekete geçen bir yazılım sistemidir.",
+gemini_cli/default,0,,,"gemini exit 1: al error occurred: This client is no longer supported for Gemini Code Assist for individuals. To continue using Gemini, please migrate to the Antigravity suite of products: https://anti"
+ollama/granite4:7b-a1b-h,1,18.11,"Yapay zeka ajanı, insan gibi düşünme ve eylemlere katılıp, bilgiye ulaşma ve ona dayalı kararlar alabilen makine veya programdır.",
+ollama/gemma4:12b,1,36.88,"Yapay zeka ajanı, belirli bir amacı gerçekleştirmek için çevresinden veri toplayan, bu verileri analiz ederek karar veren ve hedefine ulaşmak için bağımsız olar",
+ollama/qwen3.5:9b,1,102.56,"Yapay zeka ajanı, belirli bir hedefi gerçekleştirmek amacıyla çevresel verileri algılayıp otonom kararlar alarak gerekli işlemleri tamamlayan yazılımsal bir sis",
+ollama/fitkoc:latest,1,30.92,,
+ollama/hf.co/foqunty/fitkoc-qwen-v4-gguf:Q4_K_M,1,11.1,,
+ollama/hf.co/foqunty/fitkoc-llama-gguf:Q4_K_M,1,12.01,"Yapay zeka ajanı, yapay zekanın bir programı ya da sistemini oluşturan ve karar almaya yardımcı olan algoritmalar ve veri setsin.",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,1,12.03,"Yapay zeka ajanı, insan benzeri düşünme, öğrenme ve karar verme yeteneklerine sahip bilgisayar yazılımıdır.",
+ollama/hf.co/foqunty/fitkoc-qwen-gguf:Q4_K_M,1,4.47,,
+ollama/llama3.2:3b,1,10.27,"Yapay zeka ajanı, yapay intelligence (AI) algoritmalarını kullanan bir computer programdır, bu programlar, insanların yapamayan veya yapamayacağı gibi görevleri",
+ollama/aya-expanse:8b,1,26.41,"Yapay zeka ajanı, insan benzeri zekaya sahip yazılım sistemleridir ve belirli görevleri gerçekleştirmek veya kararlar almak için tasarlanmıştır.",
+ollama/phi3.5:latest,1,33.87,"Yapay zekanın yakalanabileceği zamanı, genellikle yayımlandığı hesap tabanında belirlenir, ancak bu ayarlanabilir. Örneğin:
+
+""Yapay zekanın yakalanabileceği zam",
+ollama/mistral:7b,1,23.13,"Yapay zeka ajanı, bir yapay zeka sistemi tarafından yaratılmış bir robojet, demektir. Yapay zeka sistemi, bilgisayarın veya diğer teknoloji ile yapay zeka geliş",
+ollama/gemma2:9b,1,10.41,"Yapay zeka ajanı, belirli görevleri yerine getirmek için tasarlanmış ve insan talimatlarını anlayan, öğrenen ve kendi başına kararlar alabilen bir yapay zeka si",
+ollama/llama3.1:8b,1,24.5,Yapay zeka ajanı bir tür program veya sistemdir.,
+ollama/qwen2.5:7b,1,43.79,"Yapay zeka ajanı, yapay zekanın kendiliğinden eylemleri gerçekleştirebilme yeteneğine sahip programlar.",

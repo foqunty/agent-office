@@ -1,0 +1,300 @@
+model,id,type,ok,latency,tokens_in,tokens_out,error,answer,tr
+claude_cli/haiku,m001,mail_summary,1,11.88,66,42,,"Selin Kaya, final raporu Cuma günü saat 18:00'e kadar yüklenmesini ve sunum slaytlarının Perşembe akşamı kendisine gönderilmesini istiyor. Ayrıca mailde teşekkür ediliyor.",5
+claude_cli/sonnet,m001,mail_summary,1,13.54,66,34,,"Selin Kaya, final raporunu Cuma 18:00'e kadar yüklemeni istiyor. Ayrıca sunum slaytlarını da Perşembe akşamı kendisine göndermeni bekliyor.",5
+claude_cli/haiku,m002,mail_summary,1,13.92,66,50,,"Murat Demir, Perşembe akşamı saat 20:00'de kurulum testi yapacağını ve bunun için quickstart linkinin Çarşamba gününe kadar kendisine gönderilmesini istiyor. Ayrıca Python 3.12 kullandığını belirtiyor.",5
+claude_cli/sonnet,m002,mail_summary,1,14.43,66,43,,"Murat Demir, kurulum testini Perşembe akşamı 20:00'de yapacağını söylüyor. Quickstart linkinin Çarşamba gününe kadar kendisine gönderilmesini istiyor; Python 3.12 kullanıyor.",5
+claude_cli/haiku,m003,mail_summary,1,13.18,62,34,,Alfred'in Kasım ayına ait 1.250 TL tutarındaki faturasının son ödeme tarihi 15 Aralık'tır. Gecikme olması halinde %2 faiz uygulanacaktır.,5
+claude_cli/sonnet,m003,mail_summary,1,14.77,62,35,,"Muhasebe, Kasım ayına ait 1.250 TL tutarındaki faturanın son ödeme tarihinin 15 Aralık olduğunu bildiriyor. Gecikme olursa %2 faiz uygulanacak.",5
+claude_cli/haiku,m004,mail_summary,1,13.01,61,29,,Toplantı Salı 14:00'ten Çarşamba 10:30'a alınmak isteniyor. Uygun değilse alternatif olarak Perşembe 16:00 öneriliyor.,5
+claude_cli/sonnet,m004,mail_summary,1,15.56,61,29,,"Mentor, Salı 14:00'teki toplantıyı Çarşamba 10:30'a almak istiyor. Bu saat uygun değilse Perşembe 16:00'yı öneriyor.",5
+claude_cli/haiku,m005,mail_summary,1,11.15,59,35,,"Mailde kargo, siparişiniz (no: 48213) yarın 09:00-12:00 saatleri arasında teslim edilecektir. Evde değilseniz paket komşunuza bırakılacaktır.",4
+claude_cli/sonnet,m005,mail_summary,1,12.15,59,29,,Siparişiniz (no: 48213) yarın 09:00-12:00 arasında teslim edilecek. Evde olmamanız hâlinde paket komşuya bırakılacak.,5
+claude_cli/haiku,m006,mail_summary,1,9.29,55,32,,"Özet: Selin Kaya'nın mailine göre sunumlar Pazar 19:00'da başlıyor ve sen 4. sıradasın. Her ekip için süre 7 dakika, sorular dahil.",5
+claude_cli/sonnet,m006,mail_summary,1,9.3,55,32,,Selin Kaya'ya göre sunumlar Pazar günü saat 19:00'da başlıyor ve sen 4. sıradasın. Her ekibe soru-cevap dahil 7 dakika veriliyor.,5
+claude_cli/haiku,m007,prioritization,1,13.59,59,53,,"urgent
+
+Mesaj 1 saatlik süre ve kart bloke tehdidiyle baskı kuruyor; bu bir dolandırıcılık (oltalama) işareti olabileceğinden, bankayla yalnızca resmi kanaldan (uygulama veya telefondaki numara) iletişime geçilmeli.",
+claude_cli/sonnet,m007,prioritization,1,14.89,59,63,,"urgent
+
+Bu mesaj, 1 saatlik süre baskısıyla kart blokesi tehdidi içerdiği için acil görünüyor. Ancak bu tipik bir oltalama (phishing) dolandırıcılığı örneği olduğundan linke tıklamayıp doğrudan bankanın resmi kanalından hesabınızı kontrol etmeniz gerekir.",
+claude_cli/haiku,m008,prioritization,1,12.12,51,42,,"urgent
+
+Gerekçe: Mesaj bugün saat 18:00'de dolacak bir teslim tarihini ve sisteme yükleme yapılması gerektiğini bildiriyor, bu yüzden kısa sürede yapılması gereken bir iş.",
+claude_cli/sonnet,m008,prioritization,1,12.79,51,29,,"urgent
+
+Teslim süresi bugün saat 18:00 olduğu için işlem bugün yapılmalı ve gecikirse proje değerlendirilemeyebilir.",
+claude_cli/haiku,m009,prioritization,0,13.38,46,30,,"**normal**
+
+Mesaj acil bir talep içermiyor; hafta sonu için kahve planı yapılıyor ve arkadaş ""acelesi yok"" diye belirtmiş.",
+claude_cli/sonnet,m009,prioritization,1,11.15,46,36,,"low
+
+Arkadaşından gelen mesaj sadece hafta sonu için rahat bir kahve daveti ve ""acelesi yok"" diyerek zaman baskısı olmadığını açıkça belirtiyor.",
+claude_cli/haiku,m010,prioritization,1,10.57,47,30,,"low
+
+Bu mesaj haftalık bir bülten olup acil bir işlem ya da zamana bağlı bir karar gerektirmediği için düşük önceliklidir.",
+claude_cli/sonnet,m010,prioritization,1,14.26,47,22,,"low — Bu, acil bir eylem gerektirmeyen, genel nitelikte bir haftalık haber bülteni özeti.",
+claude_cli/haiku,m011,prioritization,1,14.8,54,40,,"Öncelik: **normal**
+
+Gerekçe: Toplantı gündemi için yarına kadar bir süre var ve bu acil bir engel değil, ancak zamanında yanıt verilmesi gereken bir iş talebi.",
+claude_cli/sonnet,m011,prioritization,1,14.47,54,28,,"normal
+
+Mesaj acil değil, bir gün sonrasına kadar bir teslim tarihi içeriyor ve rutin bir iş talebi niteliğinde.",
+claude_cli/haiku,m012,prioritization,1,17.02,49,38,,"normal
+
+Kitabın iade tarihine 5 gün var, yani şimdi harekete geçmeyi gerektirmiyor ama zamanında yapılması gereken bir son tarih olduğu için düşük değil.",
+claude_cli/sonnet,m012,prioritization,1,15.21,49,38,,"normal
+
+İade tarihine 5 gün olduğu için bilgilendirme niteliğinde ama acil bir işlem gerektirmiyor; yine de zamanında iade edilmesi için hatırlatılmalı.",
+claude_cli/haiku,m013,routing,1,13.42,94,6,,"[""gmail"", ""time_manager""]",
+claude_cli/sonnet,m013,routing,1,11.74,94,6,,"[""gmail"", ""time_manager""]",
+claude_cli/haiku,m014,routing,0,7.74,89,5,,"[""gmail"", ""accountant""]",
+claude_cli/sonnet,m014,routing,1,15.24,89,3,,"[""accountant""]",
+claude_cli/haiku,m015,routing,0,15.46,96,16,,"```json
+[""tech_lead"", ""frontend"", ""backend"", ""code_comparator""]
+```",
+claude_cli/sonnet,m015,routing,0,13.81,96,9,,"[""tech_lead"", ""frontend"", ""backend""]",
+claude_cli/haiku,m016,routing,1,14.47,95,3,,"[""hf_scout""]",
+claude_cli/sonnet,m016,routing,1,13.88,95,3,,"[""hf_scout""]",
+claude_cli/haiku,m017,routing,0,14.08,96,2,,"[""gmail""]",
+claude_cli/sonnet,m017,routing,1,15.15,96,10,,"[""marketing_manager"", ""content_creator""]",
+claude_cli/haiku,m018,routing,0,14.87,94,5,,"[""gmail"", ""whatsapp""]",
+claude_cli/sonnet,m018,routing,1,13.11,94,3,,"[""whatsapp""]",
+claude_cli/haiku,m019,numeric,1,13.43,30,1,,"4,50",
+claude_cli/sonnet,m019,numeric,1,14.14,30,1,,"4,50",
+claude_cli/haiku,m020,numeric,1,13.95,27,1,,72,
+claude_cli/sonnet,m020,numeric,1,16.43,27,1,,72,
+claude_cli/haiku,m021,numeric,1,16.38,33,1,,1.44,
+claude_cli/haiku,m022,numeric,1,15.15,35,1,,"4,2",
+claude_cli/sonnet,m021,numeric,1,17.92,33,1,,"1,44",
+claude_cli/haiku,m023,numeric,1,15.94,31,1,,"0,16",
+claude_cli/sonnet,m022,numeric,1,22.06,35,1,,4.2,
+claude_cli/haiku,m024,numeric,1,14.54,26,1,,"1,5",
+claude_cli/sonnet,m023,numeric,1,16.96,31,1,,0.16,
+claude_cli/haiku,m025,calendar,1,17.79,64,1,,12:00,
+claude_cli/sonnet,m024,numeric,1,17.5,26,1,,"1,5",
+claude_cli/haiku,m026,calendar,0,18.88,60,1,,Evet,
+claude_cli/sonnet,m025,calendar,1,20.25,64,1,,12:00,
+claude_cli/haiku,m027,calendar,0,22.19,56,4,,Ders: Yapay Zeka,
+claude_cli/sonnet,m026,calendar,0,15.84,60,1,,Evet.,
+claude_cli/haiku,m028,calendar,1,15.85,48,1,,5.5,
+claude_cli/sonnet,m027,calendar,1,17.24,56,3,,Ekip toplantısı,
+claude_cli/haiku,m029,calendar,1,14.64,59,1,,17:30,
+claude_cli/sonnet,m028,calendar,1,15.68,48,2,,"5,5 saat",
+claude_cli/haiku,m030,calendar,1,18.15,68,208,,"**Perşembe (10.12.2026) çalışma planı**
+
+- **09:00–10:30** Yapay Zeka dersi
+- **10:30–11:00** Mola
+- **11:00–12:00** Ekip toplantısı
+- **12:00–13:00** 🟢 **Blok 1 (60 dk): Yapay Zeka notlarını gözden geçir.** Sabahki dersin konularını özetle, anlamadığın kavramları işaretle.
+- **13:00–15:00** Laboratuvar
+- **15:00–16:00** 🟢 **Blok 2 (60 dk): Pratik soru çözümü.** Final için en zayıf olduğun konudan 10–15 soru çöz ve yanlışlarını not al.
+- **16:00–16:30** Tampon / mola
+- **16:30–17:30** Mentor görüşmesi
+- **17:30–18:15** 🟢 **Blok 3 (45 dk): Kısa tekrar ve Cuma planı.** Blok 1 ve 2'deki işaretli ",4
+claude_cli/sonnet,m029,calendar,1,12.66,59,1,,17:30,
+claude_cli/haiku,m031,reminder,1,16.34,39,20,,"```json
+{""what"": ""Murat'a Quickstart linkini atmak"", ""when"": ""Çarşamba akşamı""}
+```",
+claude_cli/sonnet,m030,calendar,1,25.03,68,258,,"# Perşembe 10.12.2026: Çalışma Planı
+
+| Saat | Etkinlik |
+|---|---|
+| 09:00-10:30 | Ders: Yapay Zeka |
+| **10:30-11:00** | **Blok 1: Hızlı tekrar (30 dk)** |
+| 11:00-12:00 | Ekip toplantısı |
+| 12:00-13:00 | Öğle arası (dinlen, yemek ye) |
+| 13:00-15:00 | Laboratuvar |
+| **15:15-16:15** | **Blok 2: Soru çözümü (60 dk)** |
+| 16:30-17:30 | Mentor görüşmesi |
+| **18:00-18:45** | **Blok 3: Genel tekrar ve deneme (45 dk)** |
+
+**Blokların içeriği**
+- **Blok 1 (10:30-11:00):** Sabahki dersin notlarını gözden geçir. Anlamadığın yerleri işaretle ve toplantıdan sonra bakmak üzere not al.
+- **Blok 2 (15:",5
+claude_cli/haiku,m032,reminder,0,12.42,35,15,,"{""what"": ""Dedenin doğum günü için ara"", ""when"": ""2026-12-10""}",
+claude_cli/sonnet,m031,reminder,1,18.51,39,19,,"{""what"": ""Murat'a Quickstart linkini at"", ""when"": ""2026-12-09 Çarşamba akşamı""}",
+claude_cli/haiku,m033,reminder,1,16.34,33,14,,"{""what"": ""Final raporu teslim et"", ""when"": ""Cuma 18:00""}",
+claude_cli/sonnet,m032,reminder,1,17.92,35,19,,"{""what"": ""Dedenin doğum günü için onu ara"", ""when"": ""2026-12-10 (Perşembe)""}",
+claude_cli/haiku,m034,reminder,1,17.77,32,11,,"{""what"": ""Ödevi yükle"", ""when"": ""15 Aralık""}",
+claude_cli/haiku,m035,reminder,1,8.56,37,17,,"{""what"": ""Sunumdan önce slaytları kontrol et"", ""when"": ""Pazar 19:00""}",
+claude_cli/sonnet,m033,reminder,1,14.46,33,21,,"{""what"": ""Final raporunu teslim et (Selin'e)"", ""when"": ""Cuma 18:00 (11 Aralık 2026)""}",
+claude_cli/haiku,m036,reminder,1,12.42,34,20,,"{""what"": ""Kargoyu teslim almak için evde bulun"", ""when"": ""yarın 09:00-12:00 arası""}",
+claude_cli/sonnet,m034,reminder,1,13.1,32,11,,"{""what"": ""Ödevi yükle"", ""when"": ""2026-12-15""}",
+claude_cli/haiku,m037,long_doc,1,14.21,4265,10,,Demo videosunun son teslim tarihi 9 Aralık.,5
+claude_cli/sonnet,m035,reminder,1,16.36,37,17,,"{""what"": ""Slaytları kontrol et"", ""when"": ""Pazar 19:00 sunumdan önce""}",
+claude_cli/haiku,m038,long_doc,1,13.73,4271,21,,Toplantı notunda Bölüm 17'ye göre sunucunun aylık maliyeti 37 dolar olarak hesaplandı.,5
+claude_cli/sonnet,m036,reminder,0,14.17,34,20,,"{""what"": ""Kargo teslimatı için evde ol"", ""when"": ""2026-12-07, 09:00-12:00 arası""}",
+claude_cli/haiku,m039,long_doc,1,14.88,4318,9,,Kurulum testini Murat Demir yapacak.,5
+claude_cli/sonnet,m037,long_doc,1,13.91,4265,11,,Demo videosunun son teslim tarihi 9 Aralık'tır.,5
+claude_cli/haiku,m040,long_doc,1,14.06,4315,13,,Yeni ajan için **Granite 4** modeli seçildi (Bölüm 17).,5
+claude_cli/sonnet,m038,long_doc,1,14.18,4271,15,,Sunucunun aylık maliyeti 37 dolardır (Bölüm 17'de belirtilmiş).,5
+claude_cli/haiku,m041,long_doc,1,14.77,4333,16,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacak (Bölüm 15).,5
+claude_cli/sonnet,m039,long_doc,1,16.22,4318,9,,Kurulum testini Murat Demir yapacak.,5
+claude_cli/haiku,m042,long_doc,1,15.36,4240,2,,Selin Kaya.,5
+claude_cli/sonnet,m040,long_doc,1,14.29,4315,10,,Yeni ajan için seçilen model Granite 4'tür.,5
+claude_cli/haiku,m043,turkish_writing,1,16.17,27,35,,"**Konu:** Final raporu hk.
+
+Merhaba Selin,
+
+Teşekkür ederim. Final raporu Cuma günü saat 18:00'den önce yükleyeceğim.
+
+İyi çalışmalar,
+[Adınız]",
+claude_cli/sonnet,m041,long_doc,1,14.67,4333,13,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacak.,5
+claude_cli/haiku,m044,turkish_writing,1,13.81,23,17,,"Merhaba Murat, quickstart linkini çarşamba akşamı sana göndereceğim.",
+claude_cli/sonnet,m042,long_doc,1,13.85,4240,9,,Toplantı notlarını Selin Kaya tuttu.,5
+claude_cli/haiku,m045,turkish_writing,1,17.08,21,183,,"**Konu:** Toplantı Saati Değişikliği Hakkında Onayım
+
+Merhaba [Alıcı Adı],
+
+Toplantı saatinin Çarşamba günü saat 10:30'a alınmasına ilişkin talebinizi aldım. Bu değişikliği kabul ettiğimi bildirmek isterim.
+
+Toplantının Çarşamba, 10:30'da gerçekleşmesi için gerekli hazırlıkları yapacağım. Herhangi bir değişiklik olması durumunda sizi bilgilendireceğim.
+
+Herhangi bir sorunuz olursa bana bildirebilirsiniz.
+
+Saygılarımla,
+[Adınız Soyadınız]
+[Unvanınız]
+[Şirket/Kurum Adı]
+[Telefon Numarası]
+
+---
+
+Göndermeden önce `[ ]` içindeki alanları doldurmanız yeterli. Çarşamba gününün tarihini (9 Aralık 2026",
+claude_cli/sonnet,m043,turkish_writing,1,16.48,27,89,,"**Konu:** Re: Final Raporu
+
+Merhaba Selin,
+
+Mesajın için teşekkürler. Final raporunu Cuma günü saat 18:00'den önce sisteme yükleyeceğim.
+
+Başka bir ihtiyacın olursa lütfen haber ver.
+
+İyi çalışmalar dilerim,
+Alfred
+
+---
+
+Daha resmî bir ton istersen ""Merhaba Selin"" yerine ""Sayın Selin Hanım"" ve ""İyi çalışmalar dilerim"" yerine ""Saygılarımla"" kullanabilirsin.",
+claude_cli/haiku,m046,turkish_writing,1,16.49,28,103,,"Ofisinde kimse yok ama işler bitiyor. Ajan Ofisi, yapay zekâ ajanlarının görev paylaşıp birlikte çalıştığı, ilerlemeyi gerçek zamanlı takip ettiğin sanal bir çalışma alanı. Sen yönetici koltuğunda otur, gerisini ajanlar halletsin.
+
+#AjanOfisi #YapayZeka #Otomasyon
+
+Proje dosyalarına bakmadım, metni adından yola çıkarak yazdım. Özelliklerini ya da hedef kitleyi paylaşırsan caption'ı buna göre netleştirebilirim.",
+claude_cli/sonnet,m044,turkish_writing,1,12.14,23,17,,"Murat, selam! Quickstart linkini Çarşamba akşamı sana göndereceğim. 👍",
+claude_cli/haiku,m047,turkish_writing,1,12.96,16,85,,"Aşağıda, bilgileri kendiniz doldurabileceğiniz kısa bir duyuru metni var:
+
+---
+
+📢 **Hatırlatma:** Bu **Pazar günü saat 19:00**'da **[sunum konusu]** sunumumuz var.
+
+📍 Yer / bağlantı: **[mekân veya link]**
+
+Lütfen zamanında katılın. Görüşmek üzere!
+
+---
+
+Sunumun konusunu, yerini ya da bağlantısını verirseniz metni buna göre düzenleyebilirim.",
+claude_cli/sonnet,m045,turkish_writing,1,17.6,21,157,,"**Konu:** Toplantı Saati Değişikliği Hakkında – Çarşamba 10:30
+
+Sayın [Mentorun Adı Soyadı],
+
+Umarım iyisinizdir.
+
+Toplantıyı Çarşamba günü saat 10:30'a almayı kabul ettiğimi bildirmek isterim. Belirttiğiniz yeni zaman benim için uygundur.
+
+Toplantıda ele almak istediğiniz ek bir konu varsa önceden iletmeniz yeterli, ona göre hazırlanırım.
+
+Anlayışınız ve esnekliğiniz için teşekkür ederim.
+
+Saygılarımla,
+
+[Adınız Soyadınız]
+[Telefon / E-posta]
+
+---
+
+Maili size ya da mentörün bir mesajına yanıt olarak yazdıysam, gönderen ve alıcı rollerini ona göre değiştirebilirim. Daha samimi ya da daha kısa ",
+claude_cli/haiku,m048,turkish_writing,1,16.41,20,229,,"Konu: Ödev teslim süresi uzatma talebi. Aşağıda kibar, kısa ve resmi bir mail taslağı var. Ad, ders adı ve tarihleri kendi bilgilerinize göre değiştirebilirsiniz.
+
+**Konu:** Ödev Teslim Tarihi Hakkında Rica
+
+Sayın [Hocamın Adı] Hocam,
+
+[Ders Adı] dersinin [Ödev Adı] ödevi için verdiğiniz teslim tarihini [Mevcut Tarih] olarak not aldım. Ödevi zamanında tamamlamak için elimden geleni yaptım; ancak [kısa, dürüst bir sebep, örneğin: beklenmedik bir sağlık sorunu / yoğun sınav dönemi / ... ] nedeniyle ödevi bu tarihte teslim etmekte güçlük çekiyorum.
+
+Bu nedenle, teslim tarihinin 2 gün uzatılması k",
+claude_cli/sonnet,m046,turkish_writing,1,22.49,28,131,,"**Caption:**
+
+Bir ofis düşün: duvarları değil, fikirleri konuşturuyor. ✨ Ajans ofisi projemizde yaratıcılığı tetikleyen açık alanlar, ilham veren detaylar ve ekibin birlikte üretmesini kolaylaştıran bir düzen tasarladık. Çalışma alanı, markanın hikâyesini anlatan bir sahneye dönüştü.
+
+#ajansofisi #ofistasarımı #içmimari
+
+---
+Projeyi ofis iç mekân tasarımı olarak varsaydım. Proje bir dijital ajansın kendi ofisi ya da başka bir şeyse, mesela marka, lokasyon veya metrekare gibi detaylarla caption'ı buna göre uyarlayabilirim.",
+claude_cli/haiku,m049,tool_call,0,23.62,176,139,,"Etkinliği ekleyemedim: Google Calendar'a etkinlik oluşturma izni verilmediği için araç çalışmadı. Bu yüzden takvimde henüz bir değişiklik yok.
+
+Kısa bir not: ilk denediğim `cal_add` aracı bu oturumda mevcut değildi. Bunun yerine Google Calendar bağlayıcısını kullanmayı denedim.
+
+İzni verirsen etkinliği şu bilgilerle oluştururum:
+- **Başlık:** Mentor görüşmesi
+- **Tarih ve saat:** 10 Aralık 2026, 14:30
+- **Bitiş:** 15:30 (süre belirtmediğin için 1 saat varsayıldı)
+- **Takvim:** Birincil takvim
+
+Bitiş saatini veya takvimi değiştirmek istersen bana söyle.",
+claude_cli/sonnet,m047,turkish_writing,1,20.81,16,107,,"**Duyuru**
+
+Merhaba ekip,
+
+**Pazar günü saat 19:00'daki sunumumuzu** hatırlatmak isterim. Lütfen takviminizi kontrol edin ve zamanında hazır olun. Sunum öncesinde materyallerinizi bir kez gözden geçirmenizi öneririm.
+
+Soru ya da eklemek istediğiniz bir şey olursa bana yazabilirsiniz.
+
+Teşekkürler, görüşmek üzere!
+
+---
+
+İsterseniz daha resmi ya da daha samimi bir tonda yazabilirim. Toplantı linkini veya yerini de ekleyebilirim.",
+claude_cli/haiku,m050,tool_call,1,22.49,171,41,,"Gmail'e erişim izni verilmediği için kullanıcının tanımladığı `mail_search` aracını deniyorum.
+
+```tool
+{""name"": ""mail_search"", ""arguments"": {""query"": ""Selin""}}
+```",
+claude_cli/sonnet,m048,turkish_writing,1,21.72,20,225,,"**Konu:** Ödev Teslim Tarihi Hakkında Uzatma Talebi
+
+Sayın Hocam,
+
+Umarım iyisinizdir. [Ders Adı] dersi kapsamında verilen [Ödev Adı] ödevinin teslim tarihi ([Mevcut Teslim Tarihi]) ile ilgili size yazıyorum.
+
+Ödev üzerinde çalışıyorum ancak [kısaca neden: örneğin yoğun sınav haftası / sağlık sorunu / ailevi bir durum] nedeniyle ödevi planladığım kalitede tamamlayamadım. Ödevi daha özenli ve eksiksiz teslim edebilmek için, mümkünse teslim süresinin 2 gün uzatılmasını rica ediyorum.
+
+Bu talebin sizin için uygun olup olmadığını öğrenmek isterim. Uygun görmeniz hâlinde ödevi yeni belirlenecek tar",
+claude_cli/haiku,m051,tool_call,1,13.97,169,13,,"```tool
+{""name"": ""budget_status"", ""arguments"": {}}
+```",
+claude_cli/sonnet,m049,tool_call,1,12.78,176,28,,"```tool
+{""name"": ""cal_add"", ""arguments"": {""title"": ""Mentor görüşmesi"", ""date"": ""2026-12-10"", ""time"": ""14:30""}}
+```",
+claude_cli/haiku,m052,tool_call,0,20.22,178,68,,"Bunu zaten hafızama kaydetmişim: e-postaların her zaman kısa olması gerektiğini biliyorum ve taslak yazarken buna uyacağım. `remember` aracı bu oturumda kullanılamadı, bu yüzden tercihi doğrudan hafıza dosyasına yazdım. Bu tercih `feedback-short-emails.md` içinde duruyor.",
+claude_cli/sonnet,m050,tool_call,1,11.7,171,18,,"```tool
+{""name"": ""mail_search"", ""arguments"": {""query"": ""from:Selin""}}
+```",
+claude_cli/haiku,m053,tool_call,1,10.76,171,17,,"```tool
+{""name"": ""mail_search"", ""arguments"": {""query"": ""fatura""}}
+```",
+claude_cli/sonnet,m051,tool_call,1,16.4,169,13,,"```tool
+{""name"": ""budget_status"", ""arguments"": {}}
+```",
+claude_cli/haiku,m054,tool_call,1,11.21,177,27,,"```tool
+{""name"": ""cal_add"", ""arguments"": {""title"": ""Final sınavı"", ""date"": ""2026-12-11"", ""time"": ""09:00""}}
+```",
+claude_cli/sonnet,m052,tool_call,0,10.37,178,53,,"Bu zaten kayıtlı: e-postaların her zaman kısa olmasını tercih ediyorsunuz. Yeni bir kayıt eklemedim, çünkü aynı bilgi hafızamda var. Bundan sonra yazacağım ya da taslağını hazırlayacağım e-postaları kısa tutacağım.",
+claude_cli/sonnet,m053,tool_call,0,16.28,171,115,,"Gmail araması için izin verilmedi, bu yüzden ""fatura"" ile ilgili mailleri henüz arayamadım.
+
+Başka bir şey de var. Mesajındaki `mail_search` aracı bu ortamda yok, o yüzden Gmail bağlayıcısını (`search_threads`) kullanmayı denedim. Onu da çalıştırmak için senin iznin gerekiyor.
+
+İzin verirsen `fatura OR invoice` sorgusuyla aramayı tekrar çalıştırırım. İzin vermek istemezsen aramak istediğin gönderici ya da tarih aralığını söyle, sorguyu ona göre daraltırım.",
+claude_cli/sonnet,m054,tool_call,1,8.6,177,27,,"```tool
+{""name"": ""cal_add"", ""arguments"": {""title"": ""Final sınavı"", ""date"": ""2026-12-11"", ""time"": ""09:00""}}
+```",

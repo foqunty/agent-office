@@ -25,6 +25,11 @@ _VAR = re.compile(r"\$\{(\w+)\}")
 _DEFAULTS = {"OLLAMA_HOST": "http://localhost:11434", "OLLAMA_MODEL": "qwen3:8b"}
 
 
+def _cli_path(spec: dict) -> str | None:
+    """The CLI on PATH, or at the install path the provider names (agy lives in ~/.gemini/bin)."""
+    return shutil.which(spec["command"]) or (shutil.which(expand(spec["path"])) if spec.get("path") else None)
+
+
 def expand(value: str) -> str:
     return _VAR.sub(lambda m: os.environ.get(m.group(1)) or _DEFAULTS.get(m.group(1), ""), value)
 
@@ -88,7 +93,7 @@ class ModelRouter:
             flag = os.environ.get(spec.get("enable_env", ""), "1")
             if flag != "1":
                 return False, f"disabled ({spec.get('enable_env')}!=1)"
-            if not shutil.which(spec["command"]):
+            if not _cli_path(spec):
                 return False, f"`{spec['command']}` CLI not installed"
             return True, "subscription CLI"
         if spec.get("local"):
@@ -135,7 +140,7 @@ class ModelRouter:
 
     # private context (mail, chats, anything from a private agent) may only reach the user's own machine or the
     # user's paid subscriptions, never a free tier or another third-party API
-    PRIVATE_SAFE = {"ollama", "claude_cli", "codex"}
+    PRIVATE_SAFE = {"ollama", "claude_cli", "codex", "antigravity"}
     PRIVATE_DEFAULT = ["claude_cli/sonnet", "ollama/${OLLAMA_MODEL}"]
 
     def full_chain(self, chain: list[str], private: bool = False) -> list[str]:
@@ -224,7 +229,8 @@ class ModelRouter:
             except json.JSONDecodeError:
                 args = {}
             calls.append({"id": tc.get("id", ""), "name": fn.get("name", ""), "arguments": args})
-        text = msg.get("content") or ""
+        # some local fine-tunes (Qwen3 chat template) put the whole answer in the reasoning field
+        text = msg.get("content") or ("" if calls else (msg.get("reasoning") or msg.get("reasoning_content") or ""))
         return LLMResult(
             text=text, model="", tool_calls=calls, raw_tool_calls=msg.get("tool_calls") or [],
             tokens_in=int(usage.get("prompt_tokens") or _estimate_tokens(json.dumps(messages))),
@@ -257,15 +263,22 @@ class ModelRouter:
                 calls = parse_text_tool_calls(text) if tools else []
                 return LLMResult(text=text, model="", tool_calls=calls,
                                  tokens_in=int(total * 0.8), tokens_out=total - int(total * 0.8))
-        elif provider == "gemini_cli":
-            cmd = ["gemini", "-p", prompt, "-o", "json", "--skip-trust",
-                   "--approval-mode", "auto_edit" if write else "plan"]
+        elif provider == "antigravity":  # Google AI subscription (Gemini) through the Antigravity CLI
+            cmd = [_cli_path(spec), "-p", prompt, "--output-format", "json"]
+            cmd += ["--mode", "accept-edits"] if write else ["--sandbox"]
             if model:
-                cmd += ["-m", model]
+                cmd += ["--model", model]
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=workdir)
             if proc.returncode != 0:
-                raise RuntimeError(f"gemini exit {proc.returncode}: {proc.stderr[-200:]}")
+                raise RuntimeError(f"agy exit {proc.returncode}: {(proc.stderr or proc.stdout)[-200:]}")
             text = _json_field(proc.stdout, "response")
+            try:
+                usage = json.loads(proc.stdout).get("usage") or {}
+                calls = parse_text_tool_calls(text) if tools else []
+                return LLMResult(text=text, model="", tool_calls=calls, tokens_in=_estimate_tokens(prompt),
+                                 tokens_out=int(usage.get("output_tokens") or _estimate_tokens(text)))
+            except (json.JSONDecodeError, AttributeError):
+                pass
         elif provider == "claude_cli":
             cmd = ["claude", "-p", "--output-format", "json"]
             if write:  # edit files only inside the sandbox workdir

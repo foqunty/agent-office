@@ -1,0 +1,664 @@
+model,id,type,ok,latency,tokens_in,tokens_out,error,answer,tr
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m001,mail_summary,1,7.04,105,42,,Final raporunu Cuma 18:00'a kadar yüklemelisiniz. Sunum slaytlarını da Perşembe akşamı bana göndermelisiniz.,5
+ollama/aya-expanse:8b,m001,mail_summary,1,15.38,156,68,,"Selin Kaya'dan Alfred'e gönderilen e-postada, final raporun Cuma 18:00'e kadar teslim edilmesi ve sunum slaytlarının Perşembe akşamı gönderilmesi talep edilmektedir. E-posta, proje teslimi için önemli tarihleri ve gereksinimleri hatırlatmaktadır.",5
+ollama/llama3.1:8b,m001,mail_summary,1,9.63,99,53,,"Maili Türkçe olarak özetleyeceğim:
+
+Raporu Cuma saat 18:00'ye kadar yüklemenizi, ayrıca Perşembe akşamı bana sunum slaytlarını gönderebilmelerinizi rica ediyorum.",4
+ollama/qwen2.5:7b,m001,mail_summary,1,16.51,126,39,,"Selin Kaya, Alfred'e Cuma 18:00'e kadar final raporu ve Perşembe akşamı sunum slaytlarını gönderme istedi.",5
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m002,mail_summary,1,4.93,105,53,,Perşembe akşamı 20:00'de kurulum testi yapacağım ve Çarşamba'ya kadar Quickstart linkini göndermeni rica ediyorum. Python 3.12 kullanıyorum.,5
+ollama/aya-expanse:8b,m002,mail_summary,1,8.07,156,51,,"Murat Demir, Perşembe akşamı (20:00) Python 3.12 ile kurulum testini gerçekleştirmeyi planlıyor. Quickstart linkini Çarşamba'ya kadar alması gerekiyor.",4
+ollama/llama3.1:8b,m002,mail_summary,1,6.63,99,36,,"""Perşembe akşamı 20:00'de kurulum testimi yapacağım. Quickstart linkini Çarşamba'ya kadar gönderir misin?""",5
+ollama/qwen2.5:7b,m002,mail_summary,1,9.41,126,87,,"Murat Demir, Perşembe akşamı 20:00'de kurulum testini yapacak ve Çarşamba'ya kadar Quickstart linkini gönder让用户了解邮件主要内容，可以这样总结：
+
+穆拉特·德米尔将于星期四晚上20:00进行安装测试，并请求在星期三之前发送Quickstart链接，他使用的是Python 3.12。",1
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m003,mail_summary,1,3.96,103,52,,"Sayın Alfred, Kasım ayına ait 1.250 TL tutarındaki faturanızın son ödeme tarihi 15 Aralık'tır. Gecikme halinde %2 faiz uygulanır.",5
+ollama/aya-expanse:8b,m003,mail_summary,1,9.91,149,63,,"Muhasebe departmanı, Alfred'e Kasım ayı için 1.250 TL'lik faturanın 15 Aralık'ta ödenmesi gerektiğini hatırlattı ve gecikme durumunda %2 faiz uygulanacağını belirtti. Ödeme için son tarihin dikkate alınması istendi.",5
+ollama/llama3.1:8b,m003,mail_summary,1,5.85,93,40,,"""Kasım ayına ait 1.250 TL tutarındaki faturanızın son ödeme tarihi 15 Aralık'tır. Gecikme halinde %2 faiz uygulanır.""",5
+ollama/qwen2.5:7b,m003,mail_summary,1,6.45,124,47,,Alfred'a ait 1.250 TL tutarındaki faturanın son ödeme tarihi 15 Aralık'tır. Gecikme halinde %2 faiz uygulanır.,5
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m004,mail_summary,1,4.25,109,52,,"Salı 14:00'teki toplantı, Çarşamba 10:30'a taşınacak. Uygun olmazsa, Perşembe 16:00'da yapılacaktır.",5
+ollama/aya-expanse:8b,m004,mail_summary,1,9.44,158,64,,"Mentor, Salı saat 14:00'ten Çarşamba saat 10:30'a veya Perşembe saat 16:00'ya toplantı tarihini değiştirmeyi önerdi. Toplantı, proje ilerlemesi hakkında tartışmak için planlanıyor.",5
+ollama/llama3.1:8b,m004,mail_summary,1,8.4,99,62,,"Kimden: Mentor
+Konu: Toplantı Değişikliği
+
+Merhaba, Salı 14:00 toplantısı için Çarşamba 10:30'e değiştirildi. Alternatif olarak Perşembe 16:00 da toplantı ayarlanabilir.",4
+ollama/qwen2.5:7b,m004,mail_summary,1,8.05,130,48,,"Mentor, toplantı tarihini ve saati değiştirdi: Çarşamba 10:30 olarak yeniden planlandı. Yoksa Perşembe 16:00 olabilir.",5
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m005,mail_summary,1,7.89,106,60,,"Sipariş numarası 48213 olan siparişiniz, yarın 09:00-12:00 arasında teslim edilecektir. Evde olmamanız durumunda komşuya bırakılacaktır.",5
+ollama/aya-expanse:8b,m005,mail_summary,1,12.55,149,60,,"Kargo şirketinden alınan bilgilere göre, sipariş 48213, yarın sabah 09:00-12:00 arasında teslim edilecek. Teslimat sırasında evde olmamanız durumunda, kargo komşunuza bırakılacaktır.",5
+ollama/llama3.1:8b,m005,mail_summary,1,10.28,96,52,,"Bir mail özetlemesi:
+
+""Siparişiniz (no: 48213) yarın 09:00-12:00 arasında teslim edilecektir. Evde olamanız durumunda komşuya bırakılacaktır.""",5
+ollama/qwen2.5:7b,m005,mail_summary,1,8.96,127,50,,"Siparişiniz no 48213, yarın 09:00-12:00 arası teslim edilecek. Evde olmazsanız komşuya bırakılacaktır.",5
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m006,mail_summary,1,4.89,96,41,,"Sunum Pazar 19:00'da başlıyor, sen 4. sıradasın. Her ekip için süre 7 dakika, sorular dahil.",5
+ollama/aya-expanse:8b,m006,mail_summary,1,11.56,142,60,,"Selin Kaya'dan gelen e-postaya göre, sunumlar Pazar günü saat 19:00'da başlayacak ve sizin sunumunuz ekipleriniz arasında dördüncü sırada olacak. Her ekip sunumunda 7 dakika sürecek, sorulara yer dahil.",2
+ollama/llama3.1:8b,m006,mail_summary,0,9.71,88,55,,"Mailin Türkçe özetlemesi şöyledir:
+
+""Selin Kaya'dan gelen mailde, sunumlar 19:00'da başlayacak ve siz 4. sıradaymışsınız. Her ekip için 7 dakika süre verilecek.""",5
+ollama/qwen2.5:7b,m006,mail_summary,1,7.69,117,37,,"Pazar 19:00'da sunumlar başlıyor ve sen 4. sıradasın, her ekip 7 dakika süre var.",5
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m007,prioritization,1,3.29,88,30,,"urgent  
+Hesabınızda şüpheli işlem tespit edildiği için hemen onaylanması gerekli.",
+ollama/aya-expanse:8b,m007,prioritization,1,10.98,129,69,,"**Urgent**
+
+Bu mesajın içeriği, hesabın güvenliğiyle ilgili acil bir uyarı ve potansiyel bir tehdit içermesi nedeniyle ""urgent"" olarak sınıflandırılmalıdır. Banka, şüpheli bir işlemin varlığını vurguluyor ve kartın bloke edileceği konusunda net bir zaman sınırlaması belirtiyor.",
+ollama/llama3.1:8b,m007,prioritization,1,6.15,75,24,,"Urgent
+Şüpheli işlem tespit edildiği için kartın bloke edilme tehlikesi var.",
+ollama/qwen2.5:7b,m007,prioritization,1,6.9,109,35,,"urgent
+
+Neden: Banka kartınızın güvenliğinden ileride sorun çıkarmak için hemen onaylanması gerekmektedir.",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m008,prioritization,1,4.48,80,37,,"urgent  
+Bugün final projesi sisteme yüklenmesi gerekiyor ve bu, zamanı kaybetmekle beraber kritik bir durumdur.",
+ollama/aya-expanse:8b,m008,prioritization,1,9.33,124,40,,"**Öncelik: Urgent**
+
+Neden: Final projesi teslim tarihi yaklaşmakta ve hoca, öğrencilerin sisteme projelerini yüklememeleri durumunda olası sonuçları vurgulamaktadır.",
+ollama/llama3.1:8b,m008,prioritization,1,6.33,71,31,,"Urgent
+Gerekli olan final projelerini teslim etmeleri bugün saat 18:00'ye kadar sistemine yüklemelerini unutmayın.",
+ollama/qwen2.5:7b,m008,prioritization,1,7.32,101,49,,"urgent
+
+Gerekçe: Sisteme yüklemenin今天截止时间为18:00，敬请注意。改为：土耳其语：Deadline 18:00'a kadar sisteme yüklemeyi unutmayın.",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m009,prioritization,0,3.86,70,33,,"normal  
+Arkadaşım ile hafta sonu kahve içmek üzere bir planlama yapılmak isteniyor ve acelesi yoktur.",
+ollama/aya-expanse:8b,m009,prioritization,0,8.56,117,42,,"**Öncelik: Normal**
+
+Arkadaşın davetine olumlu yanıt verebileceğiniz ve acil bir durum olmadığı için, bu mesajın önceliği normal olarak sınıflandırılabilir.",
+ollama/llama3.1:8b,m009,prioritization,0,6.53,65,21,,"Normal
+Acelei yok, bu nedenle önemli bir iş veya durum olmadığını belirtmektedir.",
+ollama/qwen2.5:7b,m009,prioritization,0,5.0,91,30,,"normal Hafta sonu kahve için planlamış olmamız gerekmese de, acele durumunda değil.",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m010,prioritization,0,4.05,74,48,,"normal  
+Bu haberin genel ilgi çekmesi nedeniyle öncelikli olmasa da, her hafta düzenli olarak yayınlanacağı için normal bir öncelikle değerlendirilir.",
+ollama/aya-expanse:8b,m010,prioritization,0,8.06,117,47,,"**Öncelik: Normal**
+
+Bu mesaj, haftanın en çok okunan teknoloji haberlerini içeren bir bültenle ilgili olduğu için, aciliyet içermemektedir ve normal öncelik seviyesine sahip olabilir.",
+ollama/llama3.1:8b,m010,prioritization,0,5.63,66,39,,"normal
+Bu haber bülteni, düzenli olarak yayınlanan bir içeriktir ve herhangi bir önemli gelişme ya da acil durum olmadığı için normal bir içeriktir.",
+ollama/qwen2.5:7b,m010,prioritization,0,5.7,95,44,,"normal
+
+Neden: Bu tür bir bülten genellikle rutin bilgi sunumudur ve acil bir müdahale gerektirmese de, okuyuculara değeri vardır.",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m011,prioritization,1,3.1,76,26,,"normal  
+Perşembe toplantısının gündemini yarına kadar paylaşmak için normal bir iletişim gerektirir.",
+ollama/aya-expanse:8b,m011,prioritization,1,7.1,119,37,,"**Öncelik: Normal**
+
+Gündemi yarına kadar paylaşmak için istenen süre makul olduğu için bu isteğin aciliyeti düşük seviyededir.",
+ollama/llama3.1:8b,m011,prioritization,1,4.7,72,12,,"Normal
+Gündemi yarına kadar paylaşabilirsiniz.",
+ollama/qwen2.5:7b,m011,prioritization,1,5.24,97,28,,"normal
+
+Sebep: Toplantının gündemini bir gün sonra paylaşmak genellikle normal bir durumdur.",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m012,prioritization,1,3.94,78,34,,"normal  
+Kütüphane, ödünç aldığınız kitabın iade tarihinin 5 gün sonra olacağını belirtti.",
+ollama/aya-expanse:8b,m012,prioritization,1,9.67,121,47,,"**Öncelik: Normal**
+
+Bu mesaj, bir kitabın iade hatırlatması niteliğinde olup, aciliyet gerektiren bir durum içermemektedir, bu nedenle normal öncelik seviyesi uygundur.",
+ollama/llama3.1:8b,m012,prioritization,1,5.67,70,26,,"Normal. Kütüphane, ödünç aldığınız kitapların iade tarihlerini önceden bildiriyor.",
+ollama/qwen2.5:7b,m012,prioritization,1,8.63,99,26,,"normal
+
+Gerekçe: Kütüphane odunc kitabın iade tarihini bildiriyor.",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m013,routing,1,6.25,119,8,,"[""gmail"", ""time_manager""]",
+ollama/aya-expanse:8b,m013,routing,1,11.54,172,85,,"```json
+[""gmail"", ""time_manager""]
+```
+
+**Açıklama:**
+
+* **Gmail:** Selin'in son mailini okumak ve içeriği özetlemek için kullanılır.
+* **Time_Manager:**  Perşembe için boş saatleri bulmak ve Selin'in mevcut programıyla çakışıp çakışmadığını kontrol etmek için kullanılır.",
+ollama/llama3.1:8b,m013,routing,0,12.43,116,38,,"Aşağıdaki JSON dizisi, istek doğrultusunda gereken ajanları gösterir:
+```
+[
+  ""gmail"",
+  ""time_manager"",
+  ""accountant""
+]
+```",
+ollama/qwen2.5:7b,m013,routing,1,5.02,140,8,,"[""gmail"", ""time_manager""]",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m014,routing,0,2.66,111,19,,"[""accountant"", ""tech_lead"", ""github_scout"", ""hf_scout""]",
+ollama/aya-expanse:8b,m014,routing,0,15.1,164,59,,"[""accountant"", ""github_scout"", ""hf_scout""]
+
+Bu istek, API kullanımıyla ilgili maliyeti incelemek ve izlemek için muhasebeci, GitHub ve Hugging Face Scout'un bilgilerine ihtiyaç duyduğu için bu ajanları içerir.",
+ollama/llama3.1:8b,m014,routing,0,6.5,108,28,,"İstek için aşağıdaki ajanları seçmelisiniz:
+```
+[""accountant"", ""tech_lead"", ""backend""]
+```",
+ollama/qwen2.5:7b,m014,routing,0,16.6,132,16,,"[""accountant"", ""github_scout"", ""backend"", ""frontend""]",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m015,routing,0,21.0,118,16,,"[""frontend"", ""backend"", ""github_scout"", ""tech_lead""]",
+ollama/aya-expanse:8b,m015,routing,0,6.3,167,24,,"[""frontend"", ""backend"", ""github_scout"", ""hf_scout"", ""code_comparator""]",
+ollama/llama3.1:8b,m015,routing,0,10.33,114,100,,"İstek için gereken ajanlar:
+
+```json
+[
+  ""frontend"",
+  ""backend"",
+  ""github_scout""
+]
+```
+
+Bu ajanların görevleri:
+
+- Frontend: Login sayfası için bir React arayüzü tasarlayacak ve kodlayacak.
+- Backend: Login sayfasına bağlı olan REST APIyi tasarlayacak ve kodlayacak.
+- Github Scout: Backend tarafında yazılan kodun GitHub'a upload edilmesi için sorumluluk alacak.",
+ollama/qwen2.5:7b,m015,routing,0,4.45,139,12,,"[""frontend"", ""backend"", ""github_scout""]",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m016,routing,0,2.25,117,12,,"[""hf_scout"", ""trend_watcher""]",
+ollama/aya-expanse:8b,m016,routing,1,22.26,167,85,,"```json
+[""hf_scout""]
+```
+
+**Açıklama:** 
+
+* **hf_scout** ajanı, Hugging Face'de en iyi küçük açık kaynak modellerini bulmaya en uygun araçtır. Hugging Face, doğal dil işleme (NLP) modelleri için popüler bir platformdur ve bu ajan bu platformda arama yapıp uygun modelleri önerir.",
+ollama/llama3.1:8b,m016,routing,0,5.4,112,12,,"[""trend_watcher"", ""hugging_face""]",
+ollama/qwen2.5:7b,m016,routing,1,4.08,138,6,,"[""hf_scout""]",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m017,routing,0,2.56,117,15,,"[""marketing_manager"", ""content_creator"", ""trend_watcher""]",
+ollama/aya-expanse:8b,m017,routing,0,17.74,168,118,,"```json
+[""content_creator"", ""trend_watcher"", ""marketing_manager""]
+```
+
+**Açıklama:**
+
+* **Content Creator:**  Gönderiler için içerik oluşturmaktan sorumludur. 
+* **Trend Watcher:**  Instagram'da popüler olan trendleri ve içerik türlerini takip eder, bu da gönderilerin alaka düzeyini ve etkisini artırabilir.
+* **Marketing Manager:**  Pazarlama stratejisine ve hedef kitleye uygun olarak gönderilerin etkisini en üst düzeye çıkarmaya yardımcı olur.",
+ollama/llama3.1:8b,m017,routing,0,8.35,112,15,,"[""content_creator"", ""trend_watcher"", ""marketing_manager""]",
+ollama/qwen2.5:7b,m017,routing,1,21.59,138,9,,"[""content_creator"", ""marketing_manager""]",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m018,routing,1,2.28,117,5,,"[""whatsapp""]",
+ollama/aya-expanse:8b,m018,routing,1,4.91,167,10,,"```json
+[""whatsapp""]
+```",
+ollama/llama3.1:8b,m018,routing,0,4.83,110,12,,"[""gmail"", ""whatsapp"", ""tech_lead""]",
+ollama/qwen2.5:7b,m018,routing,1,3.82,138,5,,"[""whatsapp""]",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m019,numeric,1,2.05,63,4,,4.5,
+ollama/aya-expanse:8b,m019,numeric,1,4.31,113,5,,4.50,
+ollama/llama3.1:8b,m019,numeric,0,3.92,58,4,,"6,50",
+ollama/qwen2.5:7b,m019,numeric,1,4.45,84,4,,4.5,
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m020,numeric,1,2.03,54,3,,72,
+ollama/aya-expanse:8b,m020,numeric,0,4.2,102,4,,57%,
+ollama/llama3.1:8b,m020,numeric,0,3.34,53,4,,"3,5",
+ollama/qwen2.5:7b,m020,numeric,1,3.19,75,4,,72%,
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m021,numeric,0,2.31,63,22,,"120 * 0,0004 * 30 = 14,4",
+ollama/aya-expanse:8b,m021,numeric,0,4.29,109,5,,1200,
+ollama/llama3.1:8b,m021,numeric,0,3.78,51,13,,"30*120*0,0004=$14,4",
+ollama/qwen2.5:7b,m021,numeric,0,3.47,84,4,,144,
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m022,numeric,0,1.86,63,5,,14.4,
+ollama/aya-expanse:8b,m022,numeric,0,4.47,115,4,,142,
+ollama/llama3.1:8b,m022,numeric,0,3.75,54,2,,10,
+ollama/qwen2.5:7b,m022,numeric,1,3.0,84,4,,4.2,
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m023,numeric,1,2.43,71,5,,0.15,
+ollama/aya-expanse:8b,m023,numeric,0,4.28,120,4,,800,
+ollama/llama3.1:8b,m023,numeric,0,3.3,59,2,,500,
+ollama/qwen2.5:7b,m023,numeric,0,3.76,92,5,,1.25,
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m024,numeric,1,1.81,62,4,,1.5,
+ollama/aya-expanse:8b,m024,numeric,1,4.28,111,4,,"1,5",
+ollama/llama3.1:8b,m024,numeric,0,3.23,59,2,,2,
+ollama/qwen2.5:7b,m024,numeric,0,3.45,83,4,,1.2,
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m025,calendar,0,2.61,142,6,,11:00,
+ollama/aya-expanse:8b,m025,calendar,0,5.0,184,12,,10:30-11:00,
+ollama/llama3.1:8b,m025,calendar,0,3.68,114,4,,13:00,
+ollama/qwen2.5:7b,m025,calendar,0,5.09,163,6,,09:00,
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m026,calendar,1,2.61,138,3,,hayır,
+ollama/aya-expanse:8b,m026,calendar,0,4.97,185,3,,evet,
+ollama/llama3.1:8b,m026,calendar,0,4.46,113,3,,Evet,
+ollama/qwen2.5:7b,m026,calendar,0,3.55,159,3,,Evet,
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m027,calendar,0,2.42,129,7,,Mentor görüşmesi,
+ollama/aya-expanse:8b,m027,calendar,1,4.64,173,5,,Ekip toplantısı,
+ollama/llama3.1:8b,m027,calendar,1,3.86,101,6,,Ekip toplantısı,
+ollama/qwen2.5:7b,m027,calendar,1,4.07,150,5,,Ekip toplantısı,
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m028,calendar,0,1.95,115,2,,6,
+ollama/aya-expanse:8b,m028,calendar,0,4.54,159,2,,6,
+ollama/llama3.1:8b,m028,calendar,0,3.41,89,2,,5,
+ollama/qwen2.5:7b,m028,calendar,0,3.68,136,2,,7,
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m029,calendar,0,2.39,130,6,,09:00,
+ollama/aya-expanse:8b,m029,calendar,0,4.89,173,6,,09:00,
+ollama/llama3.1:8b,m029,calendar,0,3.68,106,4,,09:00,
+ollama/qwen2.5:7b,m029,calendar,0,3.88,151,6,,09:00,
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m030,calendar,1,19.4,136,547,,"Elbette! Aşağıda, Perşembe 10.12.2026’da verilen takvime uygun, Türkçe kısa ve anlaşılır bir plan yer alır. Final sınavı Cuma olduğu için Perşembe’de boş aralıklara 3 kısa çalışma bloğu eklenmiştir.
+
+---
+
+**Perşembe 10.12.2026 Çalışma Planı**
+
+- **09:00–10:30** → Yapay Zeka dersi (dikkatli dinleme ve not alma)  
+- **10:30–11:00** → Ders sonrası kısa dinlenme ve notlara bakma (15 dk)  
+- **11:00–12:00** → Ekip toplantısı (ekip ile iletişim ve iş bölümü)  
+- **12:00–13:00** → Öğle yemeği ve dinlenme (1 saat)  
+- **13:00–15:00** → Laboratuvar (pratik çalışma)  
+- **15:00–16:30** → Boşluk (1 saat)",5
+ollama/aya-expanse:8b,m030,calendar,1,34.48,179,511,,"# **Perşembe, 10 Aralık 2026 - Çalışma Planı**
+
+## **09:00 - 10:30: Yapay Zeka Dersi**
+- Ders notlarını gözden geçirin ve ana konuları özetleyin.
+- Yapay zekanın tarihi ve gelişimi hakkında kısa bir araştırma yapın.
+
+## **10:30 - 11:00: Kısa Ara**
+- Hafif bir atıştırmalık yiyin ve kısa bir yürüyüşle zihninizi tazeleyin.
+
+## **11:00 - 12:00: Ekip Toplantısı**
+- Proje ilerlemesini tartışın ve görevleri dağıtın.
+- Gelecek adımlar ve potansiyel zorluklar hakkında beyin fırtınası yapın.
+
+## **12:00 - 13:00: Öğle Yemeği ve Dinlenme**
+- Sağlıklı bir öğle yemeği yiyin ve günün geri kalanı için enerjin",5
+ollama/llama3.1:8b,m030,calendar,1,10.62,111,118,,"Perşembe planı:
+
+- 09:00-10:30 Ders: Yapay Zeka
+- 10:30-11:00 Boş zaman, kısa çalışma 1
+- 11:00-12:00 Ekip toplantısı
+- 12:00-13:00 Boş zaman, kısa çalışma 2
+- 13:00-15:00 Laboratuvar
+- 15:00-16:00 Boş zaman, kısa çalışma 3
+- 16:30-17:30 Mentor görüşmesi",5
+ollama/qwen2.5:7b,m030,calendar,1,63.57,157,967,,"Tabii, Perşembe gününe 3 kısa çalışma bloğu ekleyeceğim ve bu zaman dilimlerine saati belirleyeceğim. Ayrıca, bir kısa plan hazırlayıp bu süreleri nasıl kullanacağınızı öngörerek belirleyeceğim. İşte planınız:
+
+### Plan: Perşembe 10.12.2026
+
+#### 09:00-10:30: Ders: Yapay Zeka
+- **Açıklama:** Bu derste yapay zeka konularını daha detaylı incelenecektir.
+
+#### 11:00-12:00: Ekip toplantı
+- **Açıklama:** Ekip toplantısında projenizin ilerleme durumu ve gelecekteki adımlar hakkında görüşecekleriz.
+
+#### 13:00-15:00: Laboratuvar
+- **Açıklama:** Laboratuvarda yeni projeleri test edeceğiz.
+
+#### 16:30-",3
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m031,reminder,1,2.73,65,23,,"{""what"": ""Quickstart linkini atma"", ""when"": ""Çarşamba akşamı""}",
+ollama/aya-expanse:8b,m031,reminder,1,6.39,115,43,,"```json
+{
+  ""what"": ""Murat'a Quickstart linkini Çarşamba akşamı göndermek"",
+  ""when"": ""Çarşamba akşamı""
+}
+```",
+ollama/llama3.1:8b,m031,reminder,1,4.51,61,22,,"{""what"": ""Quickstart linkini at"", ""when"": ""Çarşamba akşamı""}",
+ollama/qwen2.5:7b,m031,reminder,1,4.4,86,23,,"{""what"": ""Quickstart linkini atmak"", ""when"": ""Çarşamba akşamı""}",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m032,reminder,1,2.55,60,20,,"{""what"": ""Dedenin doğum günü"", ""when"": ""Perşembe""}",
+ollama/aya-expanse:8b,m032,reminder,1,5.72,110,32,,"```json
+{
+  ""what"": ""Annenin doğum gününü aramak"",
+  ""when"": ""Perşembe""
+}
+```",
+ollama/llama3.1:8b,m032,reminder,1,4.37,60,25,,"{
+  ""what"": ""Dedenin doğum günü"",
+  ""when"": ""Perşembe""
+}",
+ollama/qwen2.5:7b,m032,reminder,1,4.39,81,23,,"{""what"": ""Dedenin doğum günü aramak"", ""when"": ""Perşembe""}",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m033,reminder,1,2.39,59,24,,"{""what"": ""Final raporu teslim"", ""when"": ""Cuma 18:00""}",
+ollama/aya-expanse:8b,m033,reminder,1,6.14,110,34,,"```json
+{
+  ""what"": ""Final raporu teslim etme"",
+  ""when"": ""Cuma 18:00""
+}
+```",
+ollama/llama3.1:8b,m033,reminder,1,4.45,56,26,,"{
+  ""what"": ""Final raporu"",
+  ""when"": ""Cuma 18:00'de""
+}",
+ollama/qwen2.5:7b,m033,reminder,1,4.34,80,22,,"{""what"": ""Final raporu"", ""when"": ""Cuma 18:00""}",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m034,reminder,1,2.72,56,26,,"{""what"": ""Ödev 15 Aralık'a kadar yüklenmeli"", ""when"": ""15 Aralık""}",
+ollama/aya-expanse:8b,m034,reminder,1,5.62,108,34,,"```json
+{
+  ""what"": ""Ödev Yükleme Hatırlatıcısı"",
+  ""when"": ""15 Aralık""
+}
+```",
+ollama/llama3.1:8b,m034,reminder,1,4.86,54,18,,"{""what"": ""Ödevi yüklemek"", ""when"": ""15 Aralık""}",
+ollama/qwen2.5:7b,m034,reminder,1,3.79,77,16,,"{""what"": ""Ödev"", ""when"": ""15 Aralık""}",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m035,reminder,1,2.95,63,25,,"{""what"": ""Slaytları kontrol et"", ""when"": ""Pazar 19:00""}",
+ollama/aya-expanse:8b,m035,reminder,1,5.98,114,36,,"```json
+{
+  ""what"": ""Slaytları kontrol et"",
+  ""when"": ""Pazar 19:00 öncesi""
+}
+```",
+ollama/llama3.1:8b,m035,reminder,1,4.56,60,27,,"{
+  ""what"": ""slaytları kontrol et"",
+  ""when"": ""Pazar 19:00""
+}",
+ollama/qwen2.5:7b,m035,reminder,1,5.31,84,37,,"{""what"": ""Pazar 19:00 sunumdan önce slaytları kontrol et."", ""when"": ""Pazar 19:00""}",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m036,reminder,1,2.86,66,34,,"{""what"": ""Kargo yarın 09:00-12:00 arası gelecek"", ""when"": ""yarın""}",
+ollama/aya-expanse:8b,m036,reminder,1,6.7,115,39,,"```json
+{
+  ""what"": ""Kargo teslimatı"",
+  ""when"": ""Yarın 09:00-12:00""
+}
+```",
+ollama/llama3.1:8b,m036,reminder,0,5.17,59,30,,"{
+  ""what"": ""evde ol"",
+  ""when"": ""yarin 09:00-12:00 arasinda""
+}",
+ollama/qwen2.5:7b,m036,reminder,1,4.81,87,33,,"{""what"": ""Kargo teslimat"", ""when"": ""yarın 09:00-12:00 arası""}",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m037,long_doc,0,19.61,2050,211,,"Verilen metin, her bir bölüm için yapılan faaliyetleri (örneğin, izleme panelleri yeniden düzenlenmesi, bütçe gözden geçirilmesi, toplantılar, içerik takvimi doldurulması vs.) içerir. Ancak **demo videosunun son teslim tarihi** hakkında **hiçbir bilgi verilmemiştir**.
+
+Metin, geliştirme sürecindeki ilerlemeleri, ekip faaliyetlerini ve bütçe durumunu anlatır, ancak **demo videosu ile ilgili bir teslim tarihi** veya **başlangıç/tamamlama tarihi** belirtilmemiştir.
+
+### Sonuç:
+**Demo videosunun son teslim tarihi bilinmemektedir.**  
+Verilen bilgilerle bu bilgi çıkarılamaz.
+
+✅ Cevap: **Verilen met",
+ollama/aya-expanse:8b,m037,long_doc,0,36.34,2051,212,,"Metinde verilen bilgilere göre, demo videosunun **son teslim tarihi hakkında doğrudan bir bilgi bulunmamaktadır**.
+
+Metin, proje ekiplerinin çeşitli görevleri ve bütçe, içerik takvimi, altyapı ve frontend geliştirme gibi konulardaki ilerlemelerini detaylı bir şekilde anlatmaktadır. Ancak, demo videosunun belirli bir tarihe göre teslim edilmesi gerektiği konusunda bir ifade yok.
+
+Demo videosunun son teslim tarihini öğrenmek için aşağıdaki kaynaklara başvurmanız gerekebilir:
+
+* **Proje yöneticisi veya sorumlu kişiyle iletişime geçin:** Onlar, projenin genel zaman çizelgesini ve önemli kilometre ",
+ollama/llama3.1:8b,m037,long_doc,0,19.53,2050,8,,Özeti bulunamadı.,
+ollama/qwen2.5:7b,m037,long_doc,0,24.05,2050,119,,"Verilen metni inceledikten sonra, demo videosunun son teslim tarihi konusunda herhangi bir bilgi bulunmadığı için, bu konuda net bir cevap vermek mümkün değil. Metni dikkatlice incelemek gerekir ve gerekirse projenin ilgili bölümünde ya da diğer kaynaklarda daha fazla bilgi aramak daha uygun olabilir. Verilen metinlerde demo videosunun konusu tam olarak bir yerde tartışılmamış gibi görünüyor.",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m038,long_doc,0,17.62,2050,181,,"Verilen metin, her bölümde pazarlama ekibinin içerik takvimini doldurması, bütçe kalemlerinin gözden geçirilmesi, olağan dışı harcama görülmemesi, toplantıların yapılması, frontend ve altyapı güncelleme işlemleri gibi bilgileri içerir. Ancak **sunucunun aylık maliyeti** hakkında **herhangi bir sayı veya veri** sunulmamıştır.
+
+### Sonuç:
+Metinde **sunucunun aylık maliyeti** belirtilmemiştir. Bu nedenle soruya doğrudan bir cevap verilemez.
+
+✅ **Cevap: Verilmez.**  
+(Sunucunun aylık maliyeti metin içinde belirtilmemiştir.)",
+ollama/aya-expanse:8b,m038,long_doc,0,24.66,2051,89,,"Verilen metinde, sunucunun **aylık maliyeti doğrudan belirtilmemiştir.**
+
+Metinde yalnızca bütçe kalemlerinin gözden geçirildiğini ve olağan dışı bir harcama görülmediğini belirtmektedir. Ancak, sunucunun maliyetine dair spesifik bir rakam veya kategori bulunmamaktadır.
+
+Sunucunun aylık maliyetini öğrenmek için, ek finansal kayıtlara veya bütçe raporlarına ihtiyaç duyulur.",
+ollama/llama3.1:8b,m038,long_doc,0,19.61,2050,21,,Veri tabanından sunucunun aylık maliyeti 0 TL olarak görünmektedir.,
+ollama/qwen2.5:7b,m038,long_doc,0,25.06,2050,134,,"Verilen metnede sunucunun aylık maliyeti hakkında herhangi bir bilgi bulunmamaktadır. Metin, ekibin işleyişini ve çeşitli görevleri hakkında ayrıntılı bilgi verir, ancak sunucunun belirli bir maliyeti konusunda herhangi bir deyim veya rakam bulunmamaktadır. Eğer sunucunun aylık maliyeti bilgisini öğrenmek istiyorsanız, bu bilgi genellikle finansman veya mali birimden elde edilebilir.",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m039,long_doc,0,22.42,2050,300,,"Verilen metin, her bir bölümdeki aktiviteleri (bütçe gözden geçirme, toplantı, içerik takvimi doldurma, frontend ve altyapı güncellemeleri vs.) içerir, ancak **""kurulum testi""** ya da **""kurulum testini kim yapacak""** sorusuna doğrudan cevap vermez.
+
+Metin:
+
+- Frontend: bileşen kütüphanesi güncelleniyor, testler ekleniyor → bu, **test etme** sürecini gösterir ama ""kurulum testi"" olarak belirtilmemiş.
+- Altyapı: izleme panelleri yeniden düzenlendi → bu, izleme, yapılandırma gibi bir aktivite, kurulum testi değildir.
+- Pazarlama ekibi: içerik takvimini dolduruyor → ilgili değil.
+- Toplantı: haft",
+ollama/aya-expanse:8b,m039,long_doc,1,21.73,2051,44,,"Kurulum testini **Murat Demir** yapacak.
+
+Metinde aşağıdaki cümlede bu bilgi geçmektedir:
+
+""Kurulum testini Murat Demir yapacak."" (Bölüm 24)",
+ollama/llama3.1:8b,m039,long_doc,0,18.94,2050,9,,Cevap bulunmamaktadır.,
+ollama/qwen2.5:7b,m039,long_doc,0,39.6,2050,365,,"Bu sorunun tam olarak cevaplanması için daha fazla bilgi gerekmektedir, ancak genel bir yanıt verebilirim:
+
+Kurulum testini genellikle şu kişiler veya ekipler tarafından yapar:
+
+1. Geliştirme ekibi: Özellikle frontend ve backend geliştiricileri, kurulum sürecinin teknik detaylarını biliyor olacaklar.
+
+2. QA/Tester ekibi: Test mühendisleri veya testerler, sistemlerin doğru çalışıp çalışmadığını kontrol etmek için kurulum testini yapabilirler.
+
+3. Projeksiyon ekibi: Projeksiyon ekibinin üyelerinden biri de kurulum testini yapabilir, özellikle proje genelindeki rolleri nedeniyle.
+
+4. Altyapı ekib",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m040,long_doc,0,23.2,2050,317,,"Soruda ""Yeni ajan için hangi model seçildi?"" şeklinde bir soru sorma isteniyor ancak, verilen metinlerde **""yeni ajan""** veya **""model""** ile ilgili **herhangi bir bilgi** yer almamaktadır.
+
+Verilen metinler, her bir bölümde şu unsurları içeriyor:
+
+- Pazarlama ekibi içerik takvimini doldurdu  
+- Frontend tarafında bileşen kütüphanesi güncellendi ve testler eklendi  
+- Toplantıda haftalık ilerleme konuşuldu ve görevler paylaşıldı  
+- Bütçe kalemleri gözden geçirildi, olağan dışı harcama yok  
+- Altyapı tarafında izleme panelleri yeniden düzenlendi  
+
+Ancak hiçbir yerde **""yeni ajan""** veya **""m",
+ollama/aya-expanse:8b,m040,long_doc,0,28.45,2051,133,,"Metinde belirtilen bilgiler ışığında, yeni ajan için belirli bir modelin seçimi hakkında doğrudan bir bilgi bulunmamaktadır. Metinde, ekip üyeleri tarafından görevlerin paylaşımı, ilerleme konuşmaları, bütçe gözden geçirmeleri, izleme panelleri yeniden düzenlemesi, içerik takviminin doldurulması ve bileşen kütüphanesinin güncellenmesi gibi çeşitli konulara değinilmektedir, ancak hangi modelin yeni ajan için seçildiği konusunda bir açıklama yok.
+
+Bu nedenle, yeni ajan için seçilen model hakkında kesin bir cevap veremem. Daha fazla bilgi için, projenin teknik veya proje yönetim ekibine danışmanı",
+ollama/llama3.1:8b,m040,long_doc,0,19.25,2050,9,,Cevap sorulamıyor.,
+ollama/qwen2.5:7b,m040,long_doc,0,25.58,2050,130,,"Verdiğiniz metinde ""Yeni ajan için hangi model seçildi?"" sorusu bulunmamaktadır. Metin, projenin çeşitli yönlerini ve ekip toplantılarını detaylandırmaktadır ancak yeni ajan veya model seçimi hakkında herhangi bir bilgi sunmamaktadır.
+
+Eğer bu konuyla ilgili daha fazla bilgiye ihtiyacınız varsa, lütfen daha spesifik bir soru sorun veya ilgili metni paylaşın. Bu şekilde size daha uygun ve doğru cevap verebilirim.",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m041,long_doc,0,21.35,2050,266,,"Verilen metinlerde **güvenlik denetimi** hakkında hiçbir bilgi veya ifade yer almamaktadır.
+
+Her bölümde geçen ifadeler şunlardır:  
+- Toplantıda haftalık ilerleme konuşuldu  
+- Bütçe kalemleri gözden geçirildi  
+- Olağan dışı bir harcama görülmedi  
+- Frontend tarafında bileşen kütüphanesi güncellendi ve testler eklendi  
+- Altyapı tarafında izleme panelleri yeniden düzenlendi  
+- Pazarlama ekibi içerik takvimini bir sonraki aya kadar doldurdu  
+
+Bu süreçler, **geliştirme**, **bütçe**, **toplantı** ve **içerik planlama** ile ilgilidir. Ancak **güvenlik denetimi** veya bu denetimin hangi gün y",
+ollama/aya-expanse:8b,m041,long_doc,0,25.48,2051,98,,"Metinde geçen bilgilere göre, **güvenlik denetiminin ne zaman yapıldığına dair açık bir ifade yok.**  
+
+Metin, ekip toplantıları, içerik takvimi, bütçe kontrolü ve bileşen güncellemeleri gibi çeşitli faaliyetlerden bahsediyor, ancak belirli bir gün veya tarih belirtilmiyor.  
+
+Güvenlik denetiminin zamanlamasını öğrenmek için, ekibin proje yöneticisi veya ilgili kişiyle doğrudan iletişime geçmeniz gerekebilir.",
+ollama/llama3.1:8b,m041,long_doc,0,19.16,2050,8,,Cevap verilmedi.,
+ollama/qwen2.5:7b,m041,long_doc,0,33.92,2050,263,,"Verilen bilgilere göre, güvenlik denetiminin yapılması konusunda belirli bir tarih veya gün belirtilmemiştir. Bu nedenle şu anda güvenlik denetimi hangi gün yapılacağı konusunda kesin bir cevap veremiyorum.
+
+Verilen metinde güvenlik denetiminin yapılması konusunda herhangi bir plan veya ziyaret tarihi geçmiyor. Bu nedenle, güvenlik denetiminin yapılması için:
+
+1. Bir tarih belirlemeliyiz.
+2. Bu tarihin ekip üyeleriyle paylaşılmaları gerekmektedir.
+3. Gerekli hazırlıkların yapılması planlanmalıdır.
+
+Eğer güvenlik denetimi planlanıyorsa, genellikle genel toplantılar veya belirli bir toplantıda b",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m042,long_doc,0,20.52,2050,249,,"Verilen metin, her bölümün içeriğini detaylı şekilde belirtmektedir. Ancak **""Toplantı notlarını kim tuttu?""** sorusu için doğrudan bilgi verilmemiştir.
+
+Metindeki tüm bilgiler, **ne zaman ne yapıldığını** ya da **ne tür görevlerin yapıldığını** anlatmaktadır. Örneğin:
+
+- ""Toplantıda haftalık ilerleme konuşuldu ve ekip üyeleri kendi görevlerini paylaştı""  
+Bu ifade, toplantının yapıldığını ve ekip üyelerinin görevlerini paylaştığını belirtir ama, **kimin not aldığını** belirtmez.
+
+Bu nedenle, verilen metin **toplantı notlarını kim tuttu** sorusuna **cevap veremez**. Cevap yalnızca ""bilinmiyor""",
+ollama/aya-expanse:8b,m042,long_doc,0,28.96,2051,135,,"Verilen metinlerde, toplantı notlarının kim tarafından tutulduğuna dair doğrudan bir bilgi bulunmamaktadır. Metin, ekip üyelerinin görevlerini paylaştığı, bütçe kalemlerinin gözden geçirildiği, bileşen kütüphanesinin güncellendiği ve izleme panellerinin yeniden düzenlendiği bir dizi toplantı ve süreçten bahsediyor. Ancak, toplantı notlarını kimlerin tuttuğu belirtilmemiş.
+
+Bu nedenle, verilen bilgilere dayanarak toplantı notlarını kim tuttuğuna dair kesin bir cevap veremem. Notların, toplantıya katılan veya organizasyonundan sorumlu olan ekip üyelerinden birinin tarafından tutulmuş olabileceği",
+ollama/llama3.1:8b,m042,long_doc,0,21.02,2050,38,,"Bu metinde, toplantı notlarını kim tuttu bilgisi bulunmamaktadır. Ancak toplantı notları genellikle bir toplantı lideri veya bir koordinatör tarafından tutulur.",
+ollama/qwen2.5:7b,m042,long_doc,0,32.16,2050,241,,"Bu raporlama verilerine bakarak, toplantı notlarını tutan kişi veya kişiye yakın bir bilgi bulunmamaktadır. Bu toplantı notlarını tutma konusundaki belirgin bir bilgisi mevcut değil. Toplantılarda genellikle bir notalamasının yapılması normaldir, ancak bu belgelerde notalamanın veya notların kim tarafından tutulduğu konusunda açık bir belirti yok gibi görünüyor.
+
+Bu durumu iyileştirmek için:
+
+1. Ekip toplantılarında notalamasının yapılması ve kimin notları tuttuğunu belirtmeyi içerir.
+2. Bir notalamasına sahip kişi, toplantıdan sonra rapor hazırlarken bu bilgiyi dahil etmek.
+3. Toplantı planla",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m043,turkish_writing,1,5.99,45,113,,"Elbette, aşağıda Selin'e gönderilen kısa ve kibar bir Türkçe e-posta örneği:
+
+---
+
+Merhaba Selin,
+
+Final raporunu Cuma günü 18:00'den önce yükleyeceğim. Herhangi bir ek bilgi veya düzeltme isterseniz lütfen bana bildirin.
+
+İyi çalışmalar dilerim.  
+Başarılar!
+
+---
+
+Bu mesaj, hem net hem de karşı tarafın hislerini dikkate alır.",
+ollama/aya-expanse:8b,m043,turkish_writing,1,9.86,97,85,,"Konu: Rapor Teslimi Hakkında
+
+Merhaba Selin,
+
+Raporunuzun Cuma 18:00'den önce yükleneceğini onaylamak isterim. Bu süre zarfında dosyayı kontrol edip inceleyeceğim.
+
+Çabalarınız için teşekkür ederim.
+
+Saygılarımla,
+[Adınız]",
+ollama/llama3.1:8b,m043,turkish_writing,0,4.91,43,30,,"Merhaba,
+İlgilendiğiniz konuya cevap olarak size belirttiğiniz tarih ve saat arasında final raporu yükleyeceğim.",
+ollama/qwen2.5:7b,m043,turkish_writing,1,10.13,66,113,,"İşime Selin,
+
+Teşekkür ederim, final raporunu Cuma günü 18:00 öncesinde yüklemek üzere olduğunuzu öğrendim. Gerçekten çok memnuniyetle karşılamakla kalmayıp, bu süredeki çabalarınız için de teşekkür ediyorum.
+
+Her zaman şanslı olduğumuz bir ekibimiz oldu ve size ve arkadaşlarınız için en iyi çalışmalar dilerim.
+
+İyi günler,
+
+[Adınız Soyadınız]",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m044,turkish_writing,1,2.62,36,22,,Çarşamba akşamı sana quickstart linkini göndereceğim. 😊,
+ollama/aya-expanse:8b,m044,turkish_writing,1,6.77,88,49,,"Merhaba Murat,
+
+Çarşamba akşamı sana hızlı başlangıç için önemli linkleri içeren bir mesaj göndereceğim. Beklemeni rica ederim!
+
+İyi akşamlar,
+[Adınız]",
+ollama/llama3.1:8b,m044,turkish_writing,1,5.03,37,35,,"""Hey Murat, Çarşamba akşamı gönderilecek quickstart linkine başlamak için hazırlıklı olman gerek. Bekliyorum seni!""",
+ollama/qwen2.5:7b,m044,turkish_writing,1,12.53,57,152,,"Üzgünüm, Murat'a WhatsApp mesajı göndermek için belirtilen tarih ve saati belirlediğinizde size yardımcı olabileceğim bir fonksiyonum yok. Ancak, sizin için Murat'a gönderebileceğiniz bir mesaj örneği oluşturabilirim:
+
+""Merhaba Murat,
+
+Çarşamba akşamı için senin için bir Quickstart linkini gönderiyorum. Lütfen kontrol etmeye çalış.""
+
+Bu mesajı kendi WhatsApp hesabınız üzerinden göndermek zorundasınız. Eğer başka bir tür destek ihtiyacınız olursa, lütfen bana bildirin!",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m045,turkish_writing,1,11.58,40,252,,"**Konu:** Mentora Toplantısı Tarih ve Saat Güncelleme  
+
+Saygılarımla,  
+
+Mentora toplantısının yeni tarih ve saatiyle ilgili olarak, sizinle birlikte kararlaştırılmış olan detayları paylaşmak isterim.  
+
+Toplantı, **Çarşamba, 10:30** saatinde gerçekleşecektir. Bu değişiklik, hem katılımcıların zaman planını hem de süreçlerin daha etkili bir şekilde yönetilmesi açısından önemlidir.  
+
+Lütfen bu yeni tarih ve saat ile ilgili herhangi bir sorunuz veya öneriniz olursa, hemen bildiriniz. Toplantı için hazırlıkların tamamlandığını ve tüm katılımcıların bilgilendirildiğini doğrulayalım.  
+
+Teşekkür ",
+ollama/aya-expanse:8b,m045,turkish_writing,1,23.53,88,268,,"Konu: Çarşamba Toplantısı Onayı
+
+Sayın [Alıcı Adı],
+
+Bu e-postayı, önümüzdeki Çarşamba saat 10:30'da planlanan mentora toplantısını kabul ettiğinizi bildirmek için yazıyorum. Toplantı, [toplantı amacı veya konu] üzerine odaklanacak ve sizin değerli katkılarınızı bekliyoruz.
+
+Toplantı detaylarımız aşağıda belirtilmiştir:
+- Tarih: Çarşamba
+- Saat: 10:30
+- Konum: [Toplantı yeri veya çevrimiçi bağlantı (uygun ise)]
+
+Lütfen bu zamanı programınıza göre ayırın ve toplantıya katılmak için gerekli tüm kaynakları hazırlayın. Herhangi bir materyal veya hazırlık talebi olması durumunda, lütfen bana bildir",
+ollama/llama3.1:8b,m045,turkish_writing,1,12.4,37,141,,"Konu: Toplantı Onayı - Çarşamba 10:30
+
+Sevgili [İsim],
+
+Mentora toplantımızı Çarşamba günü 10:30'da almayı kabul ediyoruz. Toplantıya katılımınızı bekliyor ve önemli konuların tartışılmasını istiyoruz. Detaylar için lütfen aşağıdaki bilgilere bakınız.
+
+- Tarih: Çarşamba
+- Saat: 10:30
+
+Eğer herhangi bir sorunuz veya ek bilgiye ihtiyaç duyarsanız lütfen bana ulaşın. İyiki görüşürüz.
+
+İyi günler,
+[İsim]",
+ollama/qwen2.5:7b,m045,turkish_writing,1,27.44,61,384,,"İşlemi gerçekleştirdiğim resmi bir e-posta şablonu aşağıdadır:
+
+Subject: Mentora Toplantısı Tarih ve Saat Belirleme
+
+Sayın [Mentora Adı Soyadı],
+
+Eylem Takip Sisteminde (ETS) kaydınızla ilgili, size merhaba diyeceğim.
+
+Herkese minnettar olduğumuz için, Mentora toplantılarımızın konuşturulduğu bu platformda bilgilerinizi paylaşmanıza teşvik ediyorum. 
+
+Bu e-postada bildirmek istediğimiz, size rica ettiğimiz gibi Çarşamba günü 10:30'ta planlanan toplantıya ilişkin izin talebinizin kabulüdür. Ancak lütfen bu konu hakkında size daha fazla bilgi verilmesi ve toplantı programının tamamlanması için g",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m046,turkish_writing,1,4.6,45,78,,"Ajan ofisi, sadece görevi değil, herkesin içindeki gücünü keşfetmesini sağlıyor. Gerçek bir ajanın, bir adım öteye taşıdığı, hedefe ulaşma yoluyla bir yolculuk. 🚀 #AjanOfisi #GüçTüretme #Yolculuk",
+ollama/aya-expanse:8b,m046,turkish_writing,1,9.53,96,80,,"🚀 Ajan Ofisi'nde yeni bir macera başlıyor! Projemiz, gizli görevleri ve heyecan verici hikayeleri ortaya çıkaracak bir dijital platform yaratmayı vadediyor. Hazır mısınız, ajanlar? 🕵️‍♀️🌍 #AjanOfisi #GizliGörevler #DijitalMacera",
+ollama/llama3.1:8b,m046,turkish_writing,1,7.74,44,72,,"Daha iyi bir geleceği için hep birlikte çalışan bir ekiple, yenilikçi yöntemlerle ve inovatif fikirlerle hareket ediyoruz. Geleceğimizi şekillendiren projelerimize sizleri de katanızı bekliyoruz! #AjanOfisiProjesi #Büyüme #Kariyer",
+ollama/qwen2.5:7b,m046,turkish_writing,1,6.16,66,53,,🎉 Ajan�务员项目正式启动！在这里，每一个职位都是故事的开始，每一份努力都将点亮未来的灯塔。🚀加入我们，一起创造不可能的可能！🌈🌟 #职涯启航 #梦想启程 #未来已来,
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m047,turkish_writing,1,12.33,32,274,,"Elbette! İşte Ekibe Pazar 19:00'daki sunumu hatırlatan kısa ve etkileyici bir duyuru metni:
+
+---
+
+📌 **Ekibe Pazar 19:00’da!**  
+Hepinizin dikkatini çekecek, bilgiyi paylaşıp, düşünceleriyle birlikte olmak için hazırladığımız sunumumuz, **Pazar günü 19:00’da** başlıyor!  
+
+Ne kadar çok şeyi öğrenmeye değer, onu paylaşmak için buradayız.  
+Sorularınız, düşünceleriniz, fikirleriniz bizimle paylaşılsın.  
+
+📅 Tarih: Pazar  
+⏰ Zaman: 19:00  
+📍 Yer: [Eğer varsa, mekan adı veya platform adı yazılabilir – örn: ""Yurt dışı etkinlik odasında"" ya da ""Zoom üzerinden""]  
+
+Bizi bekliyoruz! 🚀  
+#Ekibe #Sunum #",
+ollama/aya-expanse:8b,m047,turkish_writing,1,13.96,86,147,,"**Duyuru: Pazar Akşamı Sunumu Hatırlatması**
+
+Merhaba ekibim,
+
+Bu Pazar saat 19:00'da kritik bir sunumumuz var! Tüm üyelerin, projemizin son aşamalarını ve gelecek planlarımızı tartışmak için toplantıya katılımı hayati önem taşımaktadır.
+
+Lütfen zamanınızı ayırın ve hazırlıklı gelin. Detaylı bilgiler ve sunum materyalleri daha önce paylaşılmıştır. Herkesin katkısı ve katılımı ile bu sunumun başarısını birlikte sağlayabiliriz.
+
+Teşekkürler!
+
+[Sunum Konusu/Takım Adı] Ekibi",
+ollama/llama3.1:8b,m047,turkish_writing,1,4.34,33,24,,"""19:00'da Ekibe Pazar sunumunu izlemek için buradasınız. Bekleriz.""",
+ollama/qwen2.5:7b,m047,turkish_writing,1,10.64,53,122,,"İşbirlik Ekibi Öğretmenleri,
+
+19:00'de Ekibe Pazar sunumu hatırlatmak amacıyla kısa bir duyurumuz var:
+
+""Sevgili Ekibe Öğretmenleri,
+
+19:00'da Ekibe Pazar'da sunumımızı gerçekleştireceğiz. Lütfen zamanınızı ayarlayarak katılımınızı sağlayın. Bizi bekleriz!
+
+Birlikte iyi vakitler geçirelim!""
+
+Başka bir bilgiye ihtiyacınız var mı?",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m048,turkish_writing,1,17.08,38,395,,"Elbette, aşağıda kibar, dikkatli ve profesyonel bir dille bir hocaya ödev teslim tarihini 2 gün uzatma talebini yapacak bir e-posta örneği bulacaksınız:
+
+---
+
+**Konu:** Ödev Teslim Tarihine Dair Uzatma Talebi  
+
+Sayın [Hoca Adı],  
+
+İyi günler.  
+
+Ödevimizin teslim tarihiyle ilgili olarak, bazı özel durumlar nedeniyle teslim sürecimde biraz zorlukla karşılaştığımı belirtmek isterim. Bu nedenle, ödevimizin teslim tarihini **iki gün** uzatma talebinde bulunmak istiyorum.  
+
+Bu talep, bireysel durumlar ve zaman yönetimi açısından dikkate alınması gereken önemli bir faktör olduğundan, sizin tarafı",
+ollama/aya-expanse:8b,m048,turkish_writing,1,20.9,86,247,,"Konu: Ödev Teslim Tarihi Uzatması Talebi
+
+Sayın [Hoca Adı],
+
+Umarım bu e-postamı iyi bir zamanda alırsınız. Ben [Adınız], [Ders Adı] dersi öğrencilerindenim. Yaklaşan ödev teslim tarihi hakkında sizinle iletişime geçmek istiyorum.
+
+Dersinizin içeriğini çok ilgi çekici ve zengin bulduğumu belirtmek isterim, ancak son zamanlarda kişisel nedenlerden dolayı ödev üzerinde yoğunlaşmam biraz zor oldu. Bu nedenle, ödevin teslim tarihini 2 gün uzatma imkanınız olup olmadığını merak ediyorum.
+
+Anlayışınız ve desteğiniz için çok minnettar kalacağım. Ekstra zaman, konuyu daha iyi anlamam ve kaliteli bir ç",
+ollama/llama3.1:8b,m048,turkish_writing,1,4.63,36,28,,"Talebiniz:
+Ödev teslimi için ekte bulunan tarih ile 2 gün daha uzatılmasını isteyorum.",
+ollama/qwen2.5:7b,m048,turkish_writing,1,20.19,59,273,,"İşte bir örnek mail:
+
+Subject: Ödev Teslim Tarihine Dair İhtiyacı Olup Olmadığını Sormak
+
+Sayın [Hoca Adı],
+
+Merhaba,
+
+Adınızdaki dersimizdeki [Hafta/Periyot]'ın ödevine dair size bir talep yapmamıza gerek duyduk. Ödevi bitirmek için eldeki süre daha az olup, biraz daha zaman alması gerekiyor gibi düşünüyoruz.
+
+Eğer mümkünse, ödevi 2 gün daha erteleyebilir miyiz? Bu durum, ödevin kalitesini artırma konusunda size yardımcı olabilir. Eğer bu seçenek uygulanabilir değilse, başka bir çözümü de tercih edebiliriz.
+
+Ödevin kalitesini ve dersinizi başarıyoruz için size karşı çıkabileceğimiz her türlü ",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m049,tool_call,1,4.39,291,50,,"[{""id"": ""call_snnh37p2"", ""name"": ""cal_add"", ""arguments"": {""date"": ""2026-12-10"", ""time"": ""14:30"", ""title"": ""Mentor görüşmesi""}}]",
+ollama/aya-expanse:8b,m049,tool_call,0,12.11,598,70,,"[{""id"": ""call_g4i8ex62"", ""name"": ""cal_add"", ""arguments"": {""tool_name"": ""cal_add"", ""parameters"": {""date"": ""2026-12-10"", ""time"": ""14:30"", ""title"": ""Mentor görüşmesi""}}}]",
+ollama/llama3.1:8b,m049,tool_call,1,8.0,317,52,,"[{""id"": ""call_nohfwkd7"", ""name"": ""cal_add"", ""arguments"": {""date"": ""2026-12-10"", ""time"": ""14:30"", ""title"": ""Mentorörünü meclisi""}}]",
+ollama/qwen2.5:7b,m049,tool_call,1,7.48,307,50,,"[{""id"": ""call_k897751e"", ""name"": ""cal_add"", ""arguments"": {""date"": ""2026-12-10"", ""time"": ""14:30"", ""title"": ""Mentor görüşmesi""}}]",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m050,tool_call,1,3.54,275,23,,"[{""id"": ""call_expdqjj1"", ""name"": ""mail_search"", ""arguments"": {""query"": ""from:Selin""}}]",
+ollama/aya-expanse:8b,m050,tool_call,0,9.94,581,41,,"[{""id"": ""call_himc14n5"", ""name"": ""mail_search"", ""arguments"": {""tool_name"": ""mail_search"", ""parameters"": {""query"": ""Selin""}}}]",
+ollama/llama3.1:8b,m050,tool_call,1,5.97,305,18,,"[{""id"": ""call_jxgr4jz1"", ""name"": ""mail_search"", ""arguments"": {""query"": ""Selin""}}]",
+ollama/qwen2.5:7b,m050,tool_call,1,5.56,291,21,,"[{""id"": ""call_z0zk1nxh"", ""name"": ""mail_search"", ""arguments"": {""query"": ""Selin""}}]",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m051,tool_call,1,3.3,272,16,,"[{""id"": ""call_9sgbnla2"", ""name"": ""budget_status"", ""arguments"": {}}]",
+ollama/aya-expanse:8b,m051,tool_call,1,13.32,580,85,,"[{""id"": ""call_cfouynnz"", ""name"": ""budget_status"", ""arguments"": {""tool_name"": ""budget_status"", ""parameters"": {}}}]",
+ollama/llama3.1:8b,m051,tool_call,1,5.76,303,13,,"[{""id"": ""call_zkinn8sq"", ""name"": ""budget_status"", ""arguments"": {}}]",
+ollama/qwen2.5:7b,m051,tool_call,1,5.42,288,16,,"[{""id"": ""call_7ouvbdu0"", ""name"": ""budget_status"", ""arguments"": {}}]",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m052,tool_call,0,3.51,280,26,,"[{""id"": ""call_z768lgc6"", ""name"": ""remember"", ""arguments"": {""key"": ""email_style"", ""value"": ""short""}}]",
+ollama/aya-expanse:8b,m052,tool_call,0,10.29,586,43,,"Action: `[
+    {
+        ""tool_name"": ""remember"",
+        ""parameters"": {
+            ""key"": ""email_preferences"",
+            ""value"": ""kısa""
+        }
+    }
+]`",
+ollama/llama3.1:8b,m052,tool_call,0,6.82,312,24,,"[{""id"": ""call_djtteer2"", ""name"": ""remember"", ""arguments"": {""key"": ""mail_shorten"", ""value"": ""true""}}]",
+ollama/qwen2.5:7b,m052,tool_call,0,6.29,296,27,,"[{""id"": ""call_pklnxsy2"", ""name"": ""remember"", ""arguments"": {""key"": ""email_preference"", ""value"": ""concise""}}]",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m053,tool_call,1,3.57,275,21,,"[{""id"": ""call_qnmrxo08"", ""name"": ""mail_search"", ""arguments"": {""query"": ""fatura""}}]",
+ollama/aya-expanse:8b,m053,tool_call,0,10.13,580,41,,"[{""id"": ""call_adklwtcf"", ""name"": ""mail_search"", ""arguments"": {""tool_name"": ""mail_search"", ""parameters"": {""query"": ""fatura""}}}]",
+ollama/llama3.1:8b,m053,tool_call,1,6.1,304,18,,"[{""id"": ""call_hvdxy34d"", ""name"": ""mail_search"", ""arguments"": {""query"": ""fatura""}}]",
+ollama/qwen2.5:7b,m053,tool_call,1,5.7,291,21,,"[{""id"": ""call_fo8gh2j5"", ""name"": ""mail_search"", ""arguments"": {""query"": ""fatura""}}]",
+ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M,m054,tool_call,1,4.46,290,47,,"[{""id"": ""call_d9azt1bq"", ""name"": ""cal_add"", ""arguments"": {""time"": ""09:00"", ""title"": ""Final sınavı"", ""date"": ""2026-12-11""}}]",
+ollama/aya-expanse:8b,m054,tool_call,0,12.44,598,64,,"Action: `[
+    {
+        ""tool_name"": ""cal_add"",
+        ""parameters"": {
+            ""date"": ""2026-12-11"",
+            ""time"": ""09:00"",
+            ""title"": ""Final sınavı""
+        }
+    }
+]`",
+ollama/llama3.1:8b,m054,tool_call,1,7.79,316,45,,"[{""id"": ""call_i124m5z5"", ""name"": ""cal_add"", ""arguments"": {""title"": ""Final ştınavı"", ""date"": ""2026-12-11"", ""time"": ""09:00""}}]",
+ollama/qwen2.5:7b,m054,tool_call,1,7.62,306,47,,"[{""id"": ""call_gbpn5m5g"", ""name"": ""cal_add"", ""arguments"": {""title"": ""Final sınavı"", ""date"": ""2026-12-11"", ""time"": ""09:00""}}]",

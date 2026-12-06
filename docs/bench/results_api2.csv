@@ -1,0 +1,353 @@
+model,id,type,ok,latency,tokens_in,tokens_out,error,answer,tr
+cloudflare/@cf/openai/gpt-oss-120b,m001,mail_summary,1,3.43,157,132,,"Alfred, final raporunu Cuma 18:00'e kadar yüklemelisin; ayrıca sunum slaytlarını Perşembe akşamı Selin Kaya'ya göndermelisin.",5
+cloudflare/@cf/openai/gpt-oss-120b,m002,mail_summary,1,4.04,160,220,,"Murat Demir, perşembe akşamı 20:00'de kurulum testini yapacağını ve quickstart linkini çarşamba'ya kadar göndermenizi istediğini belirtiyor. Ayrıca Python 3.12 kullandığını ifade ediyor.",4
+openrouter/openrouter/free,m001,mail_summary,1,8.54,192,222,,"Selin Kaya, Alfred’den final raporunu Cuma 18:00’e kadar yüklemesini ve sunum slaytlarını Perşembe akşamı kendisine göndermesini istiyor.",5
+openrouter/openrouter/free,m002,mail_summary,1,3.85,191,191,,"Murat Demir, Perşembe akşamı 20:00'de kurulum testini yapacağını belirtip Quickstart linkinin Çarşamba'ya kadar gönderilmesini istiyor; Python 3.12 kullandığını da ekliyor.",5
+openrouter/openrouter/free,m003,mail_summary,1,2.25,99,585,,"Sayın Alfred, Kasım ayında 1.250 TL tutarındaki fatura'nın son ödeme tarihi 15 Aralık'tır. Gecikme halinde %2 faiz uygulanır.",5
+cloudflare/@cf/openai/gpt-oss-120b,m003,mail_summary,0,9.19,152,224,,Kasım ayına ait 1.250 TL tutarındaki faturanızın son ödeme tarihi 15 Aralık’tir. Gecikme halinde %2 faiz uygulanacaktır.,5
+openrouter/openrouter/free,m004,mail_summary,1,2.68,102,654,,"Merhaba, Mentör’den gelen mesajta, salı 14:00’taki toplantıyı çarşamba 10:30’e kaydırmak istendi. Bu zaman uygun değilse, perşembe 16:00’da ise planlanıyor.",5
+cloudflare/@cf/openai/gpt-oss-120b,m004,mail_summary,1,4.29,156,198,,Toplantı Salı 14:00'ten Çarşamba 10:30'a değiştirildi; uygun değilseniz Perşembe 16:00 da yapılabilir.,3
+openrouter/openrouter/free,m005,mail_summary,1,5.88,114,712,,Siparişiniz (no: 48213) yarın 09:00-12:00 arasında teslim edilecektir. Evde olmamanız durumunda komşuya bırakılacaktır.,5
+cloudflare/@cf/openai/gpt-oss-120b,m005,mail_summary,1,4.42,151,231,,Siparişiniz (no: 48213) yarın 09:00‑12:00 arasında teslim edilecek. Evde değilseniz komşunuza bırakılacak.,5
+cloudflare/@cf/openai/gpt-oss-120b,m006,mail_summary,0,3.31,147,222,,"Sunumlar Pazar günü saat 19:00’da başlayacak ve sen 4. sıradasın. Her ekip, sorular dahil 7 dakika sürede sunum yapacak.",5
+cloudflare/@cf/openai/gpt-oss-120b,m007,prioritization,1,2.34,141,141,,"urgent  
+Hesabınızdaki şüpheli işlem acil müdahale gerektirdiği için önceliği yüksek.",
+openrouter/openrouter/free,m006,mail_summary,1,8.03,180,156,,Sunumlar Pazar 19:00'da başlıyor ve sen 4. sıradasın. Her ekip için sorular dahil 7 dakika süre var.,5
+openrouter/openrouter/free,m007,prioritization,0,4.59,103,834,,"normal — Bu mesaj, banka kisvesi altında kart bilgisi/onay tuzağı kuran klasik bir oltalama (phishing) metnidir ve “1 saat” vurgusu mağduru panikletip düşünmeden onay vermeye zorlayan bir manipülasyon taktiğidir, bu yüzden gerçek bir aciliyet içermez ve kesinlikle hiçbir bağlantıya tıklanmamalı, bankanın resmî kanalı üzerinden doğrulama yapılmalıdır.",
+cloudflare/@cf/openai/gpt-oss-120b,m008,prioritization,1,7.2,134,240,,urgent Teslim tarihi aynı gün olduğu için acil bir hatırlatma.,
+openrouter/openrouter/free,m008,prioritization,1,2.74,81,637,,"urgent  
+Bu mesaj, bugün 18:00'de final projesi teslimi ve sisteme yüklemeyi çağırıyor bu yüzden acil bir ilerleme gerektirir.",
+cloudflare/@cf/openai/gpt-oss-120b,m009,prioritization,1,2.44,128,170,,"low  
+Hafta sonu planı olduğu için acil bir durum söz konusu değil.",
+openrouter/openrouter/free,m009,prioritization,1,3.92,81,410,,"low, arkadaşın sadece bir akşam kahvesi için davet ettiği için aciliyet yok.",
+cloudflare/@cf/openai/gpt-oss-120b,m010,prioritization,0,3.02,127,222,,"normal Bu bülten, haftanın popüler teknoloji haberlerini özetlediği için standart bir öncelik gerektirir.",
+cloudflare/@cf/openai/gpt-oss-120b,m011,prioritization,0,4.4,133,172,,"urgent  
+Toplantı gündemi yarına ihtiyaç duyulduğu için hızlı bir yanıt gereklidir.",
+cloudflare/@cf/openai/gpt-oss-120b,m012,prioritization,1,3.08,132,252,,normal İade tarihi 5 gün içinde olduğu için hatırlatma gereklidir.,
+cloudflare/@cf/openai/gpt-oss-120b,m013,routing,1,4.15,171,184,,"[""gmail"",""time_manager""]",
+cloudflare/@cf/openai/gpt-oss-120b,m014,routing,1,1.73,164,103,,"[""accountant""]",
+openrouter/openrouter/free,m010,prioritization,0,17.38,68,477,,"normal
+Bu bir bülten olduğu için acil bir öncelik gerektirmez.",
+cloudflare/@cf/openai/gpt-oss-120b,m015,routing,0,3.08,171,159,,"[""frontend"", ""backend"", ""tech_lead"", ""github_scout""]",
+openrouter/openrouter/free,m011,prioritization,1,4.94,77,1310,,"normal  
+
+Bu mesaj bir toplantı gündemini yarın sabahka kadar paylaşmamı talep eden bir konuludur ve bu bir rutin işlevsel sorudur, bu yüzden önceliliğimi “normal” olarak işaretlerim.",
+cloudflare/@cf/openai/gpt-oss-120b,m016,routing,1,5.47,168,168,,"[""hf_scout""]",
+openrouter/openrouter/free,m012,prioritization,1,4.63,84,420,,normal Kitap iade tarihi 5 gün içinde olduğu için sadece hatırlatma mesajıdır.,
+cloudflare/@cf/openai/gpt-oss-120b,m017,routing,1,4.15,168,175,,"[""marketing_manager"",""content_creator""]",
+cloudflare/@cf/openai/gpt-oss-120b,m018,routing,1,2.21,167,98,,"[""whatsapp""]",
+openrouter/openrouter/free,m013,routing,1,4.83,129,608,,"[""gmail"", ""time_manager""]",
+cloudflare/@cf/openai/gpt-oss-120b,m019,numeric,1,3.91,114,202,,"4,50",
+cloudflare/@cf/openai/gpt-oss-120b,m020,numeric,1,1.0,110,53,,72,
+openrouter/openrouter/free,m014,routing,1,5.18,121,915,,"[""accountant""]",
+cloudflare/@cf/openai/gpt-oss-120b,m021,numeric,1,2.68,111,130,,1.44,
+cloudflare/@cf/openai/gpt-oss-120b,m022,numeric,1,4.06,113,160,,4.2,
+openrouter/openrouter/free,m015,routing,0,8.11,127,187,,"[""tech_lead"", ""frontend"", ""backend""]",
+cloudflare/@cf/openai/gpt-oss-120b,m023,numeric,0,5.05,116,256,,[],
+cloudflare/@cf/openai/gpt-oss-120b,m024,numeric,1,4.47,115,110,,1.5,
+openrouter/openrouter/free,m016,routing,1,6.57,127,1116,,"[""hf_scout""]",
+openrouter/openrouter/free,m017,routing,0,2.57,125,303,,"[""marketing_manager"", ""content_creator"", ""trend_watcher""]",
+cloudflare/@cf/openai/gpt-oss-120b,m025,calendar,1,4.32,168,233,,12:00,
+cloudflare/@cf/openai/gpt-oss-120b,m026,calendar,1,3.39,169,168,,hayır,
+cloudflare/@cf/openai/gpt-oss-120b,m027,calendar,1,2.02,157,138,,Ekip toplantısı,
+cloudflare/@cf/openai/gpt-oss-120b,m028,calendar,1,6.45,146,118,,5.5,
+cloudflare/@cf/openai/gpt-oss-120b,m029,calendar,0,3.54,160,256,,[],
+openrouter/openrouter/free,m018,routing,1,18.64,111,490,,"[""whatsapp""]",
+cloudflare/@cf/openai/gpt-oss-120b,m030,calendar,0,4.47,170,256,,[],
+openrouter/openrouter/free,m019,numeric,1,3.78,69,411,,"4,50",
+cloudflare/@cf/openai/gpt-oss-120b,m031,reminder,1,7.3,121,201,,"{""what"":""Quickstart linkini göndermek"",""when"":""Çarşamba akşamı""}",
+openrouter/openrouter/free,m020,numeric,1,6.62,61,90,,72,
+cloudflare/@cf/openai/gpt-oss-120b,m032,reminder,0,3.06,116,256,,<|start|>assistant<|channel|>,
+cloudflare/@cf/openai/gpt-oss-120b,m033,reminder,1,4.22,113,171,,"{""what"":""Final raporu teslim"",""when"":""Cuma 18:00""}",
+cloudflare/@cf/openai/gpt-oss-120b,m034,reminder,1,2.82,112,197,,"{""what"":""Ödev yüklenmeli"",""when"":""15 Aralık""}",
+cloudflare/@cf/openai/gpt-oss-120b,m035,reminder,1,2.48,118,185,,"{""what"":""Slaytları kontrol et"",""when"":""Pazar 19:00""}",
+cloudflare/@cf/openai/gpt-oss-120b,m036,reminder,1,2.69,118,203,,"{""what"":""Kargo gelecek, evde ol"",""when"":""yarın 09:00-12:00""}",
+openrouter/openrouter/free,m021,numeric,1,15.99,66,107,,1.44,
+cloudflare/@cf/openai/gpt-oss-120b,m037,long_doc,0,2.35,5081,128,,Demo videosunun son teslim tarihi 9 Aralık’tır.,5
+openrouter/openrouter/free,m022,numeric,1,3.44,73,488,,"4,2",
+cloudflare/@cf/openai/gpt-oss-120b,m038,long_doc,1,3.7,5120,87,,Sunucunun aylık maliyeti 37 dolar olarak belirlenmiştir.,5
+cloudflare/@cf/openai/gpt-oss-120b,m039,long_doc,1,1.92,5151,64,,Kurulum testini Murat Demir yapacak.,5
+cloudflare/@cf/openai/gpt-oss-120b,m040,long_doc,1,2.14,5164,89,,Yeni ajan için seçilen model Granite 4’tür.,5
+cloudflare/@cf/openai/gpt-oss-120b,m041,long_doc,0,2.13,5191,119,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacak.,5
+openrouter/openrouter/free,m023,numeric,1,8.59,75,890,,0.16,
+openrouter/openrouter/free,m024,numeric,1,1.71,76,127,,"1,5",
+cloudflare/@cf/openai/gpt-oss-120b,m042,long_doc,1,6.92,5087,78,,Toplantı notlarını Selin Kaya tutmuştur.,5
+cloudflare/@cf/openai/gpt-oss-120b,m043,turkish_writing,1,1.84,103,186,,"Merhaba Selin,
+
+Final raporunu Cuma günü saat 18:00’den önce sisteme yükleyeceğim.
+
+İyi çalışmalar dilerim.
+
+Saygılarımla,  
+[İsminiz]  
+[Pozisyonunuz]  
+[İletişim Bilgileriniz]",
+openrouter/openrouter/free,m025,calendar,1,6.22,151,1006,,12:00,
+cloudflare/@cf/openai/gpt-oss-120b,m044,turkish_writing,1,1.4,95,156,,"Merhaba Murat,
+
+Quickstart linkini Çarşamba akşamı sana göndereceğim. Görüşmek üzere!",
+openrouter/openrouter/free,m026,calendar,1,5.12,145,285,,hayır,
+openrouter/openrouter/free,m027,calendar,1,1.82,109,369,,Ekip toplantısı,
+cloudflare/@cf/openai/gpt-oss-120b,m045,turkish_writing,1,7.58,93,256,,"**Konu:** Mentorluk Toplantısı – Çarşamba 10:30’da Gerçekleşecektir  
+
+Sayın [Mentorun Adı Soyadı],
+
+Mentorluk sürecimiz kapsamında yapacağımız toplantının tarih ve saatine ilişkin talebimizi değerlendirdiğiniz için teşekkür ederim.  
+
+Çarşamba günü saat **10:30**’da gerçekleşecek olan toplantıyı onayladığınızı memnuniyetle bildirmek isterim. Belirtilen tarih ve saatte görüşmek üzere takvimime not aldım.
+
+Toplantı için kullanılacak platform (Zoom / Microsoft Teams / Google Meet vb.) ve bağlantı bilgileri konusunda tarafınıza ileteceğiniz detayları bekliyorum. Ayrıca, toplantı öncesinde paylaşm",
+cloudflare/@cf/openai/gpt-oss-120b,m046,turkish_writing,1,2.8,103,152,,"🕵️‍♂️ Gizli dosyalar açıldı: Ajan Ofisi, sıradan bir ofis değil, maceranın kapılarını aralayan bir laboratuvar! 🚀  
+Yaratıcı zihinler burada bir araya geliyor, her köşe bir ipucu, her masa bir görev.  
+
+#AjanOfisi #GizliMekân #İnovasyonRuhu",
+gemini/gemini-3.8-flash,m001,mail_summary,1,173.87,86,43,,Alfred'in sunum slaytlarını Perşembe akşamı Selin Kaya'ya iletmesi ve final raporunu Cuma 18:00'e kadar yüklemesi gerekmektedir.,
+cloudflare/@cf/openai/gpt-oss-120b,m047,turkish_writing,1,2.57,90,168,,"**Duyuru**
+
+Değerli ekip arkadaşları,
+
+Bu akşam **19:00’da** gerçekleşecek olan **Ekibe Pazar** sunumumuzu hatırlatmak isteriz. Katılımınız ve sorularınızla sunumu daha verimli hale getireceğiz.
+
+Saat 19:00'da buluşmak üzere! 🚀",
+openrouter/openrouter/free,m028,calendar,1,8.78,178,110,,"5,5",
+openrouter/openrouter/free,m029,calendar,0,3.66,110,908,,13:00,
+cloudflare/@cf/openai/gpt-oss-120b,m048,turkish_writing,1,7.71,92,256,,"**Konu: Ödev Teslim Tarihi İçin 2 Gün Uzatma Talebi**
+
+Sayın Prof. Dr. [Hocanın Soyadı],
+
+Umarım iyisinizdir. Dersinizde verilen **[ödevin adı / kodu]** ödevi üzerine çalışırken, beklenmedik bir sağlık sorunu / ailevi bir durum / yoğun bir dönem (kendi durumunuzu uygun şekilde belirtin) nedeniyle planladığım ilerlemeyi tam olarak sürdüremediğimi fark ettim.
+
+Bu sebeple, ödevi en iyi kalitede ve dersinizin beklentilerine uygun şekilde tamamlayabilmek adına, teslim tarihini **2 gün** uzatmanızın mümkün olup olmadığını nazikçe sormak istiyorum. Yeni teslim tarihinin **[önerdiğiniz yeni tarih, örn",
+cloudflare/@cf/openai/gpt-oss-120b,m049,tool_call,1,1.9,216,85,,"[{""id"": ""chatcmpl-tool-b08980839592636f"", ""name"": ""cal_add"", ""arguments"": {""title"": ""Mentor görüşmesi"", ""date"": ""2026-12-10"", ""time"": ""14:30""}}]",
+cloudflare/@cf/openai/gpt-oss-120b,m050,tool_call,1,1.61,204,57,,"[{""id"": ""chatcmpl-tool-acde1400152f98c6"", ""name"": ""mail_search"", ""arguments"": {""query"": ""from:Selin""}}]",
+openrouter/openrouter/free,m030,calendar,1,17.59,147,2478,,"Perşembe günü boş aralıklardan yararlanarak planlanan 3 kısa çalışma bloğu şunlardır:
+
+**1. 10:30 – 11:00**  
+📌 AI dersindeki önemli noktaların özeti ve notların hızlı tekrarı.
+
+**2. 12:00 – 12:30**  
+📌 Yarın laboratuvarı için ekip hazırlıkları, görev dağılımı ve malzeme kontrolü.
+
+**3. 15:00 – 15:30**  
+📌 Mentor görüşmesinden önceki hızlı özet, proje ilerlemesi ve takvim güncellemesi.",
+cloudflare/@cf/openai/gpt-oss-120b,m051,tool_call,1,12.33,204,63,,"[{""id"": ""chatcmpl-tool-8478e378e85fcabd"", ""name"": ""budget_status"", ""arguments"": {"""": {}}}]",
+cloudflare/@cf/openai/gpt-oss-120b,m052,tool_call,0,2.18,211,95,,"[{""id"": ""chatcmpl-tool-bae5cbe26eb5adb9"", ""name"": ""remember"", ""arguments"": {""key"": ""email_style"", ""value"": ""short""}}]",
+cloudflare/@cf/openai/gpt-oss-120b,m053,tool_call,1,1.25,203,68,,"[{""id"": ""chatcmpl-tool-8517f69f83481233"", ""name"": ""mail_search"", ""arguments"": {""query"": ""fatura""}}]",
+cloudflare/@cf/openai/gpt-oss-120b,m054,tool_call,1,1.35,217,88,,"[{""id"": ""chatcmpl-tool-926617cbb34dd381"", ""name"": ""cal_add"", ""arguments"": {""title"": ""Final sınavı"", ""date"": ""2026-12-11"", ""time"": ""09:00""}}]",
+openrouter/openrouter/free,m031,reminder,1,7.43,73,132,,"{""what"": ""Quickstart linkini atmak"", ""when"": ""Çarşamba akşamı""}",
+openrouter/openrouter/free,m032,reminder,1,9.93,55,191,,"{""what"": ""Annem doğum gününü hatırla"", ""when"": ""Perşembe""}",
+openrouter/openrouter/free,m033,reminder,1,1.29,72,90,,"{""what"":""Final raporu teslim et"",""when"":""Cuma 18:00""}",
+openrouter/openrouter/free,m034,reminder,1,3.14,137,82,,"{""what"": ""Ödev yüklenmeli"", ""when"": ""15 Aralık""}",
+openrouter/openrouter/free,m035,reminder,1,8.29,69,1426,,"{""what"": ""slaytları kontrol et"", ""when"": ""Pazar 19:00""}",
+openrouter/openrouter/free,m036,reminder,1,4.81,72,738,,"{""what"": ""Kargo"", ""when"": ""Yarın 09:00-12:00 arası""}",
+openrouter/openrouter/free,m037,long_doc,1,5.41,5025,698,,Demo videosunun son teslim tarihi 9 Aralık olarak belirlendi.,
+openrouter/openrouter/free,m038,long_doc,1,1.69,5330,40,,Sunucunun aylık maliyeti 37 dolardır.,
+openrouter/openrouter/free,m039,long_doc,1,4.13,6042,81,,Kurulum testini Murat Demir yapacak.,
+openrouter/openrouter/free,m040,long_doc,1,2.08,5126,108,,Yeni ajan için Granite 4 modeli seçildi.,
+openrouter/openrouter/free,m041,long_doc,1,2.29,5418,40,,Güvenlik denetimi 14 Aralık Pazartesi günü yapılacak.,
+openrouter/openrouter/free,m042,long_doc,1,1.43,6871,54,,Toplantı notlarını Selin Kaya tuttu.,
+openrouter/openrouter/free,m043,turkish_writing,1,4.53,55,448,,"Merhaba Selin,
+
+Final raporumu Cuma günü 18:00'den önce yükleyeceğim. İlginiz ve destekleriniz için teşekkür ederim.
+
+Saygılarımla,  
+[Adınız]",
+openrouter/openrouter/free,m044,turkish_writing,1,4.18,48,164,,"**Seçenek 1 (Samimi/Standart):**
+""Murat, quickstart linkini Çarşamba akşamı atıyorum. 👍""
+
+**Seçenek 2 (Biraz daha detaylı):**
+""Selam Murat, quickstart linkini Çarşamba akşamına kadar göndereceğim. İyi akşamlar!""
+
+**Seçenek 3 (Kısa/Öz):**
+""Quickstart linki Çarşamba akşamı geliyor Murat. 📎""",
+openrouter/openrouter/free,m045,turkish_writing,1,5.78,47,563,,"**Konu:** Toplantıyı Çarşamba 10:30 Saatinde Onaylama  
+
+Sayın [İsim Soyisim],
+
+Değerli [İsim Soyisim] Sayın,
+
+Mentora temsilciliğimizden, siz tarafından bildirilen toplantının Çarşamba saatleri 10:30’da yapılmasını talep etmeniz konusunda tarafımızdan onay verildiğini bildirdik.
+
+Toplantıyı **Çarşamba, 10:30** saatinde gerçekleştireceğiz. Gerekli düzenlemeler ve bağlantı bilgileri sizi bilgilendirme sürecinde en kısa sürede paylaşacaktır. Eğer program veya katılımcı listesi ile ilgili ek bir bilgi ihtiyacınız olursa, lütfen bize ulaşmaktan çekinmeyin.
+
+İlginiz ve iş birliğiniz için şimdiden t",
+openrouter/openrouter/free,m046,turkish_writing,1,10.97,54,174,,"Ofisinizin ""sadece bir adres"" olmaktan çıkıp, **markanızın ruhunun yaşadığı bir sahneye** dönüştüğü an burası. ✨
+
+Tasarım, işlevsellik ve takım enerjisi bu duvarların içinde harmanlanarak, her gün gelmek isteyeceğiniz bir ""ikinci ev"" yarattı. 🚀
+
+#AjanOfisi #OfisTasarımı #İlhamVerenMekanlar",
+openrouter/openrouter/free,m047,turkish_writing,0,50.65,26,1211,,"Ekibe ekibi, bu Cumartesi saat 19:00'de sunum yapacak.",
+openrouter/openrouter/free,m048,turkish_writing,1,6.31,42,739,,"Konu: [Ders Kodu/Adı] – Ödev Teslim Tarihi Uzatma Talebi
+
+Sayın Hocam,
+
+Ben [İsim Soyisim], [Bölüm Adı] [Sınıf] öğrencisiyim. [Ders Adı] dersinize kayıtlıyım.
+
+[Ödev Adı/Ödev Konusu] için belirlenen teslim tarihini 2 gün uzatabilir misiniz rica ederim. [Kısa neden: Örn. Sağlık sorunları / aile referredinde zorlu bir süreç / teknik bir problem] nedeniyle ödevi eksiksiz ve dikkatlice hazırlayabilmek için ek zaman ihtiyacım varsa bu konuda sizin anlayışınızı sormak istiyorum.
+
+Bu şekilde [Yeni Teslim Tarihi] tarihinde ödevimi teslim edebilirim.
+
+Anlayışınız ve yardımlarınız için şimdiden teşekkür",
+openrouter/openrouter/free,m049,tool_call,1,3.47,531,161,,"[{""id"": ""call-14309188-5f09-4cbd-9766-8dcccd09280d"", ""name"": ""cal_add"", ""arguments"": {""title"": ""Mentor görüşmesi"", ""date"": ""2026-12-10"", ""time"": ""14:30""}}]",
+openrouter/openrouter/free,m050,tool_call,1,1.1,216,19,,"[{""id"": ""call_8911890247610841194"", ""name"": ""mail_search"", ""arguments"": {""query"": ""from:Selin""}}]",
+openrouter/openrouter/free,m051,tool_call,1,1.08,514,61,,"[{""id"": ""call-e9196ef1-3c16-419d-90af-59d231025d6b"", ""name"": ""budget_status"", ""arguments"": {}}]",
+openrouter/openrouter/free,m052,tool_call,1,3.6,522,312,,"[{""id"": ""call-8a8d0bd6-21af-4893-982f-2ae94bccfce1"", ""name"": ""remember"", ""arguments"": {""value"": ""kısa"", ""key"": ""email_preference""}}]",
+openrouter/openrouter/free,m053,tool_call,1,1.12,514,56,,"[{""id"": ""call-bb178a8a-c89e-412e-874f-ef1774fec034"", ""name"": ""mail_search"", ""arguments"": {""query"": ""fatura""}}]",
+gemini/gemini-3.8-flash,m002,mail_summary,1,81.33,89,49,,"Murat Demir, Python 3.12 kullanarak Perşembe akşamı 20:00'de kurulum testini yapacağını belirterek Quickstart linkinin Çarşamba'ya kadar iletilmesini istemektedir.",
+gemini/gemini-3.8-flash,m003,mail_summary,1,58.96,87,39,,Kasım ayına ait 1.250 TL tutarındaki faturanın son ödeme tarihi 15 Aralık olup gecikme durumunda %2 faiz uygulanacaktır.,
+openrouter/openrouter/free,m054,tool_call,0,0,0,0,"RuntimeError: HTTP 429: {""error"":{""message"":""Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settin",,
+gemini/gemini-3.8-flash,m004,mail_summary,1,146.46,91,53,,Salı 14:00'teki toplantının Çarşamba 10:30'a alınması talep edilmektedir. Bu saatin uygun olmaması durumunda alternatif olarak Perşembe 16:00 önerilmiştir.,
+gemini/gemini-3.8-flash,m005,mail_summary,1,177.66,90,47,,48213 numaralı siparişiniz yarın 09:00-12:00 arasında teslim edilecektir. Evde bulunmamanız durumunda paketiniz komşunuza bırakılacaktır.,
+gemini/gemini-3.8-flash,m006,mail_summary,1,152.66,79,40,,Pazar günü 19:00'da başlayacak sunumlarda 4. sıradasınız. Sorular dahil olmak üzere her ekip için belirlenen süre 7 dakikadır.,
+gemini/gemini-3.8-flash,m007,prioritization,1,169.31,70,43,,"urgent
+Hesap güvenliğini ilgilendiren şüpheli işlem bildirimi ve bir saatlik kısıtlı süre içinde kartın bloke edilme riski acil müdahale gerektirmektedir.",
+gemini/gemini-3.8-flash,m008,prioritization,1,137.3,65,23,,"urgent
+Final projesinin son teslim saatinin bugün olması acil bir eylem gerektirmektedir.",
+gemini/gemini-3.8-flash,m009,prioritization,1,222.19,59,35,,"low
+Mesaj, acil bir durum içermeyen ve gönderenin de acelesi olmadığını açıkça belirttiği gayriresmî bir sosyal davettir.",
+gemini/gemini-3.8-flash,m010,prioritization,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m011,prioritization,1,244.24,62,33,,"normal
+Yarına kadar süre tanınan ve acil bir kriz durumu içermeyen rutin bir planlama talebi olduğu için normal önceliklidir.",
+gemini/gemini-3.8-flash,m012,prioritization,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m013,routing,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m014,routing,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m015,routing,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m016,routing,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m017,routing,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m018,routing,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m019,numeric,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m020,numeric,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m021,numeric,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m022,numeric,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m023,numeric,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m024,numeric,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m025,calendar,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m026,calendar,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m027,calendar,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m028,calendar,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m029,calendar,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m030,calendar,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m031,reminder,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m032,reminder,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m033,reminder,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m034,reminder,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m035,reminder,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m036,reminder,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m037,long_doc,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m038,long_doc,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m039,long_doc,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m040,long_doc,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m041,long_doc,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m042,long_doc,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m043,turkish_writing,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m044,turkish_writing,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m045,turkish_writing,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,
+gemini/gemini-3.8-flash,m046,turkish_writing,0,0,0,0,"RuntimeError: HTTP 429: [{
+  ""error"": {
+    ""code"": 429,
+    ""message"": ""You exceeded your current quota, please check your plan and billing details. For more information on ",,

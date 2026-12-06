@@ -26,7 +26,7 @@ Real use: put any keys you have in `.env` (all optional), run `make up`, and che
 | Python 3.11+ | everything |
 | Node.js (`npx`) | filesystem / memory / thinking MCP servers (optional) |
 | [Ollama](https://ollama.com) | local agents: Accountant, WhatsApp (optional) |
-| `claude` / `codex` CLI | use your subscriptions instead of API keys (optional) |
+| `claude` / `codex` / `agy` CLI | use your Claude, ChatGPT or Google AI subscription instead of API keys (optional) |
 
 ## How it works
 
@@ -57,7 +57,7 @@ The secretary plans steps with dependencies, runs independent steps in parallel,
 | HF Scout | Best Hugging Face models and datasets for us | Qwen on Groq | Mon 09:00 |
 | GitHub Scout | Best similar open-source repos | GPT-OSS on Groq | Wed 09:00 |
 | Marketing Manager | Instagram strategy and weekly content plan | Cohere Command A | Mon 10:00 |
-| Trend Watcher | Viral formats, hooks, sounds | Gemini Flash-Lite | every 6 h |
+| Trend Watcher | Viral formats, hooks, sounds | Gemini 4 Neon (subscription) | every 6 h |
 | Content Creator | Post ideas, captions, hashtags, shot lists | Codex | Tue/Thu 12:00 |
 | Gmail (private) | Inbox priorities, reply drafts in your style | Claude Haiku 5.5 | 08:00 + new mail |
 | WhatsApp (private) | Chat summaries, promises, reply drafts | Qwen (local) | 20:00 + new export |
