@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -75,7 +76,8 @@ def serve(office, port: int = 8765, scheduler: bool = True) -> None:
     if scheduler:
         from .scheduler import start_background
         start_background(office)
-    httpd = ThreadingHTTPServer(("127.0.0.1", port), make_handler(office))
+    host = os.environ.get("OFFICE_HOST", "127.0.0.1")  # Docker sets 0.0.0.0; compose publishes on 127.0.0.1 only
+    httpd = ThreadingHTTPServer((host, port), make_handler(office))
     print(f"Agent Office panel → http://localhost:{port}  (scheduler {'on' if scheduler else 'off'}, Ctrl+C to stop)")
     try:
         httpd.serve_forever()

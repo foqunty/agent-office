@@ -39,6 +39,9 @@ git clone https://github.com/foqunty/agents-workflow.git && cd agents-workflow
 make demo          # creates .venv, installs, copies .env.example → .env, opens the panel with synthetic data
 ```
 
+Prefer Docker? `docker compose up` starts the same demo office (mock models, synthetic data, no keys) on
+http://localhost:8765, published on your machine only.
+
 Open **http://localhost:8765** and type, for example:
 
 > *Perşembe günkü çakışmayı çöz, Selin'e cevap taslağı hazırla ve bu haftanın Instagram planını çıkar.*
@@ -211,6 +214,16 @@ agents/translator/
 Restart and the secretary can route work to it, `make cards` writes its card, and the diversity test tells you if you broke a rule.
 Skills (`skills/*/SKILL.md`) load on demand (progressive disclosure), so prompts stay short.
 
+## Examples
+
+Runnable scripts in [`examples/`](examples), all on mock models and synthetic data:
+
+```bash
+.venv/bin/python examples/01_ask_the_secretary.py        # one sentence → plan → agents → merged answer
+.venv/bin/python examples/02_who_uses_which_model.py     # every agent's model chain; private ones stay private
+.venv/bin/python examples/03_prompt_injection_is_data.py # outside text arrives as flagged <untrusted> data
+```
+
 ## Repository layout
 
 ```
@@ -261,6 +274,12 @@ office mcp | mcp-status       # be an MCP server / check MCP servers
 **Will it run on a laptop?** Yes. It was built on a MacBook Air M4 with 16 GB; the local models were chosen to fit that.
 
 **Recording a demo?** Use `make demo`: it forces synthetic data so your real inbox never appears on screen.
+
+## Contributing
+
+Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) for
+private security reports, and [AGENTS.md](AGENTS.md) if a coding agent works on this repo. Tried the quickstart on
+a fresh machine? File an **Install test report** issue. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

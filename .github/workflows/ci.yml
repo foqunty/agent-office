@@ -25,3 +25,13 @@ jobs:
       - name: Unit tests + mock CI tasks (no keys, no network)
         env: { OFFICE_MOCK: "1", OFFICE_NO_DOTENV: "1", OFFICE_DB: ":memory:" }
         run: python -m pytest -q
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the demo image and check the panel answers
+        run: |
+          docker build -t agent-office .
+          docker run -d --name office -p 127.0.0.1:8765:8765 agent-office
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8765/ | head -c 200

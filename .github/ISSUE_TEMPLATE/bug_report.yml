@@ -1,0 +1,17 @@
+name: Bug report
+description: Something in the office does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Never paste API keys, tokens, real emails or chat text here. Use `make demo` output instead."
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: "Command you ran and what you saw"}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: What you expected}
+  - type: input
+    id: env
+    attributes: {label: "OS / Python version", placeholder: "macOS 27, Python 3.12"}

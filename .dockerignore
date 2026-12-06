@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.git
+.venv
+memory/*.db*
+memory/*.jsonl
+data/out
+data/whatsapp/*
+data/workspace/*
+**/__pycache__
+*.egg-info
+.pytest_cache

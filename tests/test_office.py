@@ -394,3 +394,14 @@ def test_git_mcp_is_pinned_to_this_repo_and_refuses_options():
         raise AssertionError("write tool allowed")
     except MCPError:
         pass
+
+
+def test_examples_run_without_keys():
+    import subprocess
+    import sys
+    from pathlib import Path
+    root = Path(__file__).parent.parent
+    for script in sorted((root / "examples").glob("0*.py")):
+        out = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=120,
+                             env={"PATH": "/usr/bin:/bin", "OFFICE_DB": ":memory:"})
+        assert out.returncode == 0, (script.name, out.stderr[-500:])

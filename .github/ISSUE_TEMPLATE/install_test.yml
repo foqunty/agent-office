@@ -1,0 +1,20 @@
+name: Install test report
+description: Tried the 5-minute quickstart on a fresh machine? Tell us how it went.
+labels: [install-test]
+body:
+  - type: input
+    id: env
+    attributes: {label: "OS / Python version", placeholder: "Ubuntu 26.04, Python 3.12"}
+    validations: {required: true}
+  - type: dropdown
+    id: result
+    attributes:
+      label: Did `make demo` open the panel?
+      options: ["Yes, first try", "Yes, after a fix (describe below)", "No"]
+    validations: {required: true}
+  - type: input
+    id: minutes
+    attributes: {label: Minutes from git clone to a working panel}
+  - type: textarea
+    id: notes
+    attributes: {label: What was unclear or broke, description: "No keys or personal data, please."}

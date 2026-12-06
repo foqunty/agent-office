@@ -1,0 +1,15 @@
+name: Agent idea
+description: Propose a new specialist for the office
+labels: [agent-idea]
+body:
+  - type: input
+    id: name
+    attributes: {label: Agent name and department}
+    validations: {required: true}
+  - type: textarea
+    id: job
+    attributes: {label: Main job in 1-2 sentences}
+    validations: {required: true}
+  - type: textarea
+    id: risky
+    attributes: {label: "Irreversible actions it would need (these will require approval)"}
