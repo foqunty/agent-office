@@ -264,11 +264,23 @@ class ModelRouter:
                 return LLMResult(text=text, model="", tool_calls=calls,
                                  tokens_in=int(total * 0.8), tokens_out=total - int(total * 0.8))
         elif provider == "antigravity":  # Google AI subscription (Gemini) through the Antigravity CLI
-            cmd = [_cli_path(spec), "-p", prompt, "--output-format", "json"]
+            # agy ignores stdin, and argv is visible to every local process: the prompt goes in a 0600 file
+            # inside a 0700 folder, and argv only names that file
+            box = tempfile.mkdtemp(prefix="agy-")
+            task = os.path.join(box, "task.md")
+            with open(os.open(task, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as fh:
+                fh.write(prompt)
+            ask = (f"Read the file {task if write else 'task.md'} and do exactly what it asks. "
+                   "Reply with the answer only.")
+            cmd = [_cli_path(spec), "-p", ask, "--output-format", "json"]
             cmd += ["--mode", "accept-edits"] if write else ["--sandbox"]
             if model:
                 cmd += ["--model", model]
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=workdir)
+            try:
+                proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout,
+                                      cwd=workdir if write else box)
+            finally:
+                shutil.rmtree(box, ignore_errors=True)
             if proc.returncode != 0:
                 raise RuntimeError(f"agy exit {proc.returncode}: {(proc.stderr or proc.stdout)[-200:]}")
             text = _json_field(proc.stdout, "response")

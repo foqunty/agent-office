@@ -415,3 +415,24 @@ def test_private_context_never_reaches_free_or_third_party_models():
         assert all(m.split("/")[0] in {"ollama", "claude_cli", "codex", "antigravity"} for m in chain), (agent.name, chain)
     tl = office.router.full_chain(office.cfg.agents["time_manager"].chain, private=True)
     assert tl[0].startswith(("claude_cli", "ollama", "antigravity"))
+
+
+def test_antigravity_prompt_never_goes_on_the_command_line(monkeypatch):
+    import subprocess
+    from office import llm
+    seen = {}
+
+    def fake_run(cmd, **kw):
+        seen["cmd"], seen["file"] = cmd, open(os.path.join(kw["cwd"], "task.md"), encoding="utf-8").read()
+        seen["mode"] = os.stat(os.path.join(kw["cwd"], "task.md")).st_mode & 0o777
+        return subprocess.CompletedProcess(cmd, 0, stdout='{"response": "ok", "usage": {}}', stderr="")
+
+    monkeypatch.setattr(llm.subprocess, "run", fake_run)
+    monkeypatch.setattr(llm, "_cli_path", lambda spec: "/bin/agy")
+    office = Office(memory=Memory(":memory:"), mock=True)
+    secret = "private mail body 12345"
+    res = office.router._cli("antigravity", office.cfg.providers["antigravity"], "gemini-4-neon-low",
+                             [{"role": "user", "content": secret}], None, None, False, 30)
+    assert res.text == "ok"
+    assert not any(secret in part for part in seen["cmd"])
+    assert secret in seen["file"] and seen["mode"] == 0o600
