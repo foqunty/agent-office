@@ -3,7 +3,7 @@ name = "agent-office"
 version = "0.1.0"
 description = "A local multi-agent office: one secretary routes your sentence to 14 specialist agents."
 requires-python = ">=3.11"
-dependencies = ["pyyaml>=6"]
+dependencies = ["pyyaml>=6.0.4"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
