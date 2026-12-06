@@ -32,5 +32,7 @@ servers:
     command: "${ROOT}/.venv/bin/python"
     args: ["-m", "mcp_server_git", "--repository", "${ROOT}"]
     requires_module: mcp_server_git
-    allow_tools: [git_status, git_log, git_diff_unstaged, git_diff_staged, git_diff, git_show, git_branch]
+    allow_tools: [git_status, git_log, git_diff_unstaged, git_diff_staged, git_show, git_branch]
+    pin_args: {repo_path: "${ROOT}"}   # always this repo, whatever the model asks for
+    no_flag_args: true                 # refuse values starting with "-" (git option injection)
     untrusted: true      # commit messages and diffs are outside text

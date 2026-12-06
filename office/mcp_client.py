@@ -175,7 +175,26 @@ class MCPServer:
         allow = self.spec.get("allow_tools")
         self.tools = [t for t in tools if not allow or t["name"] in allow]
 
+    def guard(self, tool: str, args: dict) -> dict:
+        """Enforce the allowlist on calls too, pin arguments (e.g. repo_path) and refuse option-like values."""
+        allow = self.spec.get("allow_tools")
+        if allow and tool not in allow:
+            raise MCPError(f"tool {tool} is not allowed on MCP server {self.name}")
+        args = dict(args or {})
+        if self.spec.get("no_flag_args"):
+            for key, value in args.items():
+                values = value if isinstance(value, list) else [value]
+                if any(isinstance(v, str) and v.lstrip().startswith("-") for v in values):
+                    raise MCPError(f"argument {key} looks like a command-line option; refused")
+        for key, value in (self.spec.get("pin_args") or {}).items():
+            args[key] = _expand(value)
+        return args
+
     def call(self, tool: str, args: dict) -> str:
+        try:
+            args = self.guard(tool, args)
+        except MCPError as exc:
+            return f"error: {exc}"
         with self._lock:
             self.start()
             resp = self.transport.request({"jsonrpc": "2.0", "id": self._next(), "method": "tools/call",

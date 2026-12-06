@@ -374,3 +374,23 @@ def test_price_check_compares_against_litellm_table():
                                                                  "output_cost_per_token": 3e-05}})}
     assert rows["openai/gpt-5.5"][3:] == (5.0, 30.0)
     assert rows["anthropic/claude-opus-5-5"][3] is None
+
+
+def test_git_mcp_is_pinned_to_this_repo_and_refuses_options():
+    import yaml
+    from office.config import ROOT
+    from office.mcp_client import MCPError, MCPServer
+    spec = yaml.safe_load((ROOT / "mcp" / "servers.yaml").read_text())["servers"]["git"]
+    git = MCPServer("git", spec)
+    assert git.guard("git_log", {"repo_path": "/etc", "max_count": 5})["repo_path"] == str(ROOT)
+    for bad in ({"revision": "--output=/tmp/x"}, {"target": "-p"}):
+        try:
+            git.guard("git_show", bad)
+            raise AssertionError(bad)
+        except MCPError:
+            pass
+    try:
+        git.guard("git_commit", {"message": "x"})
+        raise AssertionError("write tool allowed")
+    except MCPError:
+        pass

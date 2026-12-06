@@ -15,7 +15,7 @@ tracing and untrusted-content rules as built-in tools.
 | `memory` | `@modelcontextprotocol/server-memory` (`memory/knowledge-graph.jsonl`) | 9 (entities, relations, observations) | general_manager, accountant, time_manager, marketing_manager, gmail | delete_*; any write after reading outside content |
 | `thinking` | `@modelcontextprotocol/server-sequential-thinking` | 1 (step-by-step reasoning) | general_manager, tech_lead, code_comparator | – |
 | `time` | `mcp-server-time` (Python, `make mcp-extras`) | 3 (current time, time-zone conversion) | time_manager | – |
-| `git` | `mcp-server-git` (Python, `make mcp-extras`), this repo only | 7 read-only (status, log, diff, show, branch) | tech_lead | – (read-only allowlist) |
+| `git` | `mcp-server-git` (Python, `make mcp-extras`), this repo only | 6 read-only (status, log, diffs, show, branch); repo path pinned, option-like arguments refused | tech_lead | – (read-only allowlist) |
 | `github` | GitHub remote MCP `https://api.githubcopilot.com/mcp/` (needs `GITHUB_TOKEN`) | 6 read-only (search repos/code, files, commits, issues, PRs) | github_scout, code_comparator, tech_lead | – (read-only allowlist) |
 
 Check them: `make mcp-status` (or `.venv/bin/python -m office mcp-status`).
