@@ -2,8 +2,8 @@ name: general_manager
 role: 'Gets a status report every 3 hours from all departments: what''s done, what''s blocked, spend, next priorities.'
 model: claude_cli/claude-opus-5-5
 fallback:
-- anthropic/claude-opus-5-5
-- anthropic/claude-sonnet-5-5
+- claude_cli/sonnet
+- codex/default
 tools:
 - read_reports
 - office_status

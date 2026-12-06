@@ -6,8 +6,8 @@
 Checks Gmail, prioritises (who, how urgent, waiting for an answer?), drafts replies in the user's style, catches promises.
 
 ## Model
-- Primary: `anthropic/claude-haiku-5-5` — Personal mail stays with Claude only (API, then the Claude subscription CLI). No free-tier fallback, because free tiers may use content for training.
-- Fallback: `claude_cli/default` → private agent: no free or third-party fallback, it stops instead
+- Primary: `claude_cli/haiku` — Personal mail stays with Claude only (Haiku, then Sonnet, both through the Claude subscription CLI). No free-tier fallback, because free tiers may use content for training.
+- Fallback: `claude_cli/sonnet` → private agent: no free or third-party fallback, it stops instead
 
 ## Tools
 - `mail_list`

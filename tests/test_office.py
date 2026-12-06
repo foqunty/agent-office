@@ -152,14 +152,14 @@ def test_fallback_when_provider_fails(office):
     office.router.provider_status = lambda p: (True, "test")
 
     def fake(provider, spec, model, *a, **k):
-        if provider == "deepseek":
+        if provider == "cohere":
             raise RuntimeError("HTTP 429 rate limit")
         from office.llm import LLMResult
         return LLMResult(text="fallback ok", model="")
     office.router._http = fake
     office.router._cli = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("cli down"))
-    res = office.router.complete(["deepseek/deepseek-v4-pro"], [{"role": "user", "content": "hi"}])
-    assert res.text == "fallback ok" and not res.model.startswith("deepseek")
+    res = office.router.complete(["cohere/command-a-03-2025"], [{"role": "user", "content": "hi"}])
+    assert res.text == "fallback ok" and not res.model.startswith("cohere")
     assert any("429" in t for t in res.tried)
 
 

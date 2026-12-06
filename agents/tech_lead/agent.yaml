@@ -4,7 +4,7 @@ role: Splits software work between frontend and backend, defines the API contrac
 model: claude_cli/claude-opus-5-5
 fallback:
 - codex/default
-- deepseek/deepseek-v4-pro
+- groq/openai/gpt-oss-120b
 tools:
 - repo_scan
 - commit_rules

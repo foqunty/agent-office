@@ -159,9 +159,12 @@ class ModelRouter:
             if budget_exceeded and not self.is_free(ref):
                 tried.append(f"{ref}: skipped (budget reached → free models only)")
                 continue
+            spec = self.cfg.providers.get(provider)
+            if spec is None:
+                tried.append(f"{ref}: skipped (unknown provider {provider})")
+                continue
             start = time.time()
             try:
-                spec = self.cfg.providers[provider]
                 if spec["kind"] == "cli":
                     res = self._cli(provider, spec, model, messages, tools, cli_workdir, cli_write, timeout)
                 else:

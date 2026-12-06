@@ -3,8 +3,8 @@ role: Single entry point. Splits the user's sentence into sub-tasks, routes them
   or parallel), merges results, asks when information is missing.
 model: codex/default
 fallback:
-- openai/gpt-5.5
-- deepseek/deepseek-v4-pro
+- claude_cli/sonnet
+- groq/openai/gpt-oss-120b
 tools:
 - office_status
 - list_reminders

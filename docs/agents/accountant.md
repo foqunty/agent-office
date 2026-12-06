@@ -7,7 +7,7 @@ Tracks tokens, money spent, remaining budget, cost per agent and per model; warn
 
 ## Model
 - Primary: `ollama/granite4:7b-a1b-h` — IBM Granite 4 (7B MoE, ~1B active) runs locally on the Mac and is fast at tool calls. Numbers come from the ledger code; the model only explains them, and financial data never leaves the machine.
-- Fallback: `ollama/${OLLAMA_MODEL}`, `groq/qwen/qwen3.8-27b` → then the office free chain: `groq/openai/gpt-oss-120b`, `cerebras/gpt-oss-120b`, `nvidia/nvidia/nemotron-3-ultra-550b-a55b`, `cloudflare/@cf/openai/gpt-oss-120b`, `zai/glm-4.5-flash`, `sambanova/Meta-Llama-3.3-70B-Instruct`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
+- Fallback: `ollama/${OLLAMA_MODEL}`, `groq/qwen/qwen3.8-27b` → then the office free chain: `groq/openai/gpt-oss-120b`, `nvidia/nvidia/nemotron-3-ultra-550b-a55b`, `cloudflare/@cf/openai/gpt-oss-120b`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
 
 ## Tools
 - `budget_status`

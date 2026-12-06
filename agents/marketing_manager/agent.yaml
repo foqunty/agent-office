@@ -2,8 +2,8 @@ name: marketing_manager
 role: 'Owns the Instagram strategy: weekly content plan, coordinates trend watcher, and content creator.'
 model: cohere/command-a-03-2025
 fallback:
-- mistral/mistral-large-latest
 - openrouter/openrouter/free
+- gemini/gemini-3.5-flash-lite
 tools:
 - read_reports
 - ig_list_drafts
@@ -37,7 +37,7 @@ keywords:
 - marka
 - büyüme
 model_reason: 'Cohere Command A: strong business/strategy writing from a different model family (diversity), free
-  trial key. Mistral Large is the fallback once a Mistral plan is active.'
+  trial key. OpenRouter free and Gemini Flash-Lite are the fallbacks.'
 examples:
 - in: Bu haftanın içerik planı
   out: 3 post planı

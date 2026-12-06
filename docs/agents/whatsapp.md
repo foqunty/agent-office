@@ -7,7 +7,7 @@ Reads WhatsApp chats (exports), summarises, catches promises and unanswered ques
 
 ## Model
 - Primary: `ollama/${OLLAMA_MODEL}` — Personal chats stay on the Mac: local Qwen3.5 9B first, the Claude subscription as fallback. No free cloud tiers (private: true).
-- Fallback: `claude_cli/default` → private agent: no free or third-party fallback, it stops instead
+- Fallback: `claude_cli/haiku` → private agent: no free or third-party fallback, it stops instead
 
 ## Tools
 - `wa_list_chats`

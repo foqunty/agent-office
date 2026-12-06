@@ -1,6 +1,6 @@
 # Agent Office
 
-**One sentence in. A secretary splits it, 14 specialist agents on 14 model providers do the work, and nothing irreversible happens without your approval.**
+**One sentence in. A secretary splits it, 14 specialist agents on 9 model providers do the work, and nothing irreversible happens without your approval.**
 
 [![CI](https://github.com/foqunty/agents-workflow/actions/workflows/ci.yml/badge.svg)](https://github.com/foqunty/agents-workflow/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
@@ -49,7 +49,7 @@ The secretary plans steps with dependencies, runs independent steps in parallel,
 | Secretary | Splits your sentence, routes, merges | Codex (GPT-5.5) | – |
 | General Manager | Status report from all departments, weekly CEO brief | Claude Opus 5.5 | every 3 h, Mon 09:00 |
 | Accountant | Tokens, spend, budget per agent; warns at 80% | Granite 4 (local) | daily 21:00 |
-| Time Manager | Weekly plans from task PDFs, focus blocks, conflicts | GPT-5 mini | daily 08:30 |
+| Time Manager | Weekly plans from task PDFs, focus blocks, conflicts | Nemotron 3 Ultra (NVIDIA) | daily 08:30 |
 | Tech Lead | Splits frontend/backend work, reviews, repo rules | Claude Opus 5.5 | daily 18:00 |
 | Frontend | UIs in a sandbox folder | Claude Opus 5.5 | Mon 10:00 |
 | Backend | APIs and scripts in a sandbox; tests need approval | Claude Opus 5.5 | Mon 11:00 |

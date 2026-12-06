@@ -2,7 +2,7 @@ name: code_comparator
 role: Compares our code with the best repos the scouts found and writes a 'what we are missing' checklist.
 model: claude_cli/claude-opus-5-5
 fallback:
-- anthropic/claude-opus-5-5
+- claude_cli/sonnet
 - codex/default
 tools:
 - repo_scan

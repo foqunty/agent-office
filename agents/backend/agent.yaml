@@ -3,7 +3,7 @@ role: Builds APIs, databases and scripts in sandbox projects via the Codex CLI.
 model: claude_cli/claude-opus-5-5
 fallback:
 - codex/default
-- deepseek/deepseek-v4-pro
+- nvidia/nvidia/nemotron-3-ultra-550b-a55b
 tools:
 - write_code
 - fs_list
@@ -37,7 +37,7 @@ keywords:
 - sqlite
 - script
 - python
-model_reason: Claude Opus 5.5 via Claude Code CLI edits files directly in the sandbox; Codex and DeepSeek are fallbacks.
+model_reason: Claude Opus 5.5 via Claude Code CLI edits files directly in the sandbox; Codex and NVIDIA Nemotron are fallbacks.
 examples:
 - in: Görevler için REST API yaz
   out: write_code → app.py + test

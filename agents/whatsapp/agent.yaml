@@ -3,7 +3,7 @@ role: Reads WhatsApp chats (exports), summarises, catches promises and unanswere
   only after approval.
 model: ollama/${OLLAMA_MODEL}
 fallback:
-- claude_cli/default
+- claude_cli/haiku
 tools:
 - wa_list_chats
 - wa_read_chat

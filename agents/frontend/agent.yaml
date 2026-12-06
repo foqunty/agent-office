@@ -3,7 +3,7 @@ role: Builds UI (HTML/CSS/JS, React) in sandbox projects under data/workspace vi
 model: claude_cli/claude-opus-5-5
 fallback:
 - codex/default
-- anthropic/claude-sonnet-5-5
+- claude_cli/sonnet
 tools:
 - write_code
 - fs_list
