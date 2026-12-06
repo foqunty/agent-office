@@ -7,7 +7,7 @@ Reads WhatsApp chats (exports), summarises, catches promises and unanswered ques
 
 ## Model
 - Primary: `ollama/${OLLAMA_MODEL}` — Personal chats stay on the Mac: local Qwen3.5 9B first, the Claude subscription as fallback. No free cloud tiers (private: true).
-- Fallback: `claude_cli/default` → then the office free chain: `groq/openai/gpt-oss-120b`, `cerebras/gpt-oss-120b`, `nvidia/openai/gpt-oss-120b`, `cloudflare/@cf/openai/gpt-oss-120b`, `zai/glm-4.5-flash`, `sambanova/Meta-Llama-3.3-70B-Instruct`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
+- Fallback: `claude_cli/default` → then the office free chain: `groq/openai/gpt-oss-120b`, `cerebras/gpt-oss-120b`, `nvidia/nvidia/nemotron-3-ultra-550b-a55b`, `cloudflare/@cf/openai/gpt-oss-120b`, `zai/glm-4.5-flash`, `sambanova/Meta-Llama-3.3-70B-Instruct`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
 
 ## Tools
 - `wa_list_chats`

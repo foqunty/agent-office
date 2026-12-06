@@ -7,7 +7,7 @@ Finds the best open-source repos similar to our projects and extracts what makes
 
 ## Model
 - Primary: `groq/openai/gpt-oss-120b` — Free, fast, good at tool calls; GitHub searches are many small steps.
-- Fallback: `gemini/gemini-3.5-flash-lite` → then the office free chain: `groq/openai/gpt-oss-120b`, `cerebras/gpt-oss-120b`, `nvidia/openai/gpt-oss-120b`, `cloudflare/@cf/openai/gpt-oss-120b`, `zai/glm-4.5-flash`, `sambanova/Meta-Llama-3.3-70B-Instruct`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
+- Fallback: `gemini/gemini-3.5-flash-lite` → then the office free chain: `groq/openai/gpt-oss-120b`, `cerebras/gpt-oss-120b`, `nvidia/nvidia/nemotron-3-ultra-550b-a55b`, `cloudflare/@cf/openai/gpt-oss-120b`, `zai/glm-4.5-flash`, `sambanova/Meta-Llama-3.3-70B-Instruct`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
 
 ## Tools
 - `gh_search_repos`

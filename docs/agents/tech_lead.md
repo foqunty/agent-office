@@ -7,7 +7,7 @@ Splits software work between frontend and backend, defines the API contract, rev
 
 ## Model
 - Primary: `claude_cli/claude-opus-5-5` — Claude Opus 5.5 leads all code work (architecture, API contracts, reviews) on the Claude subscription; Codex is the fallback.
-- Fallback: `codex/default`, `deepseek/deepseek-v4-pro` → then the office free chain: `groq/openai/gpt-oss-120b`, `cerebras/gpt-oss-120b`, `nvidia/openai/gpt-oss-120b`, `cloudflare/@cf/openai/gpt-oss-120b`, `zai/glm-4.5-flash`, `sambanova/Meta-Llama-3.3-70B-Instruct`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
+- Fallback: `codex/default`, `deepseek/deepseek-v4-pro` → then the office free chain: `groq/openai/gpt-oss-120b`, `cerebras/gpt-oss-120b`, `nvidia/nvidia/nemotron-3-ultra-550b-a55b`, `cloudflare/@cf/openai/gpt-oss-120b`, `zai/glm-4.5-flash`, `sambanova/Meta-Llama-3.3-70B-Instruct`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
 
 ## Tools
 - `repo_scan`

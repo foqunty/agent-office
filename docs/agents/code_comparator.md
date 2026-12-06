@@ -7,7 +7,7 @@ Compares our code with the best repos the scouts found and writes a 'what we are
 
 ## Model
 - Primary: `claude_cli/claude-opus-5-5` — Deep code analysis and judgement → Claude Opus 5.5 on the subscription.
-- Fallback: `anthropic/claude-opus-5-5`, `codex/default` → then the office free chain: `groq/openai/gpt-oss-120b`, `cerebras/gpt-oss-120b`, `nvidia/openai/gpt-oss-120b`, `cloudflare/@cf/openai/gpt-oss-120b`, `zai/glm-4.5-flash`, `sambanova/Meta-Llama-3.3-70B-Instruct`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
+- Fallback: `anthropic/claude-opus-5-5`, `codex/default` → then the office free chain: `groq/openai/gpt-oss-120b`, `cerebras/gpt-oss-120b`, `nvidia/nvidia/nemotron-3-ultra-550b-a55b`, `cloudflare/@cf/openai/gpt-oss-120b`, `zai/glm-4.5-flash`, `sambanova/Meta-Llama-3.3-70B-Instruct`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
 
 ## Tools
 - `repo_scan`

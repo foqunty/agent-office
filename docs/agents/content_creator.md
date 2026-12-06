@@ -7,7 +7,7 @@ Produces Instagram post ideas, captions, hooks, hashtags and shot lists based on
 
 ## Model
 - Primary: `codex/default` — GPT-5.5 on the Codex subscription writes strong Turkish copy at $0; Mistral Large is the fallback.
-- Fallback: `mistral/mistral-large-latest`, `openai/gpt-5.5` → then the office free chain: `groq/openai/gpt-oss-120b`, `cerebras/gpt-oss-120b`, `nvidia/openai/gpt-oss-120b`, `cloudflare/@cf/openai/gpt-oss-120b`, `zai/glm-4.5-flash`, `sambanova/Meta-Llama-3.3-70B-Instruct`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
+- Fallback: `mistral/mistral-large-latest`, `openai/gpt-5.5` → then the office free chain: `groq/openai/gpt-oss-120b`, `cerebras/gpt-oss-120b`, `nvidia/nvidia/nemotron-3-ultra-550b-a55b`, `cloudflare/@cf/openai/gpt-oss-120b`, `zai/glm-4.5-flash`, `sambanova/Meta-Llama-3.3-70B-Instruct`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
 
 ## Tools
 - `ig_draft_post`

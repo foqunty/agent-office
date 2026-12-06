@@ -7,7 +7,7 @@ Turns drafts into a polished edit (9:16 crop, trim, captions via ffmpeg) and pub
 
 ## Model
 - Primary: `gemini/gemini-3.8-flash` — Gemini 3.8 Flash: multimodal (judges images/video) and fast, on the free Gemini API tier. Gemini CLI is not usable with personal Google accounts any more, so the API key is used.
-- Fallback: `gemini/gemini-flash-latest`, `ollama/gemma4:12b` → then the office free chain: `groq/openai/gpt-oss-120b`, `cerebras/gpt-oss-120b`, `nvidia/openai/gpt-oss-120b`, `cloudflare/@cf/openai/gpt-oss-120b`, `zai/glm-4.5-flash`, `sambanova/Meta-Llama-3.3-70B-Instruct`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
+- Fallback: `gemini/gemini-flash-latest`, `ollama/gemma4:12b` → then the office free chain: `groq/openai/gpt-oss-120b`, `cerebras/gpt-oss-120b`, `nvidia/nvidia/nemotron-3-ultra-550b-a55b`, `cloudflare/@cf/openai/gpt-oss-120b`, `zai/glm-4.5-flash`, `sambanova/Meta-Llama-3.3-70B-Instruct`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
 
 ## Tools
 - `ig_list_drafts`

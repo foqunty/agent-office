@@ -7,7 +7,7 @@ Single entry point. Splits the user's sentence into sub-tasks, routes them to th
 
 ## Model
 - Primary: `codex/default` — GPT-5.5 (best OpenAI model) on the Codex subscription plans and routes at $0. Kept off Claude so no company exceeds 40% of the agents (Claude already runs 6 of 15).
-- Fallback: `openai/gpt-5.5`, `deepseek/deepseek-v4-pro` → then the office free chain: `groq/openai/gpt-oss-120b`, `cerebras/gpt-oss-120b`, `nvidia/openai/gpt-oss-120b`, `cloudflare/@cf/openai/gpt-oss-120b`, `zai/glm-4.5-flash`, `sambanova/Meta-Llama-3.3-70B-Instruct`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
+- Fallback: `openai/gpt-5.5`, `deepseek/deepseek-v4-pro` → then the office free chain: `groq/openai/gpt-oss-120b`, `cerebras/gpt-oss-120b`, `nvidia/nvidia/nemotron-3-ultra-550b-a55b`, `cloudflare/@cf/openai/gpt-oss-120b`, `zai/glm-4.5-flash`, `sambanova/Meta-Llama-3.3-70B-Instruct`, `gemini/gemini-3.5-flash-lite`, `openrouter/openrouter/free`, `ollama/${OLLAMA_MODEL}`, `ollama/granite4:7b-a1b-h`
 
 ## Tools
 - `office_status`

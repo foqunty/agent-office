@@ -4,7 +4,7 @@ role: Finds the best models, datasets and Spaces on Hugging Face for our project
 model: groq/qwen/qwen3.8-27b
 fallback:
 - gemini/gemini-3.5-flash-lite
-- nvidia/openai/gpt-oss-120b
+- nvidia/nvidia/nemotron-3-ultra-550b-a55b
 tools:
 - hf_search_models
 - hf_search_datasets

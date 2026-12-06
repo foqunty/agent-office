@@ -12,7 +12,7 @@ disabled_agents: []
 free_chain:            # "grunt work" pool: free APIs first, then local models on the Mac
   - groq/openai/gpt-oss-120b
   - cerebras/gpt-oss-120b
-  - nvidia/openai/gpt-oss-120b
+  - nvidia/nvidia/nemotron-3-ultra-550b-a55b
   - cloudflare/@cf/openai/gpt-oss-120b
   - zai/glm-4.5-flash
   - sambanova/Meta-Llama-3.3-70B-Instruct
