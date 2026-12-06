@@ -1,0 +1,7 @@
+#!/bin/sh
+# Blocks a commit that adds a secret. Install once with: make hooks
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --staged --redact --no-banner || { echo "gitleaks found a secret: commit blocked"; exit 1; }
+else
+  echo "pre-commit: gitleaks not installed (brew install gitleaks), skipping secret scan"
+fi

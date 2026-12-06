@@ -23,3 +23,14 @@ servers:
     requires_env: GITHUB_TOKEN
     allow_tools: [search_repositories, search_code, get_file_contents, list_commits, list_issues, list_pull_requests]
     untrusted: true
+  time:                # official time server: current time and time-zone conversion (Python, runs from the venv)
+    command: "${ROOT}/.venv/bin/python"
+    args: ["-m", "mcp_server_time", "--local-timezone", "Europe/Istanbul"]
+    requires_module: mcp_server_time
+    untrusted: false
+  git:                 # official git server, read-only allowlist on this repo (commit history, diffs, status)
+    command: "${ROOT}/.venv/bin/python"
+    args: ["-m", "mcp_server_git", "--repository", "${ROOT}"]
+    requires_module: mcp_server_git
+    allow_tools: [git_status, git_log, git_diff_unstaged, git_diff_staged, git_diff, git_show, git_branch]
+    untrusted: true      # commit messages and diffs are outside text

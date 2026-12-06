@@ -17,6 +17,7 @@ mcp:
 - filesystem
 - thinking
 - github
+- git
 skills: []
 needs_approval: []
 budget_usd_per_day: 0.5

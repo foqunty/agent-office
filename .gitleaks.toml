@@ -1,0 +1,9 @@
+# gitleaks config (https://github.com/gitleaks/gitleaks): default rules + this repo's known-safe fakes.
+title = "agent-office"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "synthetic demo data and test fixtures contain no real secrets"
+paths = ['''data/demo/''', '''\.env\.example$''']

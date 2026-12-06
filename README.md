@@ -55,6 +55,7 @@ make models        # [ok] = primary model reachable, [fallback] = using a fallba
 |---|---|
 | Python 3.11+ | everything |
 | Node.js (`npx`) | the filesystem / memory / sequential-thinking MCP servers (optional) |
+| `make mcp-extras` | the official Python time and git MCP servers (optional) |
 | [Ollama](https://ollama.com) | local agents (accountant, WhatsApp) – `ollama pull qwen3.5:9b granite4:7b-a1b-h` |
 | `claude` / `codex` CLIs, logged in | using your **subscriptions** instead of API keys (`USE_CLAUDE_CLI=1`, `USE_CODEX_CLI=1`) |
 
@@ -170,7 +171,7 @@ Run due triggers once by hand with `make tick`.
 | **Money** | Monthly budget breaker plus a per-agent `budget_usd_per_day`. An agent over its daily budget is forced onto free models. |
 | **Broken providers** | Circuit breaker (5 min) on 401/402/403/429/quota errors, then the next model in the chain. |
 | **Sandbox** | File tools only see `data/`; the panel listens on 127.0.0.1 with an Origin check. |
-| **No secrets in git** | `.env` is gitignored; gitleaks runs in CI. |
+| **No secrets in git** | `.env` is gitignored; gitleaks scans the full history in CI, `make secrets` runs it locally and `make hooks` blocks a commit that adds a secret. |
 
 ## Who pays for what
 
@@ -189,7 +190,7 @@ Detailed per-task comparison (success %, latency, $/1k tasks, Turkish quality): 
 
 The office is **both** an MCP client and an MCP server.
 
-- **Uses** the filesystem, memory (knowledge graph), sequential-thinking and GitHub (read-only) MCP servers. Their tools appear to agents as `mcp_<server>__<tool>` and follow the same approval and untrusted rules. Configure them in [`mcp/servers.yaml`](mcp/servers.yaml).
+- **Uses** the filesystem, memory (knowledge graph), sequential-thinking, time, git (read-only) and GitHub (read-only) MCP servers. Their tools appear to agents as `mcp_<server>__<tool>` and follow the same approval and untrusted rules. Configure them in [`mcp/servers.yaml`](mcp/servers.yaml).
 - **Is** an MCP server exposing `sekretere_gorev_ver` (give the secretary a task), `onay_bekleyenler` (pending approvals), `butce_durumu` (budget) and `son_raporlar` (latest reports):
 
 ```bash
@@ -232,6 +233,8 @@ agent-office/
 
 ```bash
 make test          # full suite on mock models: no keys, no network, no real mail
+make secrets       # gitleaks over the whole git history
+make prices        # compare our price table with LiteLLM's community list
 ```
 
 CI runs the same suite plus 20+ end-to-end mock tasks on every push. The 300+ task stress test and its results are in [`docs/EVAL.md`](docs/EVAL.md).

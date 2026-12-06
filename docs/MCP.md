@@ -14,12 +14,17 @@ tracing and untrusted-content rules as built-in tools.
 | `filesystem` | `@modelcontextprotocol/server-filesystem` (sandbox: `data/workspace`, `data/out`) | 16 (read/write/search/list) | tech_lead, frontend, backend, code_comparator, time_manager | write_file, edit_file, move_file, create_directory |
 | `memory` | `@modelcontextprotocol/server-memory` (`memory/knowledge-graph.jsonl`) | 9 (entities, relations, observations) | general_manager, accountant, time_manager, marketing_manager, gmail | delete_*; any write after reading outside content |
 | `thinking` | `@modelcontextprotocol/server-sequential-thinking` | 1 (step-by-step reasoning) | general_manager, tech_lead, code_comparator | – |
+| `time` | `mcp-server-time` (Python, `make mcp-extras`) | 3 (current time, time-zone conversion) | time_manager | – |
+| `git` | `mcp-server-git` (Python, `make mcp-extras`), this repo only | 7 read-only (status, log, diff, show, branch) | tech_lead | – (read-only allowlist) |
 | `github` | GitHub remote MCP `https://api.githubcopilot.com/mcp/` (needs `GITHUB_TOKEN`) | 6 read-only (search repos/code, files, commits, issues, PRs) | github_scout, code_comparator, tech_lead | – (read-only allowlist) |
 
 Check them: `make mcp-status` (or `.venv/bin/python -m office mcp-status`).
 
 A server that is missing or broken never stops the office: the agent simply runs without those tools.
-Requirements: Node.js (`npx`) for the three official servers, `GITHUB_TOKEN` for GitHub.
+Requirements: Node.js (`npx`) for the three official Node servers, `make mcp-extras` for time and git, `GITHUB_TOKEN` for GitHub.
+
+The office's own MCP tools carry MCP tool annotations: the three status tools are `readOnlyHint: true`,
+`sekretere_gorev_ver` is not read-only but is not destructive either, because anything irreversible waits for approval.
 
 ## 2. The office as an MCP server
 

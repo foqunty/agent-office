@@ -3,7 +3,7 @@ PY ?= python3
 VENV := .venv
 BIN := $(VENV)/bin
 
-.PHONY: up demo setup env test ci models cards mcp mcp-status tick clean
+.PHONY: up demo setup env test ci models cards mcp mcp-status tick clean mcp-extras secrets hooks prices
 
 up: setup env ## install (once) and start panel + scheduler on http://localhost:8765
 	$(BIN)/python -m office serve
@@ -41,3 +41,15 @@ mcp-status: setup ## connect to every MCP server and list tools
 
 demo: setup env ## panel with synthetic data only (for screen recordings)
 	OFFICE_DEMO=1 $(BIN)/python -m office serve
+
+mcp-extras: setup ## install the official Python MCP servers (time, git)
+	$(BIN)/pip install -q -e ".[mcp-extras]"
+
+secrets: ## scan the whole git history for secrets with gitleaks (brew install gitleaks)
+	gitleaks git . --redact --verbose
+
+hooks: ## block commits that add a secret (local gitleaks pre-commit hook)
+	cp scripts/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+
+prices: setup ## compare our price table with LiteLLM's community price list
+	$(BIN)/python -m office.prices

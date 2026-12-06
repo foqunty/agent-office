@@ -1,5 +1,8 @@
 """The office as an MCP server (stdio, JSON-RPC 2.0). Zero dependencies.
 
+Tools carry MCP tool annotations (readOnlyHint / destructiveHint / openWorldHint) so clients can tell
+safe reads from actions. Irreversible work inside the office still waits for human approval.
+
 Claude Desktop / Claude Code config:
   {"mcpServers": {"agent-office": {"command": "<repo>/.venv/bin/python", "args": ["-m", "office", "mcp"]}}}
 """
@@ -11,15 +14,19 @@ import sys
 PROTOCOL = "2025-06-18"
 
 TOOLS = [
-    {"name": "sekretere_gorev_ver", "description": "Give a task to the office secretary in one sentence. "
+    {"name": "sekretere_gorev_ver", "title": "Give the secretary a task", "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True},
+     "description": "Give a task to the office secretary in one sentence. "
      "The secretary routes it to the right agents and returns the merged answer.",
      "inputSchema": {"type": "object", "properties": {"gorev": {"type": "string", "description": "the task"}},
                      "required": ["gorev"]}},
-    {"name": "onay_bekleyenler", "description": "List actions waiting for human approval.",
+    {"name": "onay_bekleyenler", "title": "Pending approvals", "annotations": {"readOnlyHint": True, "openWorldHint": False},
+     "description": "List actions waiting for human approval.",
      "inputSchema": {"type": "object", "properties": {}}},
-    {"name": "butce_durumu", "description": "Office budget, spend and tokens.",
+    {"name": "butce_durumu", "title": "Budget status", "annotations": {"readOnlyHint": True, "openWorldHint": False},
+     "description": "Office budget, spend and tokens.",
      "inputSchema": {"type": "object", "properties": {}}},
-    {"name": "son_raporlar", "description": "Latest reports written by agents (e.g. general manager status).",
+    {"name": "son_raporlar", "title": "Latest reports", "annotations": {"readOnlyHint": True, "openWorldHint": False},
+     "description": "Latest reports written by agents (e.g. general manager status).",
      "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer"}}}},
 ]
 

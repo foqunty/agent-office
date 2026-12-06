@@ -344,3 +344,33 @@ def test_private_agent_cards_list_no_free_chain():
     for name in ("gmail", "whatsapp"):
         card = (Path(__file__).parent.parent / "docs" / "agents" / f"{name}.md").read_text()
         assert "free chain" not in card and "private agent" in card
+
+
+def test_skills_follow_the_agent_skills_format():
+    """github.com/anthropics/skills: SKILL.md with front matter; name = folder, lowercase-hyphen; short description."""
+    import re
+    from pathlib import Path
+    skills = sorted((Path(__file__).parent.parent / "skills").glob("*/SKILL.md"))
+    assert skills
+    for f in skills:
+        text = f.read_text(encoding="utf-8")
+        assert text.startswith("---\n"), f
+        meta = dict(line.split(": ", 1) for line in text.split("---\n")[1].strip().splitlines())
+        assert meta["name"] == f.parent.name and re.fullmatch(r"[a-z0-9-]{1,64}", meta["name"]), f
+        assert 0 < len(meta["description"]) <= 1024, f
+
+
+def test_mcp_server_tools_carry_annotations():
+    from office.mcp_server import TOOLS
+    for t in TOOLS:
+        assert t["title"] and "readOnlyHint" in t["annotations"], t["name"]
+    reads = {t["name"] for t in TOOLS if t["annotations"]["readOnlyHint"]}
+    assert reads == {"onay_bekleyenler", "butce_durumu", "son_raporlar"}
+
+
+def test_price_check_compares_against_litellm_table():
+    from office.prices import compare
+    rows = {r[0]: r for r in compare(load_config(), {"gpt-5.5": {"input_cost_per_token": 5e-06,
+                                                                 "output_cost_per_token": 3e-05}})}
+    assert rows["openai/gpt-5.5"][3:] == (5.0, 30.0)
+    assert rows["anthropic/claude-opus-5-5"][3] is None

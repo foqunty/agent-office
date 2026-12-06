@@ -24,7 +24,7 @@ Deadlines, weekly plans from task PDFs, focus blocks in free calendar slots, est
 
 ## Permissions
 - Needs human approval: irreversible tools only (automatic)
-- Skills: none · MCP servers: `memory`, `filesystem`
+- Skills: none · MCP servers: `memory`, `filesystem`, `time`
 
 ## Proactive behaviour
 - 30 8 * * *: Morning plan: today's events, conflicts, free slots, reminders due today, and the next deadline. Propose focus blocks (do not add them without approval).

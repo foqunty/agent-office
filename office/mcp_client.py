@@ -134,8 +134,13 @@ class MCPServer:
         need = self.spec.get("requires_env")
         if need and not os.environ.get(need):
             return False, f"needs {need} in .env"
-        if self.spec.get("command") and not shutil.which(self.spec["command"]):
+        if self.spec.get("command") and not shutil.which(_expand(self.spec["command"])):
             return False, f"`{self.spec['command']}` not installed"
+        module = self.spec.get("requires_module")
+        if module:
+            import importlib.util
+            if importlib.util.find_spec(module) is None:
+                return False, f"python package `{module}` not installed (make mcp-extras)"
         return True, "ok"
 
     def _next(self) -> int:
@@ -158,7 +163,7 @@ class MCPServer:
                 if a.startswith(str(ROOT / "data") + "/"):
                     Path(a).mkdir(parents=True, exist_ok=True)
             env = {k: _expand(v) for k, v in (self.spec.get("env") or {}).items()}
-            self.transport = StdioTransport(self.spec["command"], args, env)
+            self.transport = StdioTransport(_expand(self.spec["command"]), args, env)
         init = self.transport.request({"jsonrpc": "2.0", "id": self._next(), "method": "initialize", "params": {
             "protocolVersion": PROTOCOL, "capabilities": {},
             "clientInfo": {"name": "agent-office", "version": "0.1.0"}}}, timeout)

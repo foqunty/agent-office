@@ -19,6 +19,7 @@ tools:
 mcp:
 - memory
 - filesystem
+- time
 skills: []
 needs_approval: []
 budget_usd_per_day: 0.5
