@@ -103,6 +103,27 @@ flowchart TB
     CM --- GMAIL["Gmail (private)"] & WA["WhatsApp (private)"]
 ```
 
+### What each agent does
+
+| Agent | Main job |
+|---|---|
+| Secretary | The single front door. Splits your sentence into sub-tasks, sends each to the right agent and merges the answers into one reply. |
+| General Manager | Collects a status report from every department every 3 hours: done, blocked, spend, next priorities. Writes a one-page CEO brief every Monday. |
+| Accountant | Tracks tokens, money spent and the remaining budget per agent and per model. Warns at 80% of the budget. |
+| Time Manager | Turns task PDFs into weekly plans with deadlines and places focus blocks in free calendar slots. Flags conflicts and estimate-vs-actual gaps. |
+| Tech Lead | Splits software work between frontend and backend and defines the API contract. Reviews the result and checks repo rules. |
+| Frontend | Builds UIs (HTML/CSS/JS, React) in a sandbox folder. |
+| Backend | Builds APIs, databases and scripts in a sandbox folder. Running tests needs your approval. |
+| Code Comparator | Compares our code with the best repos the scouts found and writes a "what we are missing" checklist. |
+| HF Scout | Finds the best models, datasets and Spaces on Hugging Face for our projects, e.g. Turkish or small local models. |
+| GitHub Scout | Finds the best open-source repos similar to our projects and notes what makes them good. |
+| Marketing Manager | Owns the Instagram strategy and the weekly content plan. Coordinates the trend watcher, content creator and editor. |
+| Trend Watcher | Follows viral reels, sounds and formats and tells the editor what to borrow: format, hook, length. |
+| Content Creator | Writes post ideas, captions, hooks, hashtags and shot lists from the plan and the trends. |
+| IG Editor & Publisher | Turns drafts into a finished edit (9:16 crop, trim, captions with ffmpeg). Publishes only after your approval. |
+| Gmail (private) | Sorts your inbox by who, how urgent and who is waiting, and drafts replies in your style. Sending needs your approval; mail never reaches a free provider. |
+| WhatsApp (private) | Summarises exported chats, catches promises and unanswered questions, and drafts replies. Chats stay on your machine; sending needs your approval. |
+
 | Agent | Primary model → fallback | Why this model | Works on its own |
 |---|---|---|---|
 | Secretary | Codex (GPT-5.5) → GPT-5.5 API → DeepSeek | Best structured-JSON planning | – |
