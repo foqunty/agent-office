@@ -1,5 +1,5 @@
 name: marketing_manager
-role: 'Owns the Instagram strategy: weekly content plan, coordinates trend watcher, content creator and editor.'
+role: 'Owns the Instagram strategy: weekly content plan, coordinates trend watcher, and content creator.'
 model: cohere/command-a-03-2025
 fallback:
 - mistral/mistral-large-latest
@@ -26,7 +26,6 @@ reports_to: general_manager
 colleagues:
 - trend_watcher
 - content_creator
-- ig_editor
 - accountant
 - time_manager
 keywords:
@@ -47,4 +46,4 @@ examples:
 - in: (Pazartesi cron)
   out: Haftalık plan raporu
 known_issues:
-- No real Instagram analytics unless the Graph API token is set.
+- No real Instagram analytics or publishing yet (no Instagram API connection).

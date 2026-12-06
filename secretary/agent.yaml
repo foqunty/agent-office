@@ -18,7 +18,7 @@ department: Front desk
 reports_to: user
 keywords: []
 model_reason: GPT-5.5 (best OpenAI model) on the Codex subscription plans and routes at $0. Kept off Claude so no
-  company exceeds 40% of the agents (Claude already runs 6 of 15).
+  company exceeds 40% of the agents (Claude already runs 6 of 14).
 examples:
 - in: Perşembeki toplantıdan önce Selin'in son 3 mailini özetle, toplantı kayarsa ekibe haber ver
   out: gmail → time_manager (paralel), sonuç birleştirilir; ekibe mail taslağı onaya düşer

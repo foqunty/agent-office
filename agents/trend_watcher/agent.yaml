@@ -1,5 +1,5 @@
 name: trend_watcher
-role: Follows viral Instagram reels/sounds/formats and reports to the editor what to copy (format, hook, length,
+role: Follows viral Instagram reels/sounds/formats and reports to the content creator what to copy (format, hook, length,
   sound).
 model: gemini/gemini-3.5-flash-lite
 fallback:
@@ -17,15 +17,15 @@ needs_approval: []
 budget_usd_per_day: 0.5
 triggers:
 - cron: 0 */6 * * *
-  task: 'Scan trends and write a short report for the editor: top 3 formats, hook lines, length, sound. Save with
+  task: 'Scan trends and write a short report for the content creator: top 3 formats, hook lines, length, sound. Save with
     write_report.'
 - event: new_trend
-  task: New trend links were added to data/trends. Analyse them for the editor.
+  task: New trend links were added to data/trends. Analyse them for the content creator.
 title: Viral Trend Watcher
 department: Marketing
-reports_to: ig_editor
+reports_to: marketing_manager
 colleagues:
-- ig_editor
+- content_creator
 - marketing_manager
 keywords:
 - trend
@@ -44,4 +44,4 @@ examples:
 - in: (6 saatte bir)
   out: Editöre rapor
 known_issues:
-- Instagram has no public trending API; uses user links, Graph API hashtag search or demo data.
+- Instagram has no public trending API; uses user links or demo data.

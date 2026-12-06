@@ -13,7 +13,7 @@ def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] not in COMMANDS and not argv[0].startswith("-"):
         argv = ["ask", " ".join(argv)]
-    p = argparse.ArgumentParser(prog="office", description="Agent Office — one secretary, 15 specialists.")
+    p = argparse.ArgumentParser(prog="office", description="Agent Office — one secretary, 14 specialists.")
     sub = p.add_subparsers(dest="cmd")
     sub.add_parser("ask").add_argument("text")
     s = sub.add_parser("serve", help="panel + scheduler on http://localhost:8765")

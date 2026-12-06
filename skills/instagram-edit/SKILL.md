@@ -1,6 +1,6 @@
 ---
 name: instagram-edit
-description: Reels/post production playbook — hook, pacing, 9:16 edit, captions, hashtags, approval before publishing.
+description: Reels/post production playbook — hook, pacing, 9:16 edit, captions, hashtags, ready-to-post drafts.
 ---
 # Instagram edit skill
 
@@ -12,9 +12,9 @@ description: Reels/post production playbook — hook, pacing, 9:16 edit, caption
 ## Pipeline
 1. Trend watcher report → choose format, hook pattern, length, sound.
 2. Content creator → caption (first line = hook), 5–10 specific hashtags, shot list.
-3. Editor → `video_edit(input, start, duration, caption)` for a 9:16 render.
+3. Edit the 9:16 video yourself (no editor agent for now).
 4. Quality check: spelling, no false claims, no personal data of others, music rights.
-5. `ig_publish` → ALWAYS waits for human approval. Never publish without it.
+5. Publishing is manual for now: the office has no Instagram API connection.
 
 ## Caption template
 ```

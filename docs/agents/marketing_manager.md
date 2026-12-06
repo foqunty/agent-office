@@ -3,7 +3,7 @@
 **Department:** Marketing · **Reports to:** general_manager
 
 ## What it does
-Owns the Instagram strategy: weekly content plan, coordinates trend watcher, content creator and editor.
+Owns the Instagram strategy: weekly content plan, coordinates trend watcher, and content creator.
 
 ## Model
 - Primary: `cohere/command-a-03-2025` — Cohere Command A: strong business/strategy writing from a different model family (diversity), free trial key. Mistral Large is the fallback once a Mistral plan is active.
@@ -32,4 +32,4 @@ Owns the Instagram strategy: weekly content plan, coordinates trend watcher, con
 | (Pazartesi cron) | Haftalık plan raporu |
 
 ## Known issues
-- No real Instagram analytics unless the Graph API token is set.
+- No real Instagram analytics or publishing yet (no Instagram API connection).

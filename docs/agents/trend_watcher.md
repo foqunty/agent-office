@@ -1,9 +1,9 @@
 # Viral Trend Watcher (`trend_watcher`)
 
-**Department:** Marketing · **Reports to:** ig_editor
+**Department:** Marketing · **Reports to:** marketing_manager
 
 ## What it does
-Follows viral Instagram reels/sounds/formats and reports to the editor what to copy (format, hook, length, sound).
+Follows viral Instagram reels/sounds/formats and reports to the content creator what to copy (format, hook, length, sound).
 
 ## Model
 - Primary: `gemini/gemini-3.5-flash-lite` — Free tier and multimodal; trend scans run often.
@@ -20,8 +20,8 @@ Follows viral Instagram reels/sounds/formats and reports to the editor what to c
 - Skills: `instagram-edit` · MCP servers: none (built-in tools)
 
 ## Proactive behaviour
-- 0 */6 * * *: Scan trends and write a short report for the editor: top 3 formats, hook lines, length, sound. Save with write_report.
-- new_trend: New trend links were added to data/trends. Analyse them for the editor.
+- 0 */6 * * *: Scan trends and write a short report for the content creator: top 3 formats, hook lines, length, sound. Save with write_report.
+- new_trend: New trend links were added to data/trends. Analyse them for the content creator.
 
 ## Example tasks
 | Input | Output |
@@ -31,4 +31,4 @@ Follows viral Instagram reels/sounds/formats and reports to the editor what to c
 | (6 saatte bir) | Editöre rapor |
 
 ## Known issues
-- Instagram has no public trending API; uses user links, Graph API hashtag search or demo data.
+- Instagram has no public trending API; uses user links or demo data.

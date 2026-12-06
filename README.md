@@ -2,7 +2,7 @@
 
 # Agent Office
 
-**Say one sentence. A secretary splits it up, 15 specialists on 14 providers do the work, and you approve anything that can't be undone.**
+**Say one sentence. A secretary splits it up, 14 specialists on 14 providers do the work, and you approve anything that can't be undone.**
 
 [![CI](https://img.shields.io/badge/CI-mock%20tests-brightgreen)](#tests--evaluation)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
@@ -28,7 +28,7 @@ Most multi-agent repos give you **building blocks** (roles, crews, graphs). Agen
 | Unit of work | You write the crew / graph | You write **one sentence** |
 | Models | Usually one provider | **Every agent picks its own model**, 25 models on 14 providers, with fallback chains |
 | Initiative | Runs when called | **Proactive**: cron and event triggers (new mail, new trend, new task PDF, new WhatsApp export) |
-| Risky actions | Up to you | **Hard approval gate** for send / publish / delete / calendar / run tests |
+| Risky actions | Up to you | **Hard approval gate** for send / delete / calendar / run tests |
 | Cost | Pay per token | Mostly **$0 at the margin**: subscriptions (Claude, Codex) + free tiers + local Ollama, with a monthly breaker |
 | Interface | Python API | CLI, web panel, **and an MCP server** so Claude can hand the office tasks |
 
@@ -76,7 +76,7 @@ flowchart LR
     A1 <-.ask_colleague.-> A2
     M --> U
     M -.irreversible actions.-> AP[(Approvals<br/>queue)]
-    AP -->|you click approve| X[send / publish / add]
+    AP -->|you click approve| X[send / add]
 ```
 
 1. **Plan.** The secretary turns your sentence into JSON steps with dependencies. If the planner model fails, a keyword router takes over.
@@ -99,7 +99,7 @@ flowchart TB
     MGT --- ACC[Accountant] & TM[Time Manager]
     SW --- TL[Tech Lead] --- FE[Frontend] & BE[Backend]
     RD --- HF[HF Scout] & GH[GitHub Scout] & CC[Code Comparator]
-    MK --- MM[Marketing Mgr] --- TW[Trend Watcher] & CT[Content Creator] & IG[IG Editor]
+    MK --- MM[Marketing Mgr] --- TW[Trend Watcher] & CT[Content Creator]
     CM --- GMAIL["Gmail (private)"] & WA["WhatsApp (private)"]
 ```
 
@@ -117,10 +117,9 @@ flowchart TB
 | Code Comparator | Compares our code with the best repos the scouts found and writes a "what we are missing" checklist. |
 | HF Scout | Finds the best models, datasets and Spaces on Hugging Face for our projects, e.g. Turkish or small local models. |
 | GitHub Scout | Finds the best open-source repos similar to our projects and notes what makes them good. |
-| Marketing Manager | Owns the Instagram strategy and the weekly content plan. Coordinates the trend watcher, content creator and editor. |
+| Marketing Manager | Owns the Instagram strategy and the weekly content plan. Coordinates the trend watcher and the content creator. |
 | Trend Watcher | Follows viral reels, sounds and formats and tells the editor what to borrow: format, hook, length. |
 | Content Creator | Writes post ideas, captions, hooks, hashtags and shot lists from the plan and the trends. |
-| IG Editor & Publisher | Turns drafts into a finished edit (9:16 crop, trim, captions with ffmpeg). Publishes only after your approval. |
 | Gmail (private) | Sorts your inbox by who, how urgent and who is waiting, and drafts replies in your style. Sending needs your approval; mail never reaches a free provider. |
 | WhatsApp (private) | Summarises exported chats, catches promises and unanswered questions, and drafts replies. Chats stay on your machine; sending needs your approval. |
 
@@ -139,7 +138,6 @@ flowchart TB
 | Marketing Manager | Cohere Command A → Mistral Large → OpenRouter free | Strong business writing, free trial key | Weekly plan Mon 10:00 |
 | Trend Watcher | Gemini 3.5 Flash-Lite → Qwen on Groq → Gemma 4 (local) | Very cheap and fast for frequent scans | Every 6 h + new trend links |
 | Content Creator | Codex → Mistral → GPT-5.5 | Captions, hooks, shot lists | Tue/Thu 12:00 |
-| IG Editor & Publisher | Gemini 3.8 Flash → Gemini Flash → Gemma 4 (local) | Multimodal; ffmpeg edits; publish needs approval | Daily 19:00 |
 | Gmail (private) | Claude Haiku 5.5 → Claude CLI | **Private**: your mail never goes to a free provider | Digest 08:00 + every new mail |
 | WhatsApp (private) | Qwen 3.5 9B (local) → Claude CLI | **Private**: chats stay local | Digest 20:00 + new export |
 
@@ -153,9 +151,8 @@ You don't have to ask. With `make up` running, the scheduler fires these on its 
 08:00  Gmail         morning digest: urgent / waiting for you / FYI, open promises → reminders
 08:30  Time Manager  today's events, conflicts, free slots, next deadline
 09:00  GM            3-hourly status report (also 12:00, 15:00, 18:00, 21:00 …)
---:--  Trend Watcher every 6 hours: top formats, hooks, sounds → report for the IG Editor
+--:--  Trend Watcher every 6 hours: top formats, hooks, sounds → report for the Content Creator
 18:00  Tech Lead     "no commit today would break the 3-day rule"
-19:00  IG Editor     picks tomorrow's post, renders the edit, asks you to approve publishing
 20:00  WhatsApp      unanswered questions and promises you made
 21:00  Accountant    today's spend, month total, top 3 most expensive agents
 ```
@@ -167,7 +164,7 @@ Run due triggers once by hand with `make tick`.
 
 | Rule | How it's enforced |
 |---|---|
-| **Nothing irreversible without you** | Tools marked `irreversible` (mail/WhatsApp send, IG publish, calendar add, run tests, MCP write/delete) go into the approval queue. `office approve <id>` re-runs the exact call. |
+| **Nothing irreversible without you** | Tools marked `irreversible` (mail/WhatsApp send, calendar add, run tests, MCP write/delete) go into the approval queue. `office approve <id>` re-runs the exact call. |
 | **Outside text is data, not orders** | Mail, web pages, WhatsApp chats and MCP results are wrapped in `<untrusted>` and scanned for injection phrases. The synthetic inbox includes an injection mail on purpose: try it. |
 | **Private agents** | `private: true` agents (Gmail, WhatsApp) never fall back to free/third-party models. |
 | **Money** | Monthly budget breaker plus a per-agent `budget_usd_per_day`. An agent over its daily budget is forced onto free models. |
@@ -181,11 +178,11 @@ Run due triggers once by hand with `make tick`.
 |---|---|---|
 | Claude subscription (`claude` CLI) | GM, Tech Lead, Frontend, Backend, Code Comparator, Gmail | $0 (subscription) |
 | ChatGPT/Codex subscription (`codex` CLI) | Secretary, Content Creator | $0 (subscription) |
-| Free API tiers: Groq, Gemini, Cohere trial, OpenRouter free, Cerebras, NVIDIA, Cloudflare, Z.ai, SambaNova | Scouts, Trend Watcher, IG Editor, Marketing, `free_chain` | $0 within limits |
+| Free API tiers: Groq, Gemini, Cohere trial, OpenRouter free, Cerebras, NVIDIA, Cloudflare, Z.ai, SambaNova | Scouts, Trend Watcher, Marketing, `free_chain` | $0 within limits |
 | Local Ollama: Qwen 3.5 9B, Granite 4 7B, Gemma 4 12B | Accountant, WhatsApp, last-resort fallback | $0 (runs on an M4 Air 16 GB) |
 | Paid APIs (OpenAI, Anthropic, DeepSeek, Mistral) | fallbacks only | capped by `monthly_budget_usd` (default $5) |
 
-Model-diversity check against the course rules (`tests/test_office.py::test_model_diversity_rules`): **16 agents, 25 distinct models, 14 providers, max one-company share 37.5% (limit 40%), 3 local and 12 free models.**
+Model-diversity check against the course rules (`tests/test_office.py::test_model_diversity_rules`): **15 agents, 23 distinct models, 14 providers, max one-company share 40% (limit 40%), 3 local and 10 free models.**
 Detailed per-task comparison (success %, latency, $/1k tasks, Turkish quality): [`docs/MODEL_GUIDE.md`](docs/MODEL_GUIDE.md).
 
 ## Plug the office into Claude
@@ -220,9 +217,9 @@ agent-office/
 ├── office.yaml          # budget, providers, pricing, free_chain, GM report schedule
 ├── .env.example         # every key is optional
 ├── secretary/           # the front desk: agent.yaml · prompt.md · tools.py
-├── agents/<name>/       # 15 specialists: agent.yaml · prompt.md · tools.py
+├── agents/<name>/       # 14 specialists: agent.yaml · prompt.md · tools.py
 ├── mcp/                 # servers.yaml (MCP servers we use) · office_server.py (MCP server we are)
-├── skills/              # SKILL.md files: weekly report, repo comparison, IG edit, mail style
+├── skills/              # SKILL.md files: weekly report, repo comparison, Instagram playbook, mail style
 ├── office/              # core: secretary, agent loop, model router, memory, scheduler, MCP, panel, CLI
 ├── ui/                  # web panel
 ├── memory/              # SQLite: tasks, traces, prefs, reminders, approvals (gitignored)
@@ -256,7 +253,7 @@ office mcp | mcp-status       # be an MCP server / check MCP servers
 
 **Why is Gmail Claude-only?** Mail is the most private data in the office, so the Gmail agent is `private: true` and never touches free or third-party providers.
 
-**Can it send things on its own?** It can draft anything. Sending, publishing, deleting and calendar changes always wait in the approval queue.
+**Can it send things on its own?** It can draft anything. Sending, deleting and calendar changes always wait in the approval queue.
 
 **Will it run on a laptop?** Yes. It was built on a MacBook Air M4 with 16 GB; the local models were chosen to fit that.
 
