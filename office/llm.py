@@ -133,9 +133,16 @@ class ModelRouter:
             return False
         return self.memory.month_spend() >= self.cfg.monthly_budget_usd
 
+    # private context (mail, chats, anything from a private agent) may only reach the user's own machine or the
+    # user's paid subscriptions, never a free tier or another third-party API
+    PRIVATE_SAFE = {"ollama", "claude_cli", "codex"}
+    PRIVATE_DEFAULT = ["claude_cli/sonnet", "ollama/${OLLAMA_MODEL}"]
+
     def full_chain(self, chain: list[str], private: bool = False) -> list[str]:
+        refs = [*chain, *self.cfg.free_chain] if not private else \
+            [r for r in chain if expand(r).split("/")[0] in self.PRIVATE_SAFE] or self.PRIVATE_DEFAULT
         seen, out = set(), []
-        for ref in [*chain, *([] if private else self.cfg.free_chain)]:
+        for ref in refs:
             ref = expand(ref)
             if ref not in seen:
                 seen.add(ref)

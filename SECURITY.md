@@ -10,7 +10,8 @@ You can expect a first answer within 3 days.
   human approval.
 - Outside content (mail, chats, web pages, MCP results, stored memory) is wrapped as `<untrusted>` data, scanned for
   injection patterns, and marks the task as tainted: memory writes after that need approval too.
-- Private agents (Gmail, WhatsApp) never fall back to a free or third-party model.
+- Private agents (Gmail, WhatsApp) never fall back to a free or third-party model, and once private context reaches
+  another agent, that agent may only use local models or the user's own subscriptions (Claude, Codex).
 - The panel listens on 127.0.0.1 only and rejects cross-origin requests.
 - `.env` is gitignored; gitleaks scans the full history on every push.
 

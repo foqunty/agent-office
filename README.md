@@ -68,7 +68,7 @@ Each agent has a fallback chain, then a shared free chain. Full cards: [`docs/ag
 
 - **Approval gate:** mail/WhatsApp send, calendar add, running tests and MCP writes wait in a queue (`office approve <id>`).
 - **Outside text is data:** mail, chats, web and MCP results are wrapped as `<untrusted>`, scanned for injection, and make memory writes need approval.
-- **Private agents:** Gmail and WhatsApp never fall back to free or third-party models.
+- **Private agents:** Gmail and WhatsApp never fall back to free or third-party models; any agent that receives their data is limited to local models and your subscriptions.
 - **Budget:** monthly breaker plus a daily limit per agent; over the limit means free models only.
 - **Sandbox:** file tools see only `data/`; the panel listens on 127.0.0.1.
 - **No secrets in git:** gitleaks scans the full history in CI; `make hooks` blocks a commit that adds one.

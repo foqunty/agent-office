@@ -405,3 +405,13 @@ def test_examples_run_without_keys():
         out = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=120,
                              env={"PATH": "/usr/bin:/bin", "OFFICE_DB": ":memory:"})
         assert out.returncode == 0, (script.name, out.stderr[-500:])
+
+
+def test_private_context_never_reaches_free_or_third_party_models():
+    office = Office(memory=Memory(":memory:"), mock=True)
+    for agent in office.cfg.agents.values():
+        chain = office.router.full_chain(agent.chain, private=True)
+        assert chain, agent.name
+        assert all(m.split("/")[0] in {"ollama", "claude_cli", "codex"} for m in chain), (agent.name, chain)
+    tl = office.router.full_chain(office.cfg.agents["time_manager"].chain, private=True)
+    assert tl[0].startswith(("claude_cli", "ollama"))
