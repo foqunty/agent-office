@@ -20,7 +20,7 @@ def card(a, office_cfg) -> str:
 
 ## Model
 - Primary: `{a.model}` — {a.model_reason}
-- Fallback: {', '.join(f'`{m}`' for m in a.fallback) or 'none'} → then the office free chain: {', '.join(f'`{m}`' for m in office_cfg.free_chain)}
+- Fallback: {', '.join(f'`{m}`' for m in a.fallback) or 'none'} {'→ private agent: no free or third-party fallback, it stops instead' if a.private else '→ then the office free chain: ' + ', '.join(f'`{m}`' for m in office_cfg.free_chain)}
 
 ## Tools
 {lst(a.tools)}

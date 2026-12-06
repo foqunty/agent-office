@@ -345,3 +345,10 @@ def test_agent_run_starts_tainted_when_told(office):
 def test_stored_reports_and_reminders_are_read_as_untrusted(office):
     load_all()
     assert REGISTRY["read_reports"].untrusted and REGISTRY["list_reminders"].untrusted
+
+
+def test_private_agent_cards_list_no_free_chain():
+    from pathlib import Path
+    for name in ("gmail", "whatsapp"):
+        card = (Path(__file__).parent.parent / "docs" / "agents" / f"{name}.md").read_text()
+        assert "free chain" not in card and "private agent" in card
