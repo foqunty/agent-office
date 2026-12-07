@@ -18,31 +18,35 @@ Which model each agent should use, from measured results, not guesses.
 
 ## Overall, full runs
 
+![Success vs latency](bench/leaderboard.svg)
+
+The 95% CI is the Wilson score interval: with 54 tasks a 3-point gap between two models is noise. Run inputs (task file hash, judge, models) are in [`docs/bench/manifest.json`](bench/manifest.json).
+
 <!-- auto:full -->
-| Model | Tasks | Success | Avg latency | TR (1-5) |
-|---|---|---|---|---|
-| `antigravity/gemini-4-neon-low` | 54 | 98% | 8.0 s | 4.5 |
-| `nvidia/nvidia/nemotron-3-ultra-550b-a55b` | 54 | 96% | 7.9 s | 4.8 |
-| `ollama/qwen3.5:9b` | 53 | 96% | 78.7 s | 4.8 |
-| `claude_cli/opus` | 54 | 94% | 14.7 s | 5.0 |
-| `antigravity/gemini-4-carbon-low` | 54 | 93% | 9.2 s | 5.0 |
-| `ollama/gemma4:12b` | 53 | 92% | 38.9 s | 5.0 |
-| `antigravity/gemini-4-hydrogen-low` | 54 | 91% | 5.5 s | 5.0 |
-| `claude_cli/sonnet` | 54 | 91% | 15.3 s | 5.0 |
-| `openrouter/openrouter/free` | 53 | 89% | 6.4 s | 4.6 |
-| `gemini/gemini-3.5-flash-lite` | 54 | 87% | 1.6 s | 5.0 |
-| `groq/qwen/qwen3.8-27b` | 54 | 85% | 0.6 s | 4.8 |
-| `groq/openai/gpt-oss-120b` | 54 | 85% | 1.0 s | 5.0 |
-| `claude_cli/haiku` | 54 | 81% | 14.8 s | 4.5 |
-| `codex/default` | 54 | 80% | 7.2 s | 4.9 |
-| `cloudflare/@cf/openai/gpt-oss-120b` | 54 | 78% | 3.8 s | 4.8 |
-| `cohere/command-a-03-2025` | 54 | 76% | 4.6 s | 4.6 |
-| `ollama/qwen2.5:7b` | 54 | 67% | 10.9 s | 3.3 |
-| `ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M` | 54 | 65% | 6.6 s | 4.7 |
-| `ollama/aya-expanse:8b` | 54 | 57% | 11.8 s | 4.8 |
-| `ollama/granite4:7b-a1b-h` | 54 | 48% | 5.8 s | 3.2 |
-| `ollama/llama3.1:8b` | 54 | 48% | 7.6 s | 4.5 |
-| `ollama/fitkoc:latest` | 50 | 34% | 2.0 s | 4.8 |
+| Model | Tasks | Success | 95% CI | Avg latency | TR (1-5) |
+|---|---|---|---|---|---|
+| `antigravity/gemini-4-neon-low` | 54 | 98% | 90–100% | 8.0 s | 4.5 |
+| `nvidia/nvidia/nemotron-3-ultra-550b-a55b` | 54 | 96% | 87–99% | 7.9 s | 4.8 |
+| `ollama/qwen3.5:9b` | 53 | 96% | 87–99% | 78.7 s | 4.8 |
+| `claude_cli/opus` | 54 | 94% | 85–98% | 14.7 s | 5.0 |
+| `antigravity/gemini-4-carbon-low` | 54 | 93% | 82–97% | 9.2 s | 5.0 |
+| `ollama/gemma4:12b` | 53 | 92% | 82–97% | 38.9 s | 5.0 |
+| `antigravity/gemini-4-hydrogen-low` | 54 | 91% | 80–96% | 5.5 s | 5.0 |
+| `claude_cli/sonnet` | 54 | 91% | 80–96% | 15.3 s | 5.0 |
+| `openrouter/openrouter/free` | 53 | 89% | 77–95% | 6.4 s | 4.6 |
+| `gemini/gemini-3.5-flash-lite` | 54 | 87% | 76–94% | 1.6 s | 5.0 |
+| `groq/qwen/qwen3.8-27b` | 54 | 85% | 73–92% | 0.6 s | 4.8 |
+| `groq/openai/gpt-oss-120b` | 54 | 85% | 73–92% | 1.0 s | 5.0 |
+| `claude_cli/haiku` | 54 | 81% | 69–90% | 14.8 s | 4.5 |
+| `codex/default` | 54 | 80% | 67–88% | 7.2 s | 4.9 |
+| `cloudflare/@cf/openai/gpt-oss-120b` | 54 | 78% | 65–87% | 3.8 s | 4.8 |
+| `cohere/command-a-03-2025` | 54 | 76% | 63–85% | 4.6 s | 4.6 |
+| `ollama/qwen2.5:7b` | 54 | 67% | 53–78% | 10.9 s | 3.3 |
+| `ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M` | 54 | 65% | 51–76% | 6.6 s | 4.7 |
+| `ollama/aya-expanse:8b` | 54 | 57% | 44–70% | 11.8 s | 4.8 |
+| `ollama/granite4:7b-a1b-h` | 54 | 48% | 35–61% | 5.8 s | 3.2 |
+| `ollama/llama3.1:8b` | 54 | 48% | 35–61% | 7.6 s | 4.5 |
+| `ollama/fitkoc:latest` | 50 | 34% | 22–48% | 2.0 s | 4.8 |
 <!-- /auto:full -->
 
 ## Per task type, full runs
@@ -361,61 +365,61 @@ The Gemini CLI no longer serves individual accounts, so the office reaches the G
 ## Screened models (9 tasks each)
 
 <!-- auto:screen -->
-| Model | Tasks | Success | Avg latency | TR (1-5) |
-|---|---|---|---|---|
-| `gemini/gemini-3.8-flash` | 10 | 100% | 162.6 s | 5.0 |
-| `groq/openai/gpt-oss-20b` | 9 | 100% | 0.7 s | 5.0 |
-| `gemini/gemini-3.1-flash-lite` | 9 | 100% | 0.8 s | 5.0 |
-| `cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast` | 9 | 100% | 1.2 s | 5.0 |
-| `cohere/north-mini-code-1.0` | 9 | 100% | 1.0 s | 4.0 |
-| `gemini/gemini-3.6-flash` | 9 | 100% | 3.4 s | 5.0 |
-| `cloudflare/@cf/meta/llama-4-scout-17b-16e-instruct` | 9 | 100% | 1.6 s | 5.0 |
-| `gemini/gemini-robotics-er-2-preview` | 9 | 100% | 2.0 s | 5.0 |
-| `nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | 9 | 100% | 2.9 s | 4.0 |
-| `cohere/command-r-plus-08-2024` | 9 | 100% | 4.4 s | 5.0 |
-| `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | 9 | 100% | 3.3 s | 5.0 |
-| `gemini/gemini-4-hydrogen` | 9 | 100% | 27.1 s | 5.0 |
-| `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` | 9 | 100% | 7.0 s | 5.0 |
-| `cloudflare/@cf/qwen/qwen3.8-27b` | 9 | 100% | 5.4 s | 5.0 |
-| `cohere/command-a-reasoning-08-2025` | 9 | 100% | 5.5 s | 5.0 |
-| `cloudflare/@cf/google/gemma-4-26b-a4b-it` | 9 | 100% | 13.2 s | 5.0 |
-| `nvidia/thinkingmachines/inkling-2-small` | 9 | 100% | 29.0 s | 5.0 |
-| `cloudflare/@cf/zai-org/glm-4.7-flash` | 9 | 100% | 11.7 s | 5.0 |
-| `nvidia/stepfun-ai/step-5-preview` | 9 | 100% | 18.4 s | 5.0 |
-| `nvidia/minimaxai/minimax-m3.1-flash` | 9 | 100% | 105.1 s | 5.0 |
-| `nvidia/mistralai/mistral-large-4-1t-a52b` | 8 | 100% | 51.2 s | 5.0 |
-| `gemini/gemini-3.1-flash-lite-preview` | 9 | 89% | 1.9 s | 5.0 |
-| `gemini/gemini-flash-lite-latest` | 9 | 89% | 0.6 s | 5.0 |
-| `nvidia/nvidia/nemotron-3.5-bolt-e4b` | 9 | 89% | 0.6 s | 5.0 |
-| `cohere/command-r7b-12-2024` | 9 | 89% | 1.0 s | 5.0 |
-| `cloudflare/@cf/mistralai/mistral-small-3.1-24b-instruct` | 9 | 89% | 1.8 s | 4.3 |
-| `cohere/c4ai-aya-expanse-32b` | 9 | 89% | 1.4 s | 5.0 |
-| `cohere/command-r-08-2024` | 9 | 89% | 6.2 s | 5.0 |
-| `cohere/command-r7b-arabic-02-2025` | 8 | 88% | 2.0 s | 4.0 |
-| `cohere/command-a-plus-05-2026` | 8 | 88% | 1.7 s | 5.0 |
-| `nvidia/poolside/laguna-xs-2.1` | 9 | 78% | 1.0 s | 5.0 |
-| `cloudflare/@cf/aisingapore/gemma-sea-lion-v4-27b-it` | 9 | 78% | 0.9 s | 5.0 |
-| `cloudflare/@cf/qwen/qwen2.5-coder-32b-instruct` | 9 | 78% | 2.5 s | 5.0 |
-| `cohere/command-a-vision-07-2025` | 9 | 78% | 1.5 s | 5.0 |
-| `cloudflare/@cf/openai/gpt-oss-20b` | 9 | 78% | 2.1 s | 5.0 |
-| `cohere/c4ai-aya-vision-32b` | 9 | 78% | 1.5 s | 5.0 |
-| `nvidia/nvidia/ising-calibration-1.5-31b` | 9 | 78% | 3.9 s | 5.0 |
-| `cloudflare/@cf/mistral/mistral-7b-instruct-v0.2-lora` | 9 | 78% | 6.8 s | 4.0 |
-| `ollama/mistral:7b` | 9 | 78% | 10.0 s | 2.7 |
-| `ollama/gemma2:9b` | 9 | 78% | 8.8 s | 4.7 |
-| `cloudflare/@cf/daily-co/phonellm-mini-alpha-2` | 9 | 67% | 1.1 s | 3.7 |
-| `cohere/tiny-aya-global` | 9 | 67% | 0.8 s | 5.0 |
-| `cloudflare/@cf/ibm-granite/granite-4.0-h-micro` | 9 | 67% | 2.1 s | 4.0 |
-| `groq/allam-2-7b` | 8 | 62% | 0.9 s | 1.5 |
-| `gemini/gemma-4-26b-a4b-it` | 8 | 62% | 10.4 s | 3.7 |
-| `cohere/tiny-aya-fire` | 9 | 56% | 0.8 s | 5.0 |
-| `cohere/tiny-aya-water` | 9 | 56% | 0.8 s | 5.0 |
-| `cohere/tiny-aya-earth` | 9 | 56% | 0.8 s | 5.0 |
-| `ollama/llama3.2:3b` | 9 | 56% | 3.6 s | 3.0 |
-| `ollama/phi3.5:latest` | 9 | 56% | 8.6 s | 1.7 |
-| `ollama/hf.co/foqunty/fitkoc-qwen-v4-gguf:Q4_K_M` | 9 | 44% | 2.6 s | 5.0 |
-| `ollama/hf.co/foqunty/fitkoc-llama-gguf:Q4_K_M` | 9 | 44% | 2.1 s | 4.0 |
-| `ollama/hf.co/foqunty/fitkoc-qwen-gguf:Q4_K_M` | 8 | 38% | 2.8 s | 4.0 |
+| Model | Tasks | Success | 95% CI | Avg latency | TR (1-5) |
+|---|---|---|---|---|---|
+| `gemini/gemini-3.8-flash` | 10 | 100% | 72–100% | 162.6 s | 5.0 |
+| `groq/openai/gpt-oss-20b` | 9 | 100% | 70–100% | 0.7 s | 5.0 |
+| `gemini/gemini-3.1-flash-lite` | 9 | 100% | 70–100% | 0.8 s | 5.0 |
+| `cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast` | 9 | 100% | 70–100% | 1.2 s | 5.0 |
+| `cohere/north-mini-code-1.0` | 9 | 100% | 70–100% | 1.0 s | 4.0 |
+| `gemini/gemini-3.6-flash` | 9 | 100% | 70–100% | 3.4 s | 5.0 |
+| `cloudflare/@cf/meta/llama-4-scout-17b-16e-instruct` | 9 | 100% | 70–100% | 1.6 s | 5.0 |
+| `gemini/gemini-robotics-er-2-preview` | 9 | 100% | 70–100% | 2.0 s | 5.0 |
+| `nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | 9 | 100% | 70–100% | 2.9 s | 4.0 |
+| `cohere/command-r-plus-08-2024` | 9 | 100% | 70–100% | 4.4 s | 5.0 |
+| `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | 9 | 100% | 70–100% | 3.3 s | 5.0 |
+| `gemini/gemini-4-hydrogen` | 9 | 100% | 70–100% | 27.1 s | 5.0 |
+| `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` | 9 | 100% | 70–100% | 7.0 s | 5.0 |
+| `cloudflare/@cf/qwen/qwen3.8-27b` | 9 | 100% | 70–100% | 5.4 s | 5.0 |
+| `cohere/command-a-reasoning-08-2025` | 9 | 100% | 70–100% | 5.5 s | 5.0 |
+| `cloudflare/@cf/google/gemma-4-26b-a4b-it` | 9 | 100% | 70–100% | 13.2 s | 5.0 |
+| `nvidia/thinkingmachines/inkling-2-small` | 9 | 100% | 70–100% | 29.0 s | 5.0 |
+| `cloudflare/@cf/zai-org/glm-4.7-flash` | 9 | 100% | 70–100% | 11.7 s | 5.0 |
+| `nvidia/stepfun-ai/step-5-preview` | 9 | 100% | 70–100% | 18.4 s | 5.0 |
+| `nvidia/minimaxai/minimax-m3.1-flash` | 9 | 100% | 70–100% | 105.1 s | 5.0 |
+| `nvidia/mistralai/mistral-large-4-1t-a52b` | 8 | 100% | 68–100% | 51.2 s | 5.0 |
+| `gemini/gemini-3.1-flash-lite-preview` | 9 | 89% | 56–98% | 1.9 s | 5.0 |
+| `gemini/gemini-flash-lite-latest` | 9 | 89% | 56–98% | 0.6 s | 5.0 |
+| `nvidia/nvidia/nemotron-3.5-bolt-e4b` | 9 | 89% | 56–98% | 0.6 s | 5.0 |
+| `cohere/command-r7b-12-2024` | 9 | 89% | 56–98% | 1.0 s | 5.0 |
+| `cloudflare/@cf/mistralai/mistral-small-3.1-24b-instruct` | 9 | 89% | 56–98% | 1.8 s | 4.3 |
+| `cohere/c4ai-aya-expanse-32b` | 9 | 89% | 56–98% | 1.4 s | 5.0 |
+| `cohere/command-r-08-2024` | 9 | 89% | 56–98% | 6.2 s | 5.0 |
+| `cohere/command-r7b-arabic-02-2025` | 8 | 88% | 53–98% | 2.0 s | 4.0 |
+| `cohere/command-a-plus-05-2026` | 8 | 88% | 53–98% | 1.7 s | 5.0 |
+| `nvidia/poolside/laguna-xs-2.1` | 9 | 78% | 45–94% | 1.0 s | 5.0 |
+| `cloudflare/@cf/aisingapore/gemma-sea-lion-v4-27b-it` | 9 | 78% | 45–94% | 0.9 s | 5.0 |
+| `cloudflare/@cf/qwen/qwen2.5-coder-32b-instruct` | 9 | 78% | 45–94% | 2.5 s | 5.0 |
+| `cohere/command-a-vision-07-2025` | 9 | 78% | 45–94% | 1.5 s | 5.0 |
+| `cloudflare/@cf/openai/gpt-oss-20b` | 9 | 78% | 45–94% | 2.1 s | 5.0 |
+| `cohere/c4ai-aya-vision-32b` | 9 | 78% | 45–94% | 1.5 s | 5.0 |
+| `nvidia/nvidia/ising-calibration-1.5-31b` | 9 | 78% | 45–94% | 3.9 s | 5.0 |
+| `cloudflare/@cf/mistral/mistral-7b-instruct-v0.2-lora` | 9 | 78% | 45–94% | 6.8 s | 4.0 |
+| `ollama/mistral:7b` | 9 | 78% | 45–94% | 10.0 s | 2.7 |
+| `ollama/gemma2:9b` | 9 | 78% | 45–94% | 8.8 s | 4.7 |
+| `cloudflare/@cf/daily-co/phonellm-mini-alpha-2` | 9 | 67% | 35–88% | 1.1 s | 3.7 |
+| `cohere/tiny-aya-global` | 9 | 67% | 35–88% | 0.8 s | 5.0 |
+| `cloudflare/@cf/ibm-granite/granite-4.0-h-micro` | 9 | 67% | 35–88% | 2.1 s | 4.0 |
+| `groq/allam-2-7b` | 8 | 62% | 31–86% | 0.9 s | 1.5 |
+| `gemini/gemma-4-26b-a4b-it` | 8 | 62% | 31–86% | 10.4 s | 3.7 |
+| `cohere/tiny-aya-fire` | 9 | 56% | 27–81% | 0.8 s | 5.0 |
+| `cohere/tiny-aya-water` | 9 | 56% | 27–81% | 0.8 s | 5.0 |
+| `cohere/tiny-aya-earth` | 9 | 56% | 27–81% | 0.8 s | 5.0 |
+| `ollama/llama3.2:3b` | 9 | 56% | 27–81% | 3.6 s | 3.0 |
+| `ollama/phi3.5:latest` | 9 | 56% | 27–81% | 8.6 s | 1.7 |
+| `ollama/hf.co/foqunty/fitkoc-qwen-v4-gguf:Q4_K_M` | 9 | 44% | 19–73% | 2.6 s | 5.0 |
+| `ollama/hf.co/foqunty/fitkoc-llama-gguf:Q4_K_M` | 9 | 44% | 19–73% | 2.1 s | 4.0 |
+| `ollama/hf.co/foqunty/fitkoc-qwen-gguf:Q4_K_M` | 8 | 38% | 14–69% | 2.8 s | 4.0 |
 <!-- /auto:screen -->
 
 ## Every model the keys can reach

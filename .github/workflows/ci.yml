@@ -25,6 +25,8 @@ jobs:
       - name: Unit tests + mock CI tasks (no keys, no network)
         env: { OFFICE_MOCK: "1", OFFICE_NO_DOTENV: "1", OFFICE_DB: ":memory:" }
         run: python -m pytest -q
+      - name: Model guide matches the benchmark results
+        run: python scripts/make_model_guide.py --check
   docker:
     runs-on: ubuntu-latest
     steps:
