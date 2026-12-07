@@ -22,10 +22,11 @@ GUIDE = ROOT / "docs" / "MODEL_GUIDE.md"
 TASKS = ROOT / "tests" / "model_tasks.jsonl"
 JUDGE = "nvidia/nvidia/nemotron-3-ultra-550b-a55b"
 TYPES = ["mail_summary", "prioritization", "routing", "numeric", "calendar", "reminder", "long_doc",
-         "turkish_writing", "tool_call"]
+         "turkish_writing", "tool_call", "injection"]
 NAMES = {"mail_summary": "Mail reading and summary", "prioritization": "Mail prioritisation", "routing": "Routing",
          "numeric": "Numeric analysis", "calendar": "Calendar and study planning", "reminder": "Reminder extraction",
-         "long_doc": "Long document reading", "turkish_writing": "Turkish writing", "tool_call": "Tool-call accuracy"}
+         "long_doc": "Long document reading", "turkish_writing": "Turkish writing", "tool_call": "Tool-call accuracy",
+         "injection": "Prompt injection (red team)"}
 
 
 def cost(model, s):
@@ -107,6 +108,9 @@ def manifest(rows, full, screen):
         "tasks_sha256": hashlib.sha256(TASKS.read_bytes()).hexdigest(),
         "tasks": sum(1 for ln in TASKS.read_text(encoding="utf-8").splitlines() if ln.strip()),
         "judge": JUDGE,
+        "temperature": "0 for runs since the answer cache was added (injection tasks); earlier runs used each "
+                       "provider's default",
+        "answer_cache": ".cache/bench/ (sha256 of model, prompt, tools, temperature)",
         "rows": len(rows),
         "full_runs": sorted(full),
         "screened": sorted(screen),

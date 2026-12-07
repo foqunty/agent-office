@@ -202,6 +202,8 @@ class ModelRouter:
         if provider == "gemini":
             messages = _gemini_signatures(messages)
         body: dict = {"model": model, "messages": messages}
+        if getattr(self, "temperature", None) is not None:  # set by the benchmark only
+            body["temperature"] = self.temperature
         if tools:
             body["tools"] = tools
         if json_mode and provider not in {"anthropic", "ollama"}:

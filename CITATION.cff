@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software or its model benchmark, please cite it as below."
+title: "Agent Office: a multi-agent personal office with a measured model guide"
+type: software
+authors:
+  - alias: foqunty
+repository-code: "https://github.com/foqunty/agents-workflow"
+license: MIT
+version: 0.1.0
+keywords: [llm, agents, evaluation, benchmark, turkish]
