@@ -107,7 +107,9 @@ class Agent:
             for note in res.tried:
                 mem.step(task_id, self.spec.name, "fallback", note, res.model)
             if not res.tool_calls:
-                return AgentResult(self.spec.name, res.text.strip(), res.model, approvals,
+                broken = [n for n, ok in ctx.extra.get("tool_ok", {}).items() if not ok]
+                text = res.text.strip() + (f"\n\n(Tool failed: {', '.join(broken)}. This step is not done.)" if broken else "")
+                return AgentResult(self.spec.name, text, res.model, approvals, ok=not broken,
                                    private=ctx.extra["private"], tainted=ctx.extra["tainted"])
             native = res.model.split("/")[0] in self.office.cfg.providers and \
                 self.office.cfg.providers[res.model.split("/")[0]].get("kind") == "http"
@@ -148,8 +150,11 @@ class Agent:
             return f"PENDING_APPROVAL #{aid}: '{name}' was NOT executed. It waits for the user's approval."
         try:
             out = tool.run(ctx, args)
+            failed = isinstance(out, str) and out.startswith("error:")
         except Exception as exc:  # noqa: BLE001
-            out = f"error: {type(exc).__name__}: {str(exc)[:300]}"
+            out, failed = f"error: {type(exc).__name__}: {str(exc)[:300]}", True
+        # the task's status comes from tool results, not from what the model says afterwards
+        ctx.extra.setdefault("tool_ok", {})[name] = not failed
         if tool.untrusted or name == "ask_colleague":
             ctx.extra["tainted"] = True
         mem.step(ctx.task_id, self.spec.name, "tool", f"{name}({json.dumps(args, ensure_ascii=False)[:200]}) → {out[:300]}")

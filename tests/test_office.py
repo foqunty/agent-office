@@ -722,3 +722,61 @@ def test_old_mail_from_search_opens_by_uid(monkeypatch):
     assert [h["id"] for h in hit] == ["90001", "7"]
     assert gmail.mail_read(None, "7")["subject"] == "Old contract"
     assert gmail.mail_read(None, "../x").startswith("no message")
+
+
+def _scripted(office, monkeypatch, replies):
+    """Make the model return these replies in order: a list of tool calls, or a final text."""
+    from types import SimpleNamespace as NS
+    it = iter(replies)
+    def complete(*a, **k):
+        r = next(it)
+        calls = r if isinstance(r, list) else []
+        return NS(text="" if calls else r, tool_calls=calls, raw_tool_calls=[], model="mock/x", tokens_in=1,
+                  tokens_out=1, cost=0.0, latency=0.0, tried=[])
+    monkeypatch.setattr(office.router, "complete", complete)
+
+
+def test_failed_draft_write_is_not_reported_done(office, monkeypatch):
+    from office.agent import Agent
+    from office.tools import gmail
+    monkeypatch.setattr(gmail, "OUT", gmail.ROOT / "no" / "such" / "\0bad")  # writing fails
+    _scripted(office, monkeypatch, [[{"id": "1", "name": "mail_draft", "arguments": {"to": "emma@example.com", "subject": "s", "body": "b"}}],
+                                    "Draft is ready!"])
+    res = Agent(office.cfg.agents["gmail"], office).run("draft a reply", office.memory.new_task("t", "test"))
+    assert not res.ok and "not done" in res.text
+
+
+def test_two_drafts_never_share_a_file(tmp_path, monkeypatch):
+    from office.tools import gmail
+    monkeypatch.setattr(gmail, "OUT", tmp_path); monkeypatch.setattr(gmail, "ROOT", tmp_path)
+    monkeypatch.setattr(gmail.time, "strftime", lambda f: "20261210-090000")  # same second for both
+    a = gmail.mail_draft(None, "emma@example.com", "A", "first")
+    b = gmail.mail_draft(None, "emma@example.com", "B", "second")
+    files = sorted((tmp_path / "drafts").glob("*.json"))
+    assert a != b and len(files) == 2
+
+
+def test_retrying_a_draft_never_sends(office, monkeypatch, tmp_path):
+    from office.agent import Agent
+    from office.tools import REGISTRY, gmail
+    monkeypatch.setattr(gmail, "OUT", tmp_path); monkeypatch.setattr(gmail, "ROOT", tmp_path)
+    sent = []
+    monkeypatch.setattr(REGISTRY["mail_send"], "run", lambda ctx, args: sent.append(args) or "sent")
+    call = [{"id": "1", "name": "mail_draft", "arguments": {"to": "emma@example.com", "subject": "s", "body": "b"}}]
+    _scripted(office, monkeypatch, [call, "done", call, "done again"])
+    tid = office.memory.new_task("t", "test")
+    for _ in range(2):
+        assert Agent(office.cfg.agents["gmail"], office).run("draft", tid).ok
+    assert sent == [] and office.memory.approvals("pending") == []
+    assert len([s for s in office.memory.steps(tid) if s["kind"] == "output"]) == 2
+
+
+def test_due_job_runs_even_with_many_future_jobs(office):
+    import datetime as dt
+    from office.scheduler import run_jobs
+    for i in range(600):
+        office.memory.add_job("meeting", "2099-01-01T09:00", f"future {i}", "", ["secretary"])
+    past = (dt.datetime.now() - dt.timedelta(minutes=1)).isoformat(timespec="minutes")
+    due = office.memory.add_job("meeting", past, "now", "", ["secretary"])
+    run_jobs(office)
+    assert next(j for j in office.memory.jobs(1000) if j["id"] == due)["status"] == "done"

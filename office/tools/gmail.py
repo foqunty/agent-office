@@ -8,6 +8,7 @@ import json
 import os
 import smtplib
 import time
+import uuid
 from email.message import EmailMessage
 from pathlib import Path
 
@@ -89,10 +90,16 @@ def mail_read(ctx, id: str):
 @tool("mail_draft", "Save a reply draft (does NOT send).",
       {"to": S("recipient"), "subject": S("subject"), "body": S("body")}, ["to", "subject", "body"])
 def mail_draft(ctx, to: str, subject: str, body: str):
-    path = OUT / "drafts" / f"{int(time.time() * 1000)}.json"
+    draft_id = f"{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:8]}"  # unique: two drafts never share a file
+    path = OUT / "drafts" / f"{draft_id}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"to": to, "subject": subject, "body": body}, ensure_ascii=False, indent=1))
-    return f"draft saved: {path.relative_to(ROOT)}"
+    with path.open("x", encoding="utf-8") as f:
+        f.write(json.dumps({"id": draft_id, "task_id": ctx.task_id if ctx else None, "to": to, "subject": subject,
+                            "body": body}, ensure_ascii=False, indent=1))
+    if ctx and ctx.memory:
+        ctx.memory.step(ctx.task_id, ctx.agent, "output", json.dumps({"type": "draft", "id": draft_id, "to": to,
+                        "subject": subject, "path": str(path.relative_to(ROOT))}, ensure_ascii=False))
+    return f"draft saved: {path.relative_to(ROOT)} (id {draft_id})"
 
 
 @tool("mail_send", "Send an email. IRREVERSIBLE: requires human approval.",

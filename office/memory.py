@@ -240,6 +240,13 @@ class Memory:
                          (time.time(), kind, at, repeat, text, json.dumps(attendees or [])))
         return cur.lastrowid
 
+    def due_jobs(self, now_iso: str, limit: int = 100) -> list[dict]:
+        """Scheduled jobs whose time has come, oldest first, so far-future jobs never push them out."""
+        rows = self._all("SELECT * FROM jobs WHERE status='scheduled' AND at <= ? ORDER BY at LIMIT ?", (now_iso, limit))
+        for r in rows:
+            r["attendees"] = json.loads(r["attendees"] or "[]")
+        return rows
+
     def jobs(self, limit: int = 50) -> list[dict]:
         rows = self._all("SELECT * FROM jobs ORDER BY at DESC LIMIT ?", (limit,))
         for r in rows:

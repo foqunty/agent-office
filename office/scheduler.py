@@ -74,7 +74,7 @@ def run_jobs(office, now: dt.datetime | None = None) -> list[str]:
     risky guard and approvals still apply; a meeting stores the user's note as a team preference."""
     now = now or dt.datetime.now()
     mem, ran = office.memory, []
-    for job in mem.jobs(500):
+    for job in mem.due_jobs(now.isoformat(timespec="minutes")):
         if job["status"] != "scheduled":
             continue
         try:
