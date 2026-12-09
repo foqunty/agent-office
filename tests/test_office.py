@@ -609,3 +609,12 @@ def test_calendar_keeps_time_zones_and_overnight_events(tmp_path, monkeypatch):
     assert cal.cal_free_slots(None, "2026-12-12", 45) == ["10:00-22:00"]  # overnight event blocks the morning
     assert cal.cal_free_slots(None, "2026-12-13", 45) == "no free slot"   # all-day event
     assert cal.cal_free_slots(None, "2026-12-10", 45) == ["09:00-15:00", "16:00-22:00"]
+
+
+def test_answer_to_a_question_continues_the_same_task(office):
+    first = office.ask("Hangisi?", source="chat")
+    assert first.status == "needs_info"
+    second = office.ask("Perşembe 14:00 toplantısı, Emma'ya taslak yaz", source="chat", task_id=first.task_id)
+    assert second.task_id == first.task_id and second.status != "needs_info"
+    kinds = [s["kind"] for s in office.memory.steps(first.task_id)]
+    assert "reply" in kinds and "Hangisi?" in office.memory.task(first.task_id)["text"]

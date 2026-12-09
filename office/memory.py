@@ -103,6 +103,9 @@ class Memory:
     def tasks(self, limit: int = 50) -> list[dict]:
         return self._all("SELECT * FROM tasks ORDER BY id DESC LIMIT ?", (limit,))
 
+    def reopen_task(self, task_id: int, text: str) -> None:
+        self._exec("UPDATE tasks SET status='running', text=? WHERE id=?", (text, task_id))
+
     def task(self, task_id: int) -> dict | None:
         rows = self._all("SELECT * FROM tasks WHERE id=?", (task_id,))
         return rows[0] if rows else None

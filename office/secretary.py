@@ -196,9 +196,16 @@ class Secretary:
         return body
 
     # ---- entry point -------------------------------------------------------
-    def handle(self, text: str, source: str = "user") -> OfficeAnswer:
+    def handle(self, text: str, source: str = "user", task_id: int | None = None) -> OfficeAnswer:
+        """task_id continues a task that asked a question: the answer joins the original request."""
         mem = self.office.memory
-        task_id = mem.new_task(text, source)
+        prev = mem.task(task_id) if task_id else None
+        if prev and prev["status"] == "needs_info":
+            mem.step(task_id, "user", "reply", text)
+            text = f"{prev['text']}\n\n(Your question: {prev['result']} My answer: {text})"
+            mem.reopen_task(task_id, text)
+        else:
+            task_id = mem.new_task(text, source)
         plan = self.plan(text, task_id)
         mem.step(task_id, "secretary", "plan", json.dumps(
             {"source": plan.source, "steps": plan.steps, "clarify": plan.clarify, "refuse": plan.refuse},

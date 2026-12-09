@@ -529,9 +529,10 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
 });
 const hist = JSON.parse(localStorage.getItem("chat") || "[]");
 function renderChat() {
-  $("#msgs").innerHTML = hist.slice(-40).map(m => {
+  const off = Math.max(0, hist.length - 40);
+  $("#msgs").innerHTML = hist.slice(-40).map((m, i) => {
     const a = byName(m.from);
-    return `<div class="msg ${m.from === "me" ? "me" : ""}">${a ? `<img src="${avatarURL(a)}" alt="">` : ""}<div class="b">${esc(m.text)}</div></div>`;
+    return `<div class="msg ${m.from === "me" ? "me" : ""}">${a ? `<img src="${avatarURL(a)}" alt="">` : ""}<div class="b">${esc(m.text)}${m.retry ? `<br><button onclick="retryChat(${off + i})">Retry</button>` : ""}</div></div>`;
   }).join("");
   $("#msgs").scrollTop = 1e9;
 }
@@ -539,12 +540,23 @@ document.querySelectorAll("[data-to]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-to]").forEach(x => x.classList.remove("on")); b.classList.add("on"); chatTo = b.dataset.to;
   $("#chatHint").textContent = chatTo === "secretary" ? "plans the work and hands it to the agents" : "advises, and can ask colleagues for help";
 });
-$("#chatForm").onsubmit = async (e) => {
-  e.preventDefault(); const text = $("#chatText").value.trim(); if (!text) return;
-  $("#chatText").value = ""; hist.push({from: "me", text}); hist.push({from: chatTo, text: "…"}); renderChat();
-  const r = await post("/api/chat", {to: chatTo, text});
-  hist[hist.length - 1] = {from: chatTo, text: r.ok ? `[${r.data.status}] ${r.data.agents.map(label).join(" → ")}\n\n${r.data.text}` : r.data.error};
+let askTask = null;  // a task waiting for the user's answer: the next secretary message continues it
+async function sendChat(text, to, cont) {
+  const me = {from: "me", text}, reply = {from: to, text: "…"};  // each request writes only its own bubble
+  hist.push(me, reply); renderChat();
+  let r;
+  try { r = await post("/api/chat", {to, text, ...(cont ? {task_id: cont} : {})}); }
+  catch (err) { r = {ok: false, data: {error: "Connection lost."}}; }
+  if (r.ok) {
+    Object.assign(reply, {text: `[${r.data.status}] ${r.data.agents.map(label).join(" → ")}${cont ? ` · task #${cont}` : ""}\n\n${r.data.text}`});
+    if (to === "secretary") askTask = r.data.status === "needs_info" ? r.data.task_id : null;
+  } else Object.assign(reply, {text: (r.data.error || "Request failed.") + " Your message is kept.", retry: {text, to, cont}});
   localStorage.setItem("chat", JSON.stringify(hist.slice(-60))); renderChat(); load();
+}
+function retryChat(i) { const m = hist[i]; if (!m?.retry) return; hist.splice(i - 1, 2); sendChat(m.retry.text, m.retry.to, m.retry.cont); }
+$("#chatForm").onsubmit = (e) => {
+  e.preventDefault(); const text = $("#chatText").value.trim(); if (!text) return;
+  $("#chatText").value = ""; sendChat(text, chatTo, chatTo === "secretary" ? askTask : null);
 };
 const pick = new Set(["secretary", "general_manager"]);
 function renderWho() {

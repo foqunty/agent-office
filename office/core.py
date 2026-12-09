@@ -27,8 +27,8 @@ class Office:
     def workers(self) -> list[AgentSpec]:
         return [a for a in self.cfg.agents.values() if a.enabled and a.name != "secretary"]
 
-    def ask(self, text: str, source: str = "user") -> OfficeAnswer:
-        return self.secretary.handle(text, source)
+    def ask(self, text: str, source: str = "user", task_id: int | None = None) -> OfficeAnswer:
+        return self.secretary.handle(text, source, task_id)
 
     def run_agent(self, name: str, task: str, source: str = "trigger") -> str:
         """Run one agent directly (used by proactive triggers)."""

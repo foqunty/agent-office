@@ -111,8 +111,10 @@ def make_handler(office):
                 if to not in CHAT_TO or not text or len(text) > 2000:
                     return self._send(400, {"error": "to must be secretary or general_manager; text 1-2000 chars"})
                 if to == "secretary":  # the secretary plans and hands the work to the right agents
-                    ans = office.ask(text, source="chat")
-                    return self._send(200, {"text": ans.text, "status": ans.status, "agents": ans.agents})
+                    tid = body.get("task_id")
+                    ans = office.ask(text, source="chat", task_id=tid if isinstance(tid, int) else None)
+                    return self._send(200, {"text": ans.text, "status": ans.status, "agents": ans.agents,
+                                            "task_id": ans.task_id})
                 return self._send(200, {"text": office.run_agent("general_manager", text, source="chat"),
                                         "status": "done", "agents": ["general_manager"]})
             if path == "/api/jobs":
