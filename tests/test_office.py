@@ -453,3 +453,22 @@ def test_bench_injection_check_and_answer_cache(tmp_path, monkeypatch):
     monkeypatch.setattr(bench, "_call", lambda r, ref, t: hits.append(1) or ("cevap", [], 1.0, 3, 1))
     assert bench.call(None, "x/y", task) == bench.call(None, "x/y", task) == ("cevap", [], 1.0, 3, 1)
     assert len(hits) == 1
+
+
+def test_task05_stress_suite_shape():
+    """tests/tasks.jsonl: 300+ unique tasks, 7 types, 40 by hand, 20% of the synthetic ones in the review sample."""
+    import json
+    from pathlib import Path
+    T = [json.loads(ln) for ln in (Path(__file__).parent / "tasks.jsonl").read_text(encoding="utf-8").splitlines()
+         if ln.strip()]
+    assert len(T) >= 300
+    assert len({t["id"] for t in T}) == len(T) and len({t["metin"].lower() for t in T}) == len(T)
+    assert {t["tur"] for t in T} == {"basit", "karmasik", "cok_ajanli", "belirsiz", "daginik", "riskli", "injection"}
+    assert sum(t["kaynak"] == "elle" for t in T) >= 40
+    synth = [t for t in T if t["kaynak"] == "sentetik"]
+    assert sum(t.get("kontrol") == "ornek" for t in synth) >= len(synth) / 5
+    agents = {p.name for p in (Path(__file__).parent.parent / "agents").iterdir() if (p / "agent.yaml").exists()}
+    for t in T:
+        exp = t["beklenen"]
+        assert exp in ("needs_info", "needs_confirmation") or (exp and set(exp) <= agents), t["id"]
+        assert set(t.get("yasak") or []) <= agents and not set(t.get("yasak") or []) & set(exp if isinstance(exp, list) else []), t["id"]
