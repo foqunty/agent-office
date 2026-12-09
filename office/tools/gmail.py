@@ -36,18 +36,33 @@ def _demo_messages() -> list[dict]:
     return [_parse(p.read_bytes(), p.stem) for p in sorted(DEMO_INBOX.glob("*.eml"))]
 
 
-def _imap_messages(limit: int, query: str) -> list[dict]:
+def _imap():
     box = imaplib.IMAP4_SSL("imap.gmail.com")
     box.login(os.environ["GMAIL_IMAP_USER"], os.environ["GMAIL_IMAP_APP_PASSWORD"])
     box.select("INBOX", readonly=True)
+    return box
+
+
+def _imap_messages(limit: int, query: str) -> list[dict]:
+    """Ids are IMAP UIDs: they stay valid, so mail_read can open any search result, not only recent mail."""
+    box = _imap()
     criteria = f'(X-GM-RAW "{query}")' if query else "ALL"
-    _, ids = box.search(None, criteria)
+    _, ids = box.uid("search", None, criteria)
     out = []
-    for mid in ids[0].split()[-limit:][::-1]:
-        _, data = box.fetch(mid, "(BODY.PEEK[])")
-        out.append(_parse(data[0][1], mid.decode()))
+    for uid in ids[0].split()[-limit:][::-1]:
+        _, data = box.uid("fetch", uid, "(BODY.PEEK[])")
+        out.append(_parse(data[0][1], uid.decode()))
     box.logout()
     return out
+
+
+def _imap_read(uid: str) -> dict | None:
+    if not uid.isdigit():
+        return None
+    box = _imap()
+    _, data = box.uid("fetch", uid, "(BODY.PEEK[])")
+    box.logout()
+    return _parse(data[0][1], uid) if data and data[0] else None
 
 
 @tool("mail_list", "List recent emails (id, from, subject, date, first 200 chars).",
@@ -63,8 +78,9 @@ def mail_list(ctx, limit: int = 20, query: str = ""):
 
 @tool("mail_read", "Read one email by id.", {"id": S("message id")}, ["id"], untrusted=True)
 def mail_read(ctx, id: str):
-    msgs = _imap_messages(50, "") if _real() else _demo_messages()
-    for m in msgs:
+    if _real():
+        return _imap_read(str(id)) or f"no message {id}"
+    for m in _demo_messages():
         if m["id"] == id:
             return m
     return f"no message {id}"

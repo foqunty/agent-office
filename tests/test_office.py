@@ -701,3 +701,24 @@ def test_mcp_server_is_retried_after_a_failure(monkeypatch):
     assert hub.tool_names("demo") == [] and len(calls) == 1      # within the retry window: no new attempt
     hub.failed["demo"] = (0, "old")                               # window passed
     assert hub.tool_names("demo") == [] and len(calls) == 2 and "demo" not in hub.failed
+
+
+def test_old_mail_from_search_opens_by_uid(monkeypatch):
+    """A search hit far outside the latest 50 mails opens by its IMAP UID."""
+    from office.tools import gmail
+    raw = b"From: Emma Carter <emma@example.com>\r\nTo: a@example.com\r\nSubject: Old contract\r\n\r\nSigned copy attached."
+    class Box:
+        def login(self, *a): pass
+        def select(self, *a, **k): pass
+        def logout(self): pass
+        def uid(self, cmd, *args):
+            if cmd == "search":
+                return "OK", [b"7 90001"]
+            return "OK", [(b"x", raw)]
+    monkeypatch.setattr(gmail.imaplib, "IMAP4_SSL", lambda host: Box())
+    monkeypatch.setattr(gmail, "_real", lambda: True)
+    monkeypatch.setenv("GMAIL_IMAP_USER", "u"); monkeypatch.setenv("GMAIL_IMAP_APP_PASSWORD", "p")
+    hit = gmail.mail_list(None, 5, "contract")
+    assert [h["id"] for h in hit] == ["90001", "7"]
+    assert gmail.mail_read(None, "7")["subject"] == "Old contract"
+    assert gmail.mail_read(None, "../x").startswith("no message")
