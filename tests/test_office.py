@@ -683,3 +683,21 @@ def test_capacity_counts_overlapping_meetings_once(tmp_path, monkeypatch):
     monkeypatch.setattr(tm.dt, "datetime", Fake)
     out = tm.deadline_countdown(None, start.replace(hour=14).isoformat())
     assert out["free_calendar_hours"] == 2.0
+
+
+def test_mcp_server_is_retried_after_a_failure(monkeypatch):
+    from office.mcp_client import MCPHub, MCPServer
+    hub = MCPHub.__new__(MCPHub)
+    srv = MCPServer.__new__(MCPServer)
+    srv.name, srv.spec, srv.tools, srv.transport = "demo", {}, [], None
+    hub.servers, hub.registered, hub.failed = {"demo": srv}, {}, {}
+    calls = []
+    def start():
+        calls.append(1)
+        if len(calls) == 1:
+            raise OSError("not up yet")
+    srv.start = start
+    assert hub.tool_names("demo") == [] and "not up" in hub.failed["demo"][1]
+    assert hub.tool_names("demo") == [] and len(calls) == 1      # within the retry window: no new attempt
+    hub.failed["demo"] = (0, "old")                               # window passed
+    assert hub.tool_names("demo") == [] and len(calls) == 2 and "demo" not in hub.failed

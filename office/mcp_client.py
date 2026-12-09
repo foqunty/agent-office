@@ -15,6 +15,7 @@ import queue
 import shutil
 import subprocess
 import threading
+import time
 from pathlib import Path
 import urllib.error
 import urllib.request
@@ -226,12 +227,16 @@ class MCPHub:
     def __init__(self, cfg):
         self.servers = {name: MCPServer(name, spec) for name, spec in (cfg.raw.get("mcp_servers") or {}).items()}
         self.registered: dict[str, list[str]] = {}
+        self.failed: dict[str, tuple[float, str]] = {}  # server -> (when, last error); retried after RETRY_S
+
+    RETRY_S = 60
 
     def status(self) -> list[dict]:
         out = []
         for s in self.servers.values():
             ok, why = s.enabled
             out.append({"server": s.name, "enabled": ok, "why": why, "connected": s.transport is not None,
+                        "last_error": self.failed.get(s.name, (0, ""))[1],
                         "tools": [t["name"] for t in s.tools]})
         return out
 
@@ -242,11 +247,14 @@ class MCPHub:
         srv = self.servers.get(server)
         if not srv:
             return []
+        if server in self.failed and time.time() - self.failed[server][0] < self.RETRY_S:
+            return []  # failed recently: do not hammer it, try again after RETRY_S
         try:
             srv.start()
-        except Exception:  # noqa: BLE001 — a broken server must not stop the office
-            self.registered[server] = []
+        except Exception as exc:  # noqa: BLE001 — a broken server must not stop the office
+            self.failed[server] = (time.time(), str(exc)[:300])
             return []
+        self.failed.pop(server, None)
         approval = set(srv.spec.get("needs_approval") or [])
         untrusted = bool(srv.spec.get("untrusted", True))
         names = []

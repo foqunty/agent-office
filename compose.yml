@@ -4,3 +4,9 @@ services:
     build: .
     ports:
       - "127.0.0.1:8765:8765"
+    volumes:  # tasks, traces and outputs survive `docker compose down`; remove with `docker compose down -v`
+      - office-memory:/app/memory
+      - office-out:/app/data/out
+volumes:
+  office-memory:
+  office-out:
