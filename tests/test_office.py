@@ -571,3 +571,25 @@ def test_scheduled_run_records_result_and_failure(office, monkeypatch):
     run_jobs(office)
     j = {j["id"]: j for j in office.memory.jobs()}[bad]
     assert j["status"] == "failed" and "boom" in j["result"] and run_jobs(office) == []
+
+
+def test_private_preferences_stay_with_private_agents(office):
+    """A private note (saved from mail context) must not reach an unrelated agent's model prompt."""
+    from office.agent import Agent
+    office.memory.set_pref("dentist", "Emma Carter dentist Thu 14:00", "private")
+    office.memory.set_pref("tone", "short replies")
+    office.memory.set_pref("meeting #1 note for gmail", "flag deadlines", "agents:gmail")
+    scout = Agent(office.cfg.agents["github_scout"], office).system_prompt()
+    gmail = Agent(office.cfg.agents["gmail"], office).system_prompt()
+    assert "dentist" not in scout and "flag deadlines" not in scout and "short replies" in scout
+    assert "dentist" in gmail and "flag deadlines" in gmail
+
+
+def test_old_preferences_become_private_on_upgrade(tmp_path):
+    import sqlite3
+    from office.memory import Memory
+    db = tmp_path / "old.db"
+    con = sqlite3.connect(db); con.execute("CREATE TABLE prefs (key TEXT PRIMARY KEY, value TEXT, updated REAL)")
+    con.execute("INSERT INTO prefs VALUES ('note','from mail',0)"); con.commit(); con.close()
+    m = Memory(db)
+    assert m.prefs("github_scout") == {} and m.prefs("gmail", private=True) == {"note": "from mail"}

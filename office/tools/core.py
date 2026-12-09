@@ -14,13 +14,16 @@ def remember(ctx, key: str, value: str):
     flags = injection_flags(f"{key} {value}")
     if flags:
         return f"refused: this looks like an instruction, not a preference ({', '.join(flags)})"
-    ctx.memory.set_pref(key[:80], value[:300])
-    return f"saved preference {key!r}"
+    spec = ctx.cfg.agents.get(ctx.agent)
+    private = bool((spec and spec.private) or (ctx.extra or {}).get("private"))  # mail/calendar details stay private
+    ctx.memory.set_pref(key[:80], value[:300], "private" if private else "")
+    return f"saved preference {key!r}" + (" (private agents only)" if private else "")
 
 
 @tool("list_preferences", "List the user's stored long-term preferences.")
 def list_preferences(ctx):
-    return ctx.memory.prefs() or "no preferences stored"
+    spec = ctx.cfg.agents.get(ctx.agent)
+    return ctx.memory.prefs(ctx.agent, bool(spec and spec.private)) or "no preferences stored"
 
 
 @tool("add_reminder", "Create a reminder. due is ISO date-time like 2026-12-10T09:00.",

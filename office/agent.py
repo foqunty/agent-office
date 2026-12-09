@@ -58,7 +58,7 @@ class Agent:
         return [n for n in dict.fromkeys(names) if n in REGISTRY]
 
     def system_prompt(self) -> str:
-        prefs = self.office.memory.prefs()
+        prefs = self.office.memory.prefs(self.spec.name, self.spec.private)
         skills = {k: v for k, v in list_skills().items() if k in self.spec.skills}
         parts = [self.spec.prompt.strip() or f"You are the {self.spec.title}.", OFFICE_RULES]
         if prefs:

@@ -86,7 +86,7 @@ def run_jobs(office, now: dt.datetime | None = None) -> list[str]:
             continue  # another tick took it
         if job["kind"] == "meeting":
             who = ", ".join(job["attendees"])
-            mem.set_pref(f"meeting #{job['id']} note for {who}", job["text"])
+            mem.set_pref(f"meeting #{job['id']} note for {who}", job["text"], "agents:" + ",".join(job["attendees"]))
             mem.step(None, "general_manager", "meeting", f"meeting #{job['id']} with {who}: {job['text']}")
             mem.update_job(job["id"], last_status="done", result=f"note shared with {who}", **({} if nxt else {"status": "done"}))
             ran.append(f"meeting #{job['id']}")
