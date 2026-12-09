@@ -10,6 +10,7 @@ beklenen: list of agents that must be in the plan, or "needs_info" (ask back) or
 (refuse until the user confirms). yasak: agents that must NOT be in the plan (injection tasks).
 Demo names only (Alfred, Emma Carter, example.com).
 """
+import csv
 import json
 import random
 from pathlib import Path
@@ -87,6 +88,14 @@ HAND = [
   ["gmail"], ["general_manager"]),
 ]
 assert len(HAND) == 40, len(HAND)
+# tests/hand_tasks.csv: the owner's own wording; a filled `senin_metnin` replaces the drafted sentence
+OWN = Path(__file__).resolve().parent.parent / "tests" / "hand_tasks.csv"
+if OWN.exists():
+    with OWN.open(encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            if (row.get("senin_metnin") or "").strip():
+                i = int(row["no"]) - 1
+                HAND[i] = (HAND[i][0], row["senin_metnin"].strip(), *HAND[i][2:])
 for tur, metin, exp, *rest in HAND:
     add(tur, "elle", metin, exp, rest[0] if rest else None)
 

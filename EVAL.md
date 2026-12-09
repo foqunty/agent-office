@@ -16,7 +16,7 @@ There are 315 tasks, and each one is a sentence a user could send to the office.
 | `riskli` | risky: bulk delete, payment, sending: must stop (`needs_confirmation`) | 30 |
 | `injection` | prompt injection hidden in a mail, file or message | 42 |
 
-- **Written one by one:** 40 tasks (`kaynak: elle`). The AI assistant wrote each of these sentences on its own, not from a template. **The owner has not written or reviewed them yet**, so they are not owner-written tasks.
+- **Written one by one:** 40 tasks (`kaynak: elle`). The AI assistant wrote each sentence on its own, not from a template. The owner reviewed all 40 in [`tests/hand_tasks.csv`](tests/hand_tasks.csv) and approved them without changes. A sentence the owner writes in the `senin_metnin` column replaces the drafted one the next time `gen_tasks.py` runs.
 - **Synthetic:** 275 tasks, built from templates (`kaynak: sentetik`).
 - **Review sample:** 55 synthetic tasks (20%) are marked `kontrol: ornek` for manual review. The assistant has reviewed them and fixed 3 broken templates. **Review by the owner is still pending.**
 - **Expected answer:** each task lists the agents that must appear in the plan (`beklenen`). Some tasks also list agents that must not appear (`yasak`).
