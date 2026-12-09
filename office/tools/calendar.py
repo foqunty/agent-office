@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime as dt
 import os
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from ..config import ROOT
 from . import S, tool
@@ -16,10 +17,20 @@ def _ics_path() -> Path:
     return Path(os.environ.get("CALENDAR_ICS") or DEMO_ICS).expanduser()
 
 
-def _parse_dt(value: str) -> dt.datetime:
-    value = value.strip().rstrip("Z")
-    fmt = "%Y%m%dT%H%M%S" if "T" in value else "%Y%m%d"
-    return dt.datetime.strptime(value, fmt)
+def _local_tz():
+    name = os.environ.get("OFFICE_TZ")
+    return ZoneInfo(name) if name else dt.datetime.now().astimezone().tzinfo
+
+
+def _parse_dt(value: str, params: str = "") -> dt.datetime:
+    """ICS time -> naive local wall-clock time. UTC ('Z') and TZID times are converted, floating times kept."""
+    value = value.strip()
+    if "T" not in value:
+        return dt.datetime.strptime(value, "%Y%m%d")  # all-day: local midnight
+    naive = dt.datetime.strptime(value.rstrip("Z"), "%Y%m%dT%H%M%S")
+    tzid = next((p[5:] for p in params.split(";") if p.startswith("TZID=")), None)
+    src = dt.timezone.utc if value.endswith("Z") else ZoneInfo(tzid) if tzid else None
+    return naive.replace(tzinfo=src).astimezone(_local_tz()).replace(tzinfo=None) if src else naive
 
 
 def events() -> list[dict]:
@@ -36,9 +47,9 @@ def events() -> list[dict]:
                 cur = None
             elif cur is not None and ":" in line:
                 key, _, val = line.partition(":")
-                key = key.split(";")[0]
+                key, _, params = key.partition(";")
                 if key in ("DTSTART", "DTEND"):
-                    cur[key.lower()] = _parse_dt(val)
+                    cur[key.lower()] = _parse_dt(val, params)
                 elif key in ("SUMMARY", "DESCRIPTION", "LOCATION", "ATTENDEE"):
                     cur.setdefault(key.lower(), "")
                     cur[key.lower()] = (cur[key.lower()] + " " + val).strip()
@@ -55,7 +66,7 @@ def _fmt(e: dict) -> dict:
 def cal_events(ctx, start: str, end: str):
     a = dt.datetime.fromisoformat(start)
     b = dt.datetime.fromisoformat(end) + dt.timedelta(days=1)
-    return [_fmt(e) for e in events() if a <= e["dtstart"] < b] or "no events"
+    return [_fmt(e) for e in events() if e["dtstart"] < b and e.get("dtend", e["dtstart"]) >= a] or "no events"
 
 
 @tool("cal_free_slots", "Free slots on a day between 09:00 and 22:00 of at least N minutes.",
@@ -63,7 +74,9 @@ def cal_events(ctx, start: str, end: str):
 def cal_free_slots(ctx, date: str, min_minutes: int = 45):
     day = dt.datetime.fromisoformat(date)
     cursor, end_of_day = day.replace(hour=9), day.replace(hour=22)
-    busy = sorted((e["dtstart"], e.get("dtend", e["dtstart"])) for e in events() if e["dtstart"].date() == day.date())
+    # every event that overlaps the window counts, including ones that start the night before or last all day
+    busy = sorted((max(e["dtstart"], cursor), min(e.get("dtend", e["dtstart"]), end_of_day)) for e in events()
+                  if e["dtstart"] < end_of_day and e.get("dtend", e["dtstart"]) > cursor)
     free = []
     for s, e in busy + [(end_of_day, end_of_day)]:
         if (s - cursor).total_seconds() >= min_minutes * 60:

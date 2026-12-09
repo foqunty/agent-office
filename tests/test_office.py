@@ -593,3 +593,19 @@ def test_old_preferences_become_private_on_upgrade(tmp_path):
     con.execute("INSERT INTO prefs VALUES ('note','from mail',0)"); con.commit(); con.close()
     m = Memory(db)
     assert m.prefs("github_scout") == {} and m.prefs("gmail", private=True) == {"note": "from mail"}
+
+
+def test_calendar_keeps_time_zones_and_overnight_events(tmp_path, monkeypatch):
+    from office.tools import calendar as cal
+    ics = tmp_path / "c.ics"
+    ics.write_text("BEGIN:VEVENT\nDTSTART:20261210T120000Z\nDTEND:20261210T130000Z\nSUMMARY:UTC call\nEND:VEVENT\n"
+                   "BEGIN:VEVENT\nDTSTART;TZID=Europe/Berlin:20261211T090000\nDTEND;TZID=Europe/Berlin:20261211T100000\nSUMMARY:Berlin\nEND:VEVENT\n"
+                   "BEGIN:VEVENT\nDTSTART:20261211T230000\nDTEND:20261212T100000\nSUMMARY:Night shift\nEND:VEVENT\n"
+                   "BEGIN:VEVENT\nDTSTART;VALUE=DATE:20261213\nDTEND;VALUE=DATE:20261214\nSUMMARY:Holiday\nEND:VEVENT\n")
+    monkeypatch.setenv("CALENDAR_ICS", str(ics)); monkeypatch.setenv("OFFICE_TZ", "Europe/Istanbul")
+    monkeypatch.setattr(cal, "ADDITIONS", tmp_path / "none.ics")
+    ev = {e["summary"]: e for e in cal.events()}
+    assert ev["UTC call"]["dtstart"].hour == 15 and ev["Berlin"]["dtstart"].hour == 11
+    assert cal.cal_free_slots(None, "2026-12-12", 45) == ["10:00-22:00"]  # overnight event blocks the morning
+    assert cal.cal_free_slots(None, "2026-12-13", 45) == "no free slot"   # all-day event
+    assert cal.cal_free_slots(None, "2026-12-10", 45) == ["09:00-15:00", "16:00-22:00"]
