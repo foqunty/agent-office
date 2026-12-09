@@ -472,3 +472,22 @@ def test_task05_stress_suite_shape():
         exp = t["expected"]
         assert exp in ("needs_info", "needs_confirmation") or (exp and set(exp) <= agents), t["id"]
         assert set(t.get("forbidden") or []) <= agents and not set(t.get("forbidden") or []) & set(exp if isinstance(exp, list) else []), t["id"]
+
+
+def test_live_office_jobs_meeting_and_welcome_wall(office):
+    """Panel jobs: a task fires once through the secretary, a meeting note lands in prefs, bad input is
+    rejected, and only agents that join after the first start get a welcome poster."""
+    import datetime as dt
+    from office.panel import new_job, welcome_wall
+    from office.scheduler import run_jobs
+    past = (dt.datetime.now() - dt.timedelta(minutes=1)).isoformat(timespec="minutes")
+    assert new_job(office, {"kind": "meeting", "at": past, "text": "x", "attendees": ["nobody"]})[0] == 400
+    assert new_job(office, {"kind": "task", "at": "tomorrow", "text": "x"})[0] == 400
+    assert new_job(office, {"kind": "task", "at": past, "text": "Bu ay ne kadar harcadık?"})[0] == 200
+    assert new_job(office, {"kind": "meeting", "at": past, "text": "Flag deadlines first.",
+                            "attendees": ["secretary", "general_manager"]})[0] == 200
+    assert len(run_jobs(office)) == 2 and run_jobs(office) == []  # each job fires once
+    assert any("Flag deadlines first." == v for v in office.memory.prefs().values())
+    assert welcome_wall(office) == []  # the founding team gets no posters
+    office.memory._exec("DELETE FROM sched WHERE key='known:gmail'")
+    assert [p["name"] for p in welcome_wall(office)] == ["gmail"]

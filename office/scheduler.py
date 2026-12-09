@@ -66,8 +66,40 @@ def due_triggers(office, now: dt.datetime | None = None) -> list[tuple[str, dict
     return due
 
 
+MEETING_MINUTES = 15  # how long attendees stay in the meeting room on the live map
+
+
+def run_jobs(office, now: dt.datetime | None = None) -> list[str]:
+    """User-scheduled tasks and meetings from the panel. A task goes through the secretary, so the
+    risky guard and approvals still apply; a meeting stores the user's note as a team preference."""
+    now = now or dt.datetime.now()
+    mem, ran = office.memory, []
+    for job in mem.jobs(500):
+        if job["status"] != "scheduled" or dt.datetime.fromisoformat(job["at"]) > now:
+            continue
+        nxt = None
+        if job["repeat"] == "daily":  # next run after now, so a missed day does not fire twice
+            nxt = dt.datetime.fromisoformat(job["at"])
+            while nxt <= now:
+                nxt += dt.timedelta(days=1)
+        mem.update_job(job["id"], status="scheduled" if nxt else "done", fired=time.time(),
+                       **({"at": nxt.isoformat(timespec="minutes")} if nxt else {}))
+        if job["kind"] == "meeting":
+            who = ", ".join(job["attendees"])
+            mem.set_pref(f"meeting #{job['id']} note for {who}", job["text"])
+            mem.step(None, "general_manager", "meeting", f"meeting #{job['id']} with {who}: {job['text']}")
+            ran.append(f"meeting #{job['id']}")
+            continue
+        try:
+            ans = office.ask(job["text"], source="schedule")
+            ran.append(f"task #{job['id']}: {ans.status}")
+        except Exception as exc:  # noqa: BLE001
+            ran.append(f"task #{job['id']}: error {exc}")
+    return ran
+
+
 def tick(office, now: dt.datetime | None = None) -> list[str]:
-    ran = []
+    ran = run_jobs(office, now)
     for key, trig in due_triggers(office, now):
         office.memory.mark_run(key, trig["_ts"] + 1)
         try:

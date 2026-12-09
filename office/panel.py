@@ -10,6 +10,44 @@ from .config import ROOT
 from .tools.ledger import budget_snapshot
 
 UI = ROOT / "ui" / "index.html"
+AT = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$")
+CHAT_TO = {"secretary", "general_manager"}
+
+
+def agent_rows(office) -> list[dict]:
+    status = {r["agent"]: r for r in office.model_status()}
+    return [{"name": a.name, "title": a.title, "department": a.department, "model": a.model,
+             "active": status.get(a.name, {}).get("active"), "enabled": a.enabled,
+             "reports_to": a.reports_to, "role": a.role} for a in office.cfg.agents.values()]
+
+
+def welcome_wall(office) -> list[dict]:
+    """Agents that joined after the first start get a poster. The team present at the first start is
+    stored quietly as known, so the wall only shows real newcomers (a new folder under agents/)."""
+    m, names = office.memory, list(office.cfg.agents)
+    known = m.marks("known:")
+    for n in names:
+        if n not in known:
+            m.mark_run("known:" + n, 0.0 if not known else None)
+            if known:
+                m.mark_run("welcome:" + n)
+    return [{"name": n, "ts": ts} for n, ts in sorted(m.marks("welcome:").items(), key=lambda kv: kv[1])
+            if n in office.cfg.agents]
+
+
+def new_job(office, body: dict) -> tuple[int, dict]:
+    kind, at, text = body.get("kind"), str(body.get("at") or ""), str(body.get("text") or "").strip()
+    repeat = body.get("repeat") or ""
+    attendees = body.get("attendees") or []
+    if kind not in ("task", "meeting") or not AT.match(at) or not text or len(text) > 1000 or repeat not in ("", "daily"):
+        return 400, {"error": "need kind task|meeting, at YYYY-MM-DDTHH:MM, text (1-1000 chars), repeat ''|daily"}
+    if kind == "meeting":
+        if not isinstance(attendees, list) or not attendees or not set(attendees) <= set(office.cfg.agents):
+            return 400, {"error": "attendees must be a non-empty list of known agents"}
+        repeat = ""
+    else:
+        attendees = []
+    return 200, {"id": office.memory.add_job(kind, at, text, repeat, attendees)}
 
 
 def make_handler(office):
@@ -30,11 +68,14 @@ def make_handler(office):
             if path in ("/", "/index.html"):
                 return self._send(200, UI.read_bytes(), "text/html")
             if path == "/api/agents":
-                status = {r["agent"]: r for r in office.model_status()}
-                return self._send(200, [{"name": a.name, "title": a.title, "department": a.department,
-                                         "model": a.model, "active": status[a.name]["active"], "enabled": a.enabled,
-                                         "reports_to": a.reports_to, "role": a.role}
-                                        for a in office.cfg.agents.values()])
+                return self._send(200, agent_rows(office))
+            if path == "/api/live":  # one poll for the live office: who works, what flows, what is scheduled
+                snap = budget_snapshot(m, office.cfg)
+                return self._send(200, {"agents": agent_rows(office), "steps": m.recent_steps(80),
+                                        "tasks": m.tasks(12), "approvals": m.approvals("pending"),
+                                        "jobs": m.jobs(30), "wall": welcome_wall(office),
+                                        "budget": {k: snap[k] for k in ("spent_this_month_usd", "monthly_budget_usd",
+                                                                        "remaining_usd", "mode")}})
             if path == "/api/tasks":
                 return self._send(200, m.tasks(40))
             if mt := re.fullmatch(r"/api/task/(\d+)", path):
@@ -65,6 +106,21 @@ def make_handler(office):
                 ans = office.ask(text, source="panel")
                 return self._send(200, {"task_id": ans.task_id, "status": ans.status, "text": ans.text,
                                         "agents": ans.agents})
+            if path == "/api/chat":
+                to, text = body.get("to"), (body.get("text") or "").strip()
+                if to not in CHAT_TO or not text or len(text) > 2000:
+                    return self._send(400, {"error": "to must be secretary or general_manager; text 1-2000 chars"})
+                if to == "secretary":  # the secretary plans and hands the work to the right agents
+                    ans = office.ask(text, source="chat")
+                    return self._send(200, {"text": ans.text, "status": ans.status, "agents": ans.agents})
+                return self._send(200, {"text": office.run_agent("general_manager", text, source="chat"),
+                                        "status": "done", "agents": ["general_manager"]})
+            if path == "/api/jobs":
+                code, out = new_job(office, body)
+                return self._send(code, out)
+            if mt := re.fullmatch(r"/api/jobs/(\d+)/cancel", path):
+                office.memory.update_job(int(mt[1]), status="cancelled")
+                return self._send(200, {"ok": True})
             if mt := re.fullmatch(r"/api/(approve|reject)/(\d+)", path):
                 fn = office.approve if mt[1] == "approve" else office.reject
                 return self._send(200, {"result": fn(int(mt[2]))})

@@ -16,3 +16,4 @@ memory/*.jsonl
 data/whatsapp/*
 !data/whatsapp/.gitkeep
 .cache/
+.claude/

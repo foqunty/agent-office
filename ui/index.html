@@ -1,79 +1,397 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agent Office</title>
+<title>Agent Office · live</title>
 <style>
-  :root { --bg:#0f1115; --card:#171a21; --line:#262b36; --text:#e7e9ee; --muted:#8b93a5; --accent:#f5a524; --ok:#3ecf8e; --warn:#f87171; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
-  header { padding:16px 24px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:center; }
-  header h1 { font-size:18px; margin:0; } header h1 span { color:var(--accent); }
-  #budget { margin-left:auto; color:var(--muted); font-variant-numeric: tabular-nums; }
-  main { display:grid; grid-template-columns: 1.1fr 1fr; gap:16px; padding:16px 24px; }
-  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
-  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 10px; }
-  form { display:flex; gap:8px; } input { flex:1; background:#0b0d11; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px; font-size:14px; }
-  button { background:var(--accent); color:#111; border:0; border-radius:8px; padding:8px 14px; font-weight:600; cursor:pointer; }
-  button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
-  #answer { white-space:pre-wrap; margin-top:12px; color:var(--text); }
-  .dept { margin-bottom:10px; } .dept b { color:var(--accent); font-size:12px; }
-  .agents { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
-  .agent { border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:12px; }
-  .agent small { display:block; color:var(--muted); }
-  .dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; background:var(--ok); }
-  .dot.off { background:var(--warn); }
-  table { width:100%; border-collapse:collapse; font-size:12px; } td, th { text-align:left; padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--muted); font-weight:500; } tr.task { cursor:pointer; } tr.task:hover { background:#1d212b; }
-  .muted { color:var(--muted); } .full { grid-column: 1 / -1; }
-  .approval { display:flex; gap:8px; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--line); }
-  code { font-size:11px; color:#c9d1e0; }
+:root{--bg:#f4efe6;--ink:#2b2a33;--muted:#7a7686;--card:#fffdf8;--line:#e6dfd2;--accent:#e2725b;--accent2:#3f8f7f;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:grid;grid-template-rows:auto auto 1fr;overflow:hidden}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px}
+header h1{font-size:18px;margin:0;letter-spacing:.2px}
+header h1 b{color:var(--accent)}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted);white-space:nowrap}
+.grow{flex:1}
+#flow{display:flex;gap:8px;overflow-x:auto;padding:0 18px 10px;scrollbar-width:thin}
+.task{flex:0 0 auto;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;cursor:pointer}
+.task.live{border-color:var(--accent);box-shadow:0 0 0 3px #e2725b22}
+.task .t{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task .p{font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(340px,1fr);gap:12px;padding:0 18px 14px;min-height:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.panel h2{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin:0;padding:10px 14px 6px}
+#officeWrap{position:relative;flex:1;min-height:0}
+#office{width:100%;height:100%;display:block;cursor:grab}
+#legend{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:70%}
+#banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:none;background:#2b2a33;color:#fff;border-radius:999px;padding:6px 14px;font-size:12px}
+.right{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1.15fr);gap:12px;min-height:0}
+#links{flex:1;min-height:0}
+#side{padding:0 14px 10px;font-size:12px;overflow:auto;max-height:42%}
+.appr{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px dashed var(--line)}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer}
+button.main{background:var(--accent);border-color:var(--accent);color:#fff}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs{display:flex;gap:4px;padding:8px 10px 0}
+.tabs button{border-radius:10px 10px 0 0;border-bottom:none;font-size:12px}
+.pane{display:none;flex:1;min-height:0;flex-direction:column;padding:10px 12px;gap:8px;overflow:auto;border-top:1px solid var(--line)}
+.pane.on{display:flex}
+#msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:60px}
+.msg{display:flex;gap:8px;align-items:flex-start}
+.msg img{width:28px;height:28px;flex:0 0 28px}
+.msg .b{background:#f3eee4;border-radius:12px;padding:7px 10px;white-space:pre-wrap;max-width:85%}
+.msg.me{flex-direction:row-reverse}.msg.me .b{background:var(--ink);color:#fff}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+input,textarea,select{font:inherit;border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:54px;width:100%}
+.who{display:flex;flex-wrap:wrap;gap:6px}
+.who label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:2px 8px 2px 2px;font-size:12px;cursor:pointer}
+.who label.sel{background:#2b2a33;color:#fff}
+.who img{width:20px;height:20px}
+.who input{display:none}
+.job{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 0;border-top:1px dashed var(--line)}
+.muted{color:var(--muted)}
+#wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+#poster{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:9}
+#poster .card{background:var(--card);border-radius:20px;padding:18px;text-align:center}
+#poster svg .draw{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 2.4s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
-<header><h1>Agent <span>Office</span></h1><div id="budget">…</div></header>
+<header>
+  <h1>Agent <b>Office</b> · live</h1>
+  <span class="chip" id="clock">…</span>
+  <span class="grow"></span>
+  <span class="chip" id="budget">…</span>
+</header>
+<div id="flow"><span class="muted">No tasks yet. Ask the secretary in the chat.</span></div>
 <main>
-  <section class="full">
-    <h2>Give the secretary a task</h2>
-    <form id="ask"><input id="text" placeholder="e.g. Before Thursday's meeting, summarize Emma's last 3 mails and tell the team if the meeting moves" autocomplete="off"><button>Send</button></form>
-    <div id="answer" class="muted"></div>
+  <section class="panel">
+    <h2>Office · live</h2>
+    <div id="officeWrap"><canvas id="office"></canvas><div id="banner"></div><div id="legend"></div></div>
   </section>
-  <section><h2>Office · departments</h2><div id="agents"></div></section>
-  <section><h2>Pending approvals</h2><div id="approvals" class="muted">none</div><h2 style="margin-top:16px">Latest reports</h2><div id="reports" class="muted"></div></section>
-  <section class="full"><h2>Task flow</h2><table><thead><tr><th>#</th><th>Task</th><th>Status</th><th>Tokens</th><th>$</th><th>Time</th></tr></thead><tbody id="tasks"></tbody></table></section>
-  <section class="full"><h2>Trace</h2><table><thead><tr><th>Agent</th><th>Kind</th><th>Model</th><th>Tokens</th><th>$</th><th>s</th><th>Detail</th></tr></thead><tbody id="trace"><tr><td colspan="7" class="muted">Click a task</td></tr></tbody></table></section>
+  <div class="right">
+    <section class="panel">
+      <h2>Connections</h2>
+      <svg id="links" viewBox="0 0 400 260"></svg>
+      <div id="side"></div>
+    </section>
+    <section class="panel">
+      <div class="tabs">
+        <button data-tab="chat" class="on">Chat</button><button data-tab="meet">Meeting</button>
+        <button data-tab="auto">Auto task</button><button data-tab="wallp">Welcome wall</button>
+      </div>
+      <div class="pane on" id="chat">
+        <div class="row"><button data-to="secretary" class="on">Secretary</button><button data-to="general_manager">General manager</button>
+          <span class="muted" id="chatHint">plans the work and hands it to the agents</span></div>
+        <div id="msgs"></div>
+        <form id="chatForm" class="row"><input id="chatText" class="grow" maxlength="2000" placeholder="e.g. Before Thursday's meeting, summarize Emma's last 3 mails and tell the team if it moves" autocomplete="off"><button class="main">Send</button></form>
+      </div>
+      <div class="pane" id="meet">
+        <div class="row"><input type="datetime-local" id="meetAt"><span class="muted">everyone walks to the meeting room</span></div>
+        <textarea id="meetText" maxlength="1000" placeholder="What should we do better? e.g. Keep replies under 5 sentences and flag deadlines first."></textarea>
+        <div class="row"><button type="button" id="all">Everyone</button><button type="button" id="leads">GM + Secretary</button><button type="button" id="none">Clear</button></div>
+        <div class="who" id="who"></div>
+        <div class="row"><button class="main" id="meetBtn">Schedule meeting</button><span id="meetMsg" class="muted"></span></div>
+        <div id="meetList"></div>
+      </div>
+      <div class="pane" id="auto">
+        <div class="row"><input type="datetime-local" id="autoAt"><select id="autoRepeat"><option value="">once</option><option value="daily">every day</option></select></div>
+        <textarea id="autoText" maxlength="1000" placeholder="e.g. Summarize today's mails and list tomorrow's meetings."></textarea>
+        <div class="row"><button class="main" id="autoBtn">Add auto task</button><span id="autoMsg" class="muted">runs through the secretary, approvals still apply</span></div>
+        <div id="autoList"></div>
+      </div>
+      <div class="pane" id="wallp"><div class="muted">New agents (a new folder under agents/) get a poster on the entrance wall.</div><div id="wall"></div></div>
+    </section>
+  </div>
 </main>
+<div id="poster"><div class="card"><div id="posterArt"></div><div style="margin-top:10px"><button id="posterOk">Hang it on the wall</button></div></div></div>
 <script>
+"use strict";
 const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const get = (u) => fetch(u).then(r => r.json());
-async function load() {
-  const [agents, tasks, approvals, budget, reports] = await Promise.all(
-    ["/api/agents", "/api/tasks", "/api/approvals", "/api/budget", "/api/reports"].map(get));
-  $("#budget").textContent = `This month $${budget.spent_this_month_usd.toFixed(4)} / $${budget.monthly_budget_usd} · left $${budget.remaining_usd.toFixed(4)} · ${budget.tokens_this_month.in + budget.tokens_this_month.out} tokens · ${budget.mode}`;
-  const depts = {};
-  agents.forEach(a => (depts[a.department] ??= []).push(a));
-  $("#agents").innerHTML = Object.entries(depts).map(([d, list]) => `<div class="dept"><b>${esc(d)}</b><div class="agents">${
-    list.map(a => `<div class="agent" title="${esc(a.role)}"><span class="dot ${a.active ? "" : "off"}"></span>${esc(a.title)}<small>${esc(a.active || "no model")}</small></div>`).join("")}</div></div>`).join("");
-  $("#tasks").innerHTML = tasks.map(t => `<tr class="task" onclick="trace(${t.id})"><td>${t.id}</td><td>${esc(t.text.slice(0, 110))}</td><td>${esc(t.status)}</td><td>${(t.tokens_in || 0) + (t.tokens_out || 0)}</td><td>${(t.cost || 0).toFixed(5)}</td><td>${(t.latency || 0).toFixed(1)}s</td></tr>`).join("");
-  $("#approvals").innerHTML = approvals.length ? approvals.map(a => `<div class="approval"><div><b>#${a.id}</b> ${esc(a.agent)} → <code>${esc(a.tool)}</code><br><code>${esc(a.args.slice(0, 160))}</code></div><div><button onclick="decide('approve',${a.id})">Approve</button> <button class="ghost" onclick="decide('reject',${a.id})">Reject</button></div></div>`).join("") : "none";
-  $("#reports").innerHTML = reports.slice(0, 4).map(r => `<div style="margin-bottom:8px"><b>${esc(r.agent)}</b> · ${esc(r.title)}<div class="muted">${esc(r.body.slice(0, 220))}</div></div>`).join("") || "none yet";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const post = (u, b) => fetch(u, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b)}).then(async r => ({ok: r.ok, data: await r.json()}));
+const MEETING_MIN = 15, FRESH = 20; // seconds an agent counts as "working" after its last step
+let L = {agents: [], steps: [], tasks: [], approvals: [], jobs: [], wall: []};
+let selected = null, chatTo = "secretary";
+
+// ---- avatars: one deterministic SVG per agent (no external service) ----------------------------
+const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const PAL = ["#e2725b", "#3f8f7f", "#5b7be2", "#d9a441", "#9b6fd1", "#d36b9a", "#5aa0c8", "#7aa35a"];
+const deptColor = (d) => PAL[hash(d || "x") % PAL.length];
+const SKIN = ["#f5d2b8", "#e8b896", "#c98e64", "#9a643f", "#6e4529"], HAIR = ["#2b2a33", "#6b4226", "#c9a35b", "#a8432f", "#8c8c96", "#3d5a80"];
+const avCache = {};
+function avatarSVG(a) {
+  const h = hash(a.name), skin = SKIN[h % 5], hair = HAIR[(h >> 3) % 6], shirt = deptColor(a.department), st = (h >> 6) % 4;
+  const hairs = [`<path d="M14 22c0-10 6-15 18-15s18 5 18 15c-4-5-10-6-18-6s-14 1-18 6z" fill="${hair}"/>`,
+    `<path d="M13 26c-1-13 6-19 19-19s20 6 19 19c-3-8-8-9-19-9s-16 1-19 9z" fill="${hair}"/><rect x="12" y="22" width="5" height="16" rx="2" fill="${hair}"/><rect x="47" y="22" width="5" height="16" rx="2" fill="${hair}"/>`,
+    `<circle cx="32" cy="14" r="9" fill="${hair}"/><path d="M15 23c1-8 7-11 17-11s16 3 17 11c-5-4-10-5-17-5s-12 1-17 5z" fill="${hair}"/>`,
+    `<path d="M16 21c2-9 8-12 16-12s14 3 16 12z" fill="${hair}"/>`][st];
+  const glasses = (h >> 9) % 3 === 0 ? `<g fill="none" stroke="#2b2a33" stroke-width="1.6"><circle cx="26" cy="27" r="4"/><circle cx="38" cy="27" r="4"/><path d="M30 27h4"/></g>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#fffdf8" stroke="${shirt}" stroke-width="2"/>`
+    + `<path d="M12 60c2-12 10-17 20-17s18 5 20 17z" fill="${shirt}"/><rect x="28" y="38" width="8" height="7" fill="${skin}"/>`
+    + `<ellipse cx="32" cy="27" rx="15" ry="16" fill="${skin}"/>${hairs}`
+    + `<circle cx="26" cy="28" r="1.8" fill="#2b2a33"/><circle cx="38" cy="28" r="1.8" fill="#2b2a33"/>${glasses}`
+    + `<path d="M27 35c3 3 7 3 10 0" stroke="#2b2a33" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+    + `<circle cx="51" cy="51" r="9" fill="#2b2a33"/><text x="51" y="55" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#fff">${esc((a.title || a.name)[0].toUpperCase())}</text></svg>`;
 }
-async function trace(id) {
-  const d = await get(`/api/task/${id}`);
-  $("#trace").innerHTML = d.steps.map(s => `<tr><td>${esc(s.agent)}</td><td>${esc(s.kind)}</td><td><code>${esc(s.model)}</code></td><td>${s.tokens_in + s.tokens_out}</td><td>${s.cost.toFixed(5)}</td><td>${s.latency.toFixed(1)}</td><td>${esc(s.detail.slice(0, 260))}</td></tr>`).join("");
+const avatarURL = (a) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(avatarSVG(a));
+function avatarImg(a) {
+  if (!avCache[a.name]) { const i = new Image(); i.src = avatarURL(a); avCache[a.name] = i; }
+  return avCache[a.name];
+}
+const byName = (n) => L.agents.find(a => a.name === n);
+const label = (n) => (byName(n) || {title: n}).title;
+
+// ---- live state from real steps (idle agents just sit) ---------------------------------------
+const now = () => Date.now() / 1000;
+function working() {
+  const w = {};
+  for (const s of L.steps) if (now() - s.ts < FRESH && !w[s.agent]) w[s.agent] = s;
+  return w;
+}
+function edges(maxAge) {  // delegations: the secretary's plan and ask_colleague calls
+  const out = [];
+  for (const s of L.steps) {
+    if (now() - s.ts > maxAge) continue;
+    if (s.kind === "plan") { try { for (const st of JSON.parse(s.detail).steps || []) out.push({from: "secretary", to: st.agent, ts: s.ts}); } catch (e) {} }
+    const m = /^ask_colleague\(\{"agent": "([a-z_]+)"/.exec(s.detail || "");
+    if (s.kind === "tool" && m) out.push({from: s.agent, to: m[1], ts: s.ts});
+  }
+  return out;
+}
+function liveMeeting() {
+  return L.jobs.find(j => j.kind === "meeting" && j.fired && now() - j.fired < MEETING_MIN * 60);
+}
+
+// ---- isometric office ------------------------------------------------------------------------
+const cv = $("#office"), ctx = cv.getContext("2d");
+let view = {x: 0, y: 0, z: 1}, layout = null, pos = {};
+const TW = 44, TH = 22;
+function iso(x, y, z = 0) { return [(x - y) * TW / 2 * view.z + view.x, ((x + y) * TH / 2 - z) * view.z + view.y]; }
+function buildLayout() {
+  const depts = [...new Set(L.agents.filter(a => !["secretary", "general_manager"].includes(a.name)).map(a => a.department))].sort();
+  const rooms = [{id: "lobby", name: "Lobby · welcome wall", x: 0, y: 0, w: 7, h: 6, c: "#f0d9b5"},
+    {id: "gm", name: "General manager", x: 7, y: 0, w: 6, h: 6, c: "#d8cfe8"},
+    {id: "meet", name: "Meeting room", x: 13, y: 0, w: 8, h: 6, c: "#cfe3dc"}];
+  const cols = 3, RW = 7, RH = 5;
+  depts.forEach((d, i) => rooms.push({id: "d:" + d, name: d, x: (i % cols) * RW, y: 6.6 + Math.floor(i / cols) * (RH + 0.6), w: RW, h: RH, c: deptColor(d) + "33", dept: d}));
+  const seats = {secretary: [3.4, 3.8], general_manager: [10, 3.4]};
+  for (const r of rooms.filter(r => r.dept)) {
+    L.agents.filter(a => a.department === r.dept && !seats[a.name]).forEach((a, k) => { seats[a.name] = [r.x + 1.4 + (k % 3) * 2.2, r.y + 1.6 + Math.floor(k / 3) * 2.2]; });
+  }
+  const W = Math.max(20, ...rooms.map(r => r.x + r.w)), H = Math.max(...rooms.map(r => r.y + r.h));
+  layout = {rooms, seats, W, H, sig: L.agents.map(a => a.name + a.department).join()};
+}
+function fit() {
+  const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!layout) return;
+  const w = (layout.W + layout.H) * TW / 2, h = (layout.W + layout.H) * TH / 2 + 60;
+  view.z = Math.min(r.width / w, r.height / h) * 0.95;
+  view.x = r.width / 2 - (layout.W - layout.H) * TW / 4 * view.z; view.y = 40 * view.z + (r.height - h * view.z) / 2;
+}
+function poly(pts, fill, stroke) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); } }
+function box(x, y, w, d, hgt, top, side) {
+  const z = hgt;
+  poly([iso(x, y + d, 0), iso(x + w, y + d, 0), iso(x + w, y + d, z), iso(x, y + d, z)], side);
+  poly([iso(x + w, y, 0), iso(x + w, y + d, 0), iso(x + w, y + d, z), iso(x + w, y, z)], shade(side, -12));
+  poly([iso(x, y, z), iso(x + w, y, z), iso(x + w, y + d, z), iso(x, y + d, z)], top);
+}
+function shade(hex, amt) { const n = parseInt(hex.slice(1, 7), 16); const f = (v) => Math.max(0, Math.min(255, v + amt)); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
+function seatOf(name, meeting) {
+  if (meeting && meeting.attendees.includes(name)) {
+    const k = meeting.attendees.indexOf(name), n = meeting.attendees.length, a = (k / n) * Math.PI * 2;
+    const ring = n > 8 && k % 2 ? 1.35 : 1;  // big meetings sit in two rings
+    return [17 + Math.cos(a) * 2.6 * ring, 3 + Math.sin(a) * 1.8 * ring];
+  }
+  return layout.seats[name] || [3, 4];
+}
+function draw() {
+  if (!layout) return requestAnimationFrame(draw);
+  const r = cv.getBoundingClientRect(), hour = new Date().getHours(), night = hour < 7 || hour >= 20;
+  ctx.clearRect(0, 0, r.width, r.height);
+  const g = ctx.createLinearGradient(0, 0, 0, r.height);
+  g.addColorStop(0, night ? "#2e3350" : "#fbf6ec"); g.addColorStop(1, night ? "#1d2033" : "#efe6d6");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, r.width, r.height);
+  const W = working(), meeting = liveMeeting(), t = performance.now() / 1000;
+  for (const rm of layout.rooms) {
+    poly([iso(rm.x, rm.y), iso(rm.x + rm.w, rm.y), iso(rm.x + rm.w, rm.y + rm.h), iso(rm.x, rm.y + rm.h)], rm.c.length > 7 ? rm.c : rm.c, "#00000014");
+    poly([iso(rm.x, rm.y, 0), iso(rm.x + rm.w, rm.y, 0), iso(rm.x + rm.w, rm.y, 26), iso(rm.x, rm.y, 26)], night ? "#3b4063" : "#fffaf0", "#0000001a");
+    poly([iso(rm.x, rm.y, 0), iso(rm.x, rm.y + rm.h, 0), iso(rm.x, rm.y + rm.h, 26), iso(rm.x, rm.y, 26)], night ? "#33385a" : "#f6eedd", "#0000001a");
+    const [lx, ly] = iso(rm.x + 0.3, rm.y + rm.h - 0.3);
+    ctx.fillStyle = night ? "#cfd3ef" : "#7a7686"; ctx.font = `${Math.max(9, 11 * view.z)}px system-ui`; ctx.fillText(rm.name, lx, ly);
+  }
+  box(15.4, 2.2, 3.2, 1.6, 10, "#b98b5e", "#9c7048");       // meeting table
+  box(2.6, 2.8, 1.8, 0.8, 9, "#e9d6b4", "#c9b08a");         // reception desk
+  box(9.2, 2.4, 1.8, 0.8, 9, "#cdb9e6", "#a993c9");         // GM desk
+  L.wall.forEach((p, i) => {                                  // posters on the lobby wall
+    const [px, py] = iso(0.6 + i * 1.1, 0, 20), s = 18 * view.z, a = byName(p.name);
+    ctx.fillStyle = "#fff"; ctx.fillRect(px - s / 2, py - s, s, s * 1.2); ctx.strokeStyle = "#e2725b"; ctx.strokeRect(px - s / 2, py - s, s, s * 1.2);
+    if (a) ctx.drawImage(avatarImg(a), px - s * 0.4, py - s * 0.9, s * 0.8, s * 0.8);
+  });
+  for (const a of L.agents) {
+    const target = seatOf(a.name, meeting); pos[a.name] = pos[a.name] || target.slice();
+    const p = pos[a.name]; p[0] += (target[0] - p[0]) * 0.04; p[1] += (target[1] - p[1]) * 0.04;
+    if (layout.seats[a.name] && !meeting?.attendees.includes(a.name) && !["secretary", "general_manager"].includes(a.name))
+      box(target[0] - 0.4, target[1] + 0.25, 0.9, 0.5, 7, W[a.name] ? "#fff3c4" : "#efe7d8", "#cfc4b0");
+  }
+  const sprites = L.agents.map(a => ({a, xy: iso(pos[a.name][0], pos[a.name][1], 0)})).sort((u, v) => u.xy[1] - v.xy[1]);
+  for (const e of edges(FRESH)) {                             // envelopes travel along live delegations
+    const f = pos[e.from], to = pos[e.to]; if (!f || !to) continue;
+    const A = iso(f[0], f[1], 30), B = iso(to[0], to[1], 30), k = (t * 0.6 + e.ts) % 1;
+    ctx.strokeStyle = "#e2725b55"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.stroke(); ctx.setLineDash([]);
+    const x = A[0] + (B[0] - A[0]) * k, y = A[1] + (B[1] - A[1]) * k - Math.sin(k * Math.PI) * 18 * view.z;
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#e2725b"; ctx.fillRect(x - 6, y - 4, 12, 8); ctx.strokeRect(x - 6, y - 4, 12, 8);
+    ctx.beginPath(); ctx.moveTo(x - 6, y - 4); ctx.lineTo(x, y + 1); ctx.lineTo(x + 6, y - 4); ctx.stroke();
+  }
+  for (const {a, xy} of sprites) {
+    const s = 30 * Math.max(view.z, 0.7), bob = W[a.name] ? Math.sin(t * 6) * 1.5 : 0, [x, y] = [xy[0], xy[1] - s * 0.9 + bob];
+    if (W[a.name]) { ctx.beginPath(); ctx.ellipse(xy[0], xy[1], s * 0.6 + Math.sin(t * 4) * 2, s * 0.25, 0, 0, 7); ctx.fillStyle = "#e2725b44"; ctx.fill(); }
+    ctx.drawImage(avatarImg(a), x - s / 2, y - s / 2, s, s);
+    if (selected === a.name) { ctx.strokeStyle = "#2b2a33"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, s / 2 + 3, 0, 7); ctx.stroke(); ctx.lineWidth = 1; }
+    ctx.font = `600 ${Math.max(9, 10 * view.z)}px system-ui`; ctx.textAlign = "center";
+    if (!meeting?.attendees.includes(a.name)) { ctx.fillStyle = night ? "#e8e9f7" : "#2b2a33"; ctx.fillText(a.title, x, y + s / 2 + 11); }
+    if (W[a.name]) {
+      const txt = (W[a.name].kind + ": " + (W[a.name].detail || "")).replace(/\s+/g, " ").slice(0, 38) + "…";
+      const tw = ctx.measureText(txt).width + 14, bx = x - tw / 2, by = y - s / 2 - 26;
+      ctx.fillStyle = "#2b2a33"; ctx.beginPath(); ctx.roundRect(bx, by, tw, 18, 9); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.fillText(txt, x, by + 13);
+    }
+    ctx.textAlign = "left"; a._xy = [x, y, s];
+  }
+  const b = $("#banner");
+  if (meeting) { b.style.display = "block"; b.textContent = `Meeting · ${meeting.attendees.length === L.agents.length ? "everyone" : meeting.attendees.map(label).join(", ")} · ${meeting.text}`.slice(0, 140); } else b.style.display = "none";
+  requestAnimationFrame(draw);
+}
+cv.addEventListener("click", (e) => {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const hit = L.agents.find(a => a._xy && Math.hypot(a._xy[0] - x, a._xy[1] - y) < a._xy[2] / 2 + 4);
+  selected = hit ? hit.name : null; renderSide(); renderLinks();
+});
+let drag = null;
+cv.addEventListener("mousedown", (e) => { drag = [e.clientX - view.x, e.clientY - view.y]; });
+addEventListener("mouseup", () => { drag = null; });
+addEventListener("mousemove", (e) => { if (drag) { view.x = e.clientX - drag[0]; view.y = e.clientY - drag[1]; } });
+cv.addEventListener("wheel", (e) => {
+  e.preventDefault(); const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, k = e.deltaY < 0 ? 1.1 : 0.9;
+  view.x = mx - (mx - view.x) * k; view.y = my - (my - view.y) * k; view.z *= k;
+}, {passive: false});
+addEventListener("resize", fit);
+
+// ---- top: task flow --------------------------------------------------------------------------
+function renderFlow() {
+  if (!L.tasks.length) return;
+  const path = {};
+  for (const s of [...L.steps].reverse()) { if (!s.task_id) continue; const p = path[s.task_id] ||= []; if (p[p.length - 1] !== s.agent) p.push(s.agent); }
+  $("#flow").innerHTML = L.tasks.map(t => {
+    const live = !t.status || t.status === "running";
+    return `<div class="task ${live ? "live" : ""}" title="${esc(t.text)}"><div class="t">#${t.id} ${esc(t.text)}</div>`
+      + `<div class="p">${esc((path[t.id] || []).map(label).join(" → ") || t.source)} · ${esc(t.status || "running")}</div></div>`;
+  }).join("");
+}
+
+// ---- right top: connections graph + selected agent + approvals --------------------------------
+function renderLinks() {
+  const A = L.agents, n = A.length, P = {};
+  const ring = A.filter(a => !["secretary", "general_manager"].includes(a.name));
+  P.secretary = [140, 130]; P.general_manager = [260, 130];
+  ring.forEach((a, i) => { const ang = (i / ring.length) * Math.PI * 2 - Math.PI / 2; P[a.name] = [200 + Math.cos(ang) * 175, 130 + Math.sin(ang) * 105]; });
+  const live = edges(120), lines = [];
+  for (const a of A) if (a.reports_to && P[a.reports_to] && a.name !== a.reports_to) lines.push(`<line x1="${P[a.name][0]}" y1="${P[a.name][1]}" x2="${P[a.reports_to][0]}" y2="${P[a.reports_to][1]}" stroke="#e6dfd2"/>`);
+  for (const e of live) if (P[e.from] && P[e.to]) lines.push(`<line x1="${P[e.from][0]}" y1="${P[e.from][1]}" x2="${P[e.to][0]}" y2="${P[e.to][1]}" stroke="#e2725b" stroke-width="2.5" stroke-dasharray="6 4"><animate attributeName="stroke-dashoffset" from="20" to="0" dur="0.8s" repeatCount="indefinite"/></line>`);
+  const nodes = A.map(a => { const [x, y] = P[a.name], s = ["secretary", "general_manager"].includes(a.name) ? 34 : 24, hl = selected === a.name;
+    return `<g style="cursor:pointer" onclick="selected='${a.name}';renderSide();renderLinks()"><image href="${avatarURL(a)}" x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}"/>${hl ? `<circle cx="${x}" cy="${y}" r="${s / 2 + 3}" fill="none" stroke="#2b2a33" stroke-width="2"/>` : ""}<title>${esc(a.title)} · ${esc(a.active || "no model")}</title></g>`; });
+  $("#links").innerHTML = lines.join("") + nodes.join("");
+}
+function renderSide() {
+  const a = selected && byName(selected), st = L.steps.filter(s => s.agent === selected).slice(0, 4);
+  const card = a ? `<div style="display:flex;gap:10px;align-items:center;padding:6px 0"><img src="${avatarURL(a)}" width="40"><div><b>${esc(a.title)}</b> <span class="muted">· ${esc(a.department)}</span><br><span class="muted">${esc(a.active || "no model")}</span></div></div><div class="muted">${esc(a.role)}</div>`
+    + (st.length ? st.map(s => `<div class="muted" style="margin-top:4px">${new Date(s.ts * 1000).toLocaleTimeString()} · ${esc(s.kind)} · ${esc((s.detail || "").slice(0, 90))}</div>`).join("") : `<div class="muted" style="margin-top:4px">Idle.</div>`)
+    : `<div class="muted">Click someone on the map or in the graph.</div>`;
+  const appr = L.approvals.length ? L.approvals.map(p => `<div class="appr"><div><b>#${p.id}</b> ${esc(label(p.agent))} → <code>${esc(p.tool)}</code><br><span class="muted">${esc(String(p.args).slice(0, 120))}</span></div><div><button onclick="decide('approve',${p.id})">Approve</button> <button onclick="decide('reject',${p.id})">Reject</button></div></div>`).join("")
+    : `<div class="muted">No approvals waiting.</div>`;
+  $("#side").innerHTML = card + `<h2 style="padding:10px 0 4px">Waiting for your approval</h2>` + appr;
 }
 async function decide(kind, id) { await fetch(`/api/${kind}/${id}`, {method: "POST"}); load(); }
-$("#ask").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const text = $("#text").value.trim(); if (!text) return;
-  $("#answer").textContent = "Secretary is working…";
-  const r = await fetch("/api/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text})}).then(r => r.json());
-  $("#answer").textContent = `[${r.status}] ${r.agents.join(" → ")}\n\n${r.text}`;
-  load(); trace(r.task_id);
+
+// ---- right bottom: chat, meeting, auto task, welcome wall --------------------------------------
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button,.pane").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); $("#" + b.dataset.tab).classList.add("on");
 });
-load(); setInterval(load, 5000);
+const hist = JSON.parse(localStorage.getItem("chat") || "[]");
+function renderChat() {
+  $("#msgs").innerHTML = hist.slice(-40).map(m => {
+    const a = byName(m.from);
+    return `<div class="msg ${m.from === "me" ? "me" : ""}">${a ? `<img src="${avatarURL(a)}">` : ""}<div class="b">${esc(m.text)}</div></div>`;
+  }).join("");
+  $("#msgs").scrollTop = 1e9;
+}
+document.querySelectorAll("[data-to]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-to]").forEach(x => x.classList.remove("on")); b.classList.add("on"); chatTo = b.dataset.to;
+  $("#chatHint").textContent = chatTo === "secretary" ? "plans the work and hands it to the agents" : "advises, and can ask colleagues for help";
+});
+$("#chatForm").onsubmit = async (e) => {
+  e.preventDefault(); const text = $("#chatText").value.trim(); if (!text) return;
+  $("#chatText").value = ""; hist.push({from: "me", text}); hist.push({from: chatTo, text: "…"}); renderChat();
+  const r = await post("/api/chat", {to: chatTo, text});
+  hist[hist.length - 1] = {from: chatTo, text: r.ok ? `[${r.data.status}] ${r.data.agents.map(label).join(" → ")}\n\n${r.data.text}` : r.data.error};
+  localStorage.setItem("chat", JSON.stringify(hist.slice(-60))); renderChat(); load();
+};
+const pick = new Set(["secretary", "general_manager"]);
+function renderWho() {
+  $("#who").innerHTML = L.agents.map(a => `<label class="${pick.has(a.name) ? "sel" : ""}"><input type="checkbox" value="${a.name}" ${pick.has(a.name) ? "checked" : ""}><img src="${avatarURL(a)}">${esc(a.title)}</label>`).join("");
+  $("#who").querySelectorAll("input").forEach(i => i.onchange = () => { i.checked ? pick.add(i.value) : pick.delete(i.value); renderWho(); });
+}
+$("#all").onclick = () => { L.agents.forEach(a => pick.add(a.name)); renderWho(); };
+$("#leads").onclick = () => { pick.clear(); pick.add("secretary"); pick.add("general_manager"); renderWho(); };
+$("#none").onclick = () => { pick.clear(); renderWho(); };
+const localISO = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+$("#meetAt").value = $("#autoAt").value = localISO(new Date(Date.now() + 5 * 6e4));
+$("#meetBtn").onclick = async () => {
+  const r = await post("/api/jobs", {kind: "meeting", at: $("#meetAt").value, text: $("#meetText").value, attendees: [...pick]});
+  $("#meetMsg").textContent = r.ok ? `Meeting #${r.data.id} scheduled.` : r.data.error; if (r.ok) { $("#meetText").value = ""; load(); }
+};
+$("#autoBtn").onclick = async () => {
+  const r = await post("/api/jobs", {kind: "task", at: $("#autoAt").value, repeat: $("#autoRepeat").value, text: $("#autoText").value});
+  $("#autoMsg").textContent = r.ok ? `Auto task #${r.data.id} added.` : r.data.error; if (r.ok) { $("#autoText").value = ""; load(); }
+};
+async function cancelJob(id) { await post(`/api/jobs/${id}/cancel`, {}); load(); }
+function renderJobs() {
+  const row = (j) => `<div class="job"><div><b>${esc(j.at.replace("T", " "))}</b>${j.repeat ? " · every day" : ""} · ${esc(j.status)}<br>${esc(j.text)}${j.kind === "meeting" ? `<br><span class="muted">${esc(j.attendees.map(label).join(", "))}</span>` : ""}</div>${j.status === "scheduled" ? `<button onclick="cancelJob(${j.id})">Cancel</button>` : ""}</div>`;
+  $("#meetList").innerHTML = L.jobs.filter(j => j.kind === "meeting").map(row).join("");
+  $("#autoList").innerHTML = L.jobs.filter(j => j.kind === "task").map(row).join("");
+}
+function posterSVG(a, ts) {
+  const c = deptColor(a.department), dots = Array.from({length: 22}, (_, i) => { const h = hash(a.name + i); return `<circle cx="${20 + h % 220}" cy="${18 + (h >> 8) % 60}" r="${2 + h % 3}" fill="${PAL[h % 8]}"/>`; }).join("");
+  return `<svg viewBox="0 0 260 300" width="240"><rect x="6" y="6" width="248" height="288" rx="16" fill="#fffdf8" stroke="${c}" stroke-width="4" class="draw"/>${dots}`
+    + `<image href="${avatarURL(a)}" x="70" y="70" width="120" height="120"/>`
+    + `<text x="130" y="225" font-size="22" font-family="system-ui" text-anchor="middle" fill="#2b2a33">Welcome,</text>`
+    + `<text x="130" y="254" font-size="20" font-weight="700" font-family="system-ui" text-anchor="middle" fill="${c}">${esc(a.title)}</text>`
+    + `<text x="130" y="278" font-size="11" font-family="system-ui" text-anchor="middle" fill="#7a7686">${esc(a.department)} · ${new Date(ts * 1000).toLocaleDateString()}</text></svg>`;
+}
+function renderWall() {
+  $("#wall").innerHTML = L.wall.map(p => byName(p.name) ? posterSVG(byName(p.name), p.ts).replace('width="240"', 'width="100%"') : "").join("") || "";
+  const seen = JSON.parse(localStorage.getItem("posters") || "[]"), fresh = L.wall.find(p => !seen.includes(p.name) && byName(p.name));
+  if (fresh) {
+    $("#posterArt").innerHTML = posterSVG(byName(fresh.name), fresh.ts); $("#poster").style.display = "flex";
+    $("#posterOk").onclick = () => { seen.push(fresh.name); localStorage.setItem("posters", JSON.stringify(seen)); $("#poster").style.display = "none"; };
+  }
+}
+
+// ---- poll ------------------------------------------------------------------------------------
+async function load() {
+  try { L = await fetch("/api/live").then(r => r.json()); } catch (e) { return; }
+  const sig = L.agents.map(a => a.name + a.department).join();
+  if (!layout || layout.sig !== sig) { buildLayout(); fit(); renderWho(); }
+  const b = L.budget; $("#budget").textContent = `This month $${b.spent_this_month_usd.toFixed(4)} / $${b.monthly_budget_usd} · ${b.mode}`;
+  $("#legend").innerHTML = [...new Set(L.agents.map(a => a.department))].map(d => `<span class="chip" style="border-color:${deptColor(d)}">${esc(d)}</span>`).join("");
+  renderFlow(); renderLinks(); renderSide(); renderJobs(); renderWall(); if (!$("#msgs").children.length) renderChat();
+}
+setInterval(() => { $("#clock").textContent = new Date().toLocaleString([], {weekday: "short", hour: "2-digit", minute: "2-digit"}); }, 1000);
+load(); setInterval(load, 2000); requestAnimationFrame(draw);
 </script>
 </body>
 </html>

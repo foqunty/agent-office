@@ -33,6 +33,10 @@ CREATE TABLE IF NOT EXISTS reports (
   id INTEGER PRIMARY KEY, ts REAL, agent TEXT, title TEXT, body TEXT
 );
 CREATE TABLE IF NOT EXISTS sched (key TEXT PRIMARY KEY, last_run REAL);
+CREATE TABLE IF NOT EXISTS jobs (
+  id INTEGER PRIMARY KEY, created REAL, kind TEXT, at TEXT, repeat TEXT, text TEXT,
+  attendees TEXT, status TEXT DEFAULT 'scheduled', fired REAL
+);
 """
 
 
@@ -180,4 +184,28 @@ class Memory:
         return rows[0]["last_run"] if rows else 0.0
 
     def mark_run(self, key: str, ts: float | None = None) -> None:
-        self._exec("INSERT OR REPLACE INTO sched(key,last_run) VALUES(?,?)", (key, ts or time.time()))
+        self._exec("INSERT OR REPLACE INTO sched(key,last_run) VALUES(?,?)", (key, time.time() if ts is None else ts))
+
+    def marks(self, prefix: str) -> dict[str, float]:
+        rows = self._all("SELECT key, last_run FROM sched WHERE key LIKE ?", (prefix + "%",))
+        return {r["key"][len(prefix):]: r["last_run"] for r in rows}
+
+    # ---- live office: recent steps, scheduled tasks and meetings ---------
+    def recent_steps(self, limit: int = 80) -> list[dict]:
+        return self._all("SELECT id, task_id, ts, agent, kind, model, substr(detail,1,300) detail "
+                         "FROM steps ORDER BY id DESC LIMIT ?", (limit,))
+
+    def add_job(self, kind: str, at: str, text: str, repeat: str = "", attendees: list[str] | None = None) -> int:
+        cur = self._exec("INSERT INTO jobs(created,kind,at,repeat,text,attendees) VALUES(?,?,?,?,?,?)",
+                         (time.time(), kind, at, repeat, text, json.dumps(attendees or [])))
+        return cur.lastrowid
+
+    def jobs(self, limit: int = 50) -> list[dict]:
+        rows = self._all("SELECT * FROM jobs ORDER BY at DESC LIMIT ?", (limit,))
+        for r in rows:
+            r["attendees"] = json.loads(r["attendees"] or "[]")
+        return rows
+
+    def update_job(self, job_id: int, **fields) -> None:
+        cols = ", ".join(f"{k}=?" for k in fields)
+        self._exec(f"UPDATE jobs SET {cols} WHERE id=?", (*fields.values(), job_id))
