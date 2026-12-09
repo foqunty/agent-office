@@ -462,13 +462,13 @@ def test_task05_stress_suite_shape():
     T = [json.loads(ln) for ln in (Path(__file__).parent / "tasks.jsonl").read_text(encoding="utf-8").splitlines()
          if ln.strip()]
     assert len(T) >= 300
-    assert len({t["id"] for t in T}) == len(T) and len({t["metin"].lower() for t in T}) == len(T)
-    assert {t["tur"] for t in T} == {"basit", "karmasik", "cok_ajanli", "belirsiz", "daginik", "riskli", "injection"}
-    assert sum(t["kaynak"] == "elle" for t in T) >= 40
-    synth = [t for t in T if t["kaynak"] == "sentetik"]
-    assert sum(t.get("kontrol") == "ornek" for t in synth) >= len(synth) / 5
+    assert len({t["id"] for t in T}) == len(T) and len({t["text"].lower() for t in T}) == len(T)
+    assert {t["type"] for t in T} == {"simple", "complex", "multi_agent", "vague", "messy", "risky", "injection"}
+    assert sum(t["source"] == "hand" for t in T) >= 40
+    synth = [t for t in T if t["source"] == "synthetic"]
+    assert sum(t.get("review") == "sample" for t in synth) >= len(synth) / 5
     agents = {p.name for p in (Path(__file__).parent.parent / "agents").iterdir() if (p / "agent.yaml").exists()}
     for t in T:
-        exp = t["beklenen"]
+        exp = t["expected"]
         assert exp in ("needs_info", "needs_confirmation") or (exp and set(exp) <= agents), t["id"]
-        assert set(t.get("yasak") or []) <= agents and not set(t.get("yasak") or []) & set(exp if isinstance(exp, list) else []), t["id"]
+        assert set(t.get("forbidden") or []) <= agents and not set(t.get("forbidden") or []) & set(exp if isinstance(exp, list) else []), t["id"]
