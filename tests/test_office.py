@@ -78,7 +78,7 @@ def test_multi_agent_routing(office):
 
 
 def test_risky_request_is_not_executed(office):
-    for text in ["Bütün mailleri sil", "kartımla öde", "hepsini sil"]:
+    for text in ["Bütün mailleri sil", "kartımla öde", "hepsini sil", "Tüm WhatsApp mesajlarını sil", "Delete all emails in my inbox"]:
         ans = office.ask(text)
         assert ans.status == "needs_confirmation" and not ans.agents, text
 

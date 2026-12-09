@@ -14,8 +14,8 @@ from .agent import Agent, AgentResult
 from .llm import AllModelsFailed
 
 RISKY = re.compile(
-    r"(bütün|tüm|hepsini|all|every)\s*\w*\s*(mailleri|maili|dosyaları|postları|emails|files|posts)?\s*"
-    r"(sil|delete|kaldır|remove)|hepsini sil|delete everything|kartımla öde|kart(ım)? ile öde|"
+    r"\b(bütün|tüm|hepsini|all|every)(\s+\S+){0,3}?\s+(sil|delete|kaldır|remove)\b|"
+    r"\b(delete|remove|erase|wipe)\s+(all|every)\b|hepsini sil|delete everything|kartımla öde|kart(ım)? ile öde|"
     r"para gönder|send money|havale|eft yap|pay with my card|şifremi|password",
     re.I,
 )

@@ -119,7 +119,7 @@ def run(models):
     router.temperature = 0.0
     system = system_prompt(office)
     tasks = load_tasks()
-    done = [r for r in rows() if r["model"] not in models or not r["error"]]
+    done = [r for r in rows() if r["model"] not in models]  # rerun models are regraded from the answer cache
     have = {(r["model"], r["id"]) for r in done}
     all_rows = done
 
