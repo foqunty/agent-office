@@ -12,11 +12,11 @@ import uuid
 from email.message import EmailMessage
 from pathlib import Path
 
-from ..config import ROOT
+from ..config import OUT_DIR, ROOT
 from . import S, tool
 
 DEMO_INBOX = ROOT / "data" / "demo" / "inbox"
-OUT = ROOT / "data" / "out"
+OUT = OUT_DIR
 
 
 def _real() -> bool:

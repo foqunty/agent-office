@@ -39,8 +39,8 @@ clean:
 mcp-status: setup ## connect to every MCP server and list tools
 	$(BIN)/python -m office mcp-status
 
-demo: setup env ## panel with synthetic data only (for screen recordings)
-	OFFICE_DEMO=1 $(BIN)/python -m office serve
+demo: setup ## panel with mock models, synthetic data, its own database and output folder (no keys, .env ignored)
+	OFFICE_DEMO=1 OFFICE_MOCK=1 OFFICE_NO_DOTENV=1 OFFICE_DB=memory/demo.db OFFICE_OUT=data/demo-out $(BIN)/python -m office serve
 
 mcp-extras: setup ## install the official Python MCP servers (time, git)
 	$(BIN)/pip install -q -e ".[mcp-extras]"

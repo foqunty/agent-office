@@ -9,6 +9,7 @@ memory/*.db-*
 data/workspace/*
 !data/workspace/.gitkeep
 data/out/
+data/demo-out/
 .pytest_cache/
 .DS_Store
 *.egg-info/

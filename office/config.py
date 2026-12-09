@@ -8,6 +8,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+OUT_DIR = Path(os.environ.get("OFFICE_OUT") or ROOT / "data" / "out")  # demo runs write elsewhere
 
 
 def load_env(path: Path | None = None) -> None:

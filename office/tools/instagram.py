@@ -10,12 +10,12 @@ import json
 import time
 from pathlib import Path
 
-from ..config import ROOT
+from ..config import OUT_DIR, ROOT
 from . import S, tool
 
 DEMO_TRENDS = ROOT / "data" / "demo" / "trends.json"
 USER_TRENDS = ROOT / "data" / "trends"
-POSTS = ROOT / "data" / "out" / "instagram"
+POSTS = OUT_DIR / "instagram"
 
 
 @tool("trends_fetch", "Get the current Instagram trend feed (viral reels, sounds, formats).",

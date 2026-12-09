@@ -6,11 +6,11 @@ import os
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from ..config import ROOT
+from ..config import OUT_DIR, ROOT
 from . import S, tool
 
 DEMO_ICS = ROOT / "data" / "demo" / "calendar.ics"
-ADDITIONS = ROOT / "data" / "out" / "calendar_additions.ics"
+ADDITIONS = OUT_DIR / "calendar_additions.ics"
 
 
 def _ics_path() -> Path:

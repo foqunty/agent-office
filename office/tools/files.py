@@ -4,11 +4,11 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from ..config import ROOT
+from ..config import OUT_DIR, ROOT
 from . import S, tool
 
 WORKSPACE = ROOT / "data" / "workspace"
-OUT = ROOT / "data" / "out"
+OUT = OUT_DIR
 
 
 def read_roots() -> list[Path]:
