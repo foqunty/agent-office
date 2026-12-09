@@ -165,9 +165,13 @@ const label = (n) => (byName(n) || {title: n}).title;
 
 // ---- live state from real steps (idle agents just sit) ---------------------------------------
 const now = () => Date.now() / 1000;
-function working() {
-  const w = {};
-  for (const s of L.steps) if (now() - s.ts < FRESH && !w[s.agent]) w[s.agent] = s;
+function working() {  // steps arrive newest first: an agent whose latest start/end is "start" is still at work
+  const w = {}, settled = new Set();
+  for (const s of L.steps) {
+    if (settled.has(s.agent) || w[s.agent]) continue;
+    if (s.kind === "end") { settled.add(s.agent); continue; }
+    if (s.kind === "start" ? now() - s.ts < 600 : now() - s.ts < FRESH) w[s.agent] = s;
+  }
   return w;
 }
 function edges(maxAge) {  // delegations: the secretary's plan and ask_colleague calls

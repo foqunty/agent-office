@@ -76,6 +76,17 @@ class Agent:
 
     def run(self, task: str, task_id: int | None = None, context: str = "", depth: int = 0,
             private: bool = False, tainted: bool = False) -> AgentResult:
+        # start/end steps let the panel show who is really working, even during a long model call
+        self.office.memory.step(task_id, self.spec.name, "start", task[:200])
+        result = None
+        try:
+            result = self._run(task, task_id, context, depth, private, tainted)
+            return result
+        finally:
+            self.office.memory.step(task_id, self.spec.name, "end", "ok" if result and result.ok else "stopped")
+
+    def _run(self, task: str, task_id: int | None, context: str, depth: int,
+             private: bool, tainted: bool) -> AgentResult:
         mem, router = self.office.memory, self.office.router
         names = self.tool_names()
         schemas = [REGISTRY[n].schema() for n in names]
