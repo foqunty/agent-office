@@ -41,7 +41,9 @@ class Office:
     # ---- approvals -----------------------------------------------------------
     def approve(self, approval_id: int) -> str:
         row = self.memory.approval(approval_id)
-        if not row or row["status"] != "pending":
+        # claim first: two clicks or two tabs can never run the tool twice. A crash after the claim leaves
+        # "running" on record and is never replayed, because mail/calendar/MCP writes are not idempotent.
+        if not row or not self.memory.claim_approval(approval_id, "running"):
             return f"approval #{approval_id} not found or already decided"
         tool = REGISTRY[row["tool"]]
         ctx = ToolContext(memory=self.memory, router=self.router, cfg=self.cfg, agent=row["agent"],
@@ -56,7 +58,8 @@ class Office:
         return out
 
     def reject(self, approval_id: int) -> str:
-        self.memory.decide_approval(approval_id, "rejected")
+        if not self.memory.claim_approval(approval_id, "rejected"):
+            return f"approval #{approval_id} not found or already decided"
         return f"approval #{approval_id} rejected"
 
     # ---- health ----------------------------------------------------------------

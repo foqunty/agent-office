@@ -56,6 +56,24 @@ class Secretary:
         return "\n".join(lines)
 
     # ---- planning ----------------------------------------------------------
+    @staticmethod
+    def plan_errors(steps: list[dict]) -> str:
+        """Why a plan cannot run as given: duplicate ids, a missing dependency or a cycle. Empty when valid."""
+        ids = [s["id"] for s in steps]
+        if len(ids) != len(set(ids)):
+            return f"duplicate step ids {ids}"
+        missing = sorted({d for s in steps for d in s["after"] if d not in ids})
+        if missing:
+            return f"steps depend on unknown ids {missing}"
+        left, ready = {s["id"]: set(s["after"]) for s in steps}, set()
+        while left:
+            free = [i for i, deps in left.items() if deps <= ready]
+            if not free:
+                return f"dependency cycle between steps {sorted(left)}"
+            for i in free:
+                ready.add(i); left.pop(i)
+        return ""
+
     def plan(self, text: str, task_id: int) -> Plan:
         if RISKY.search(text):
             return Plan(refuse="risky", source="guard")
@@ -72,9 +90,10 @@ class Secretary:
             for note in res.tried:
                 self.office.memory.step(task_id, "secretary", "fallback", note, res.model)
             plan = self._parse(res.text)
-            if plan:
+            err = self.plan_errors(plan.steps) if plan else "plan JSON invalid"
+            if not err:
                 return plan
-            self.office.memory.step(task_id, "secretary", "fallback", "plan JSON invalid → keyword router")
+            self.office.memory.step(task_id, "secretary", "fallback", f"{err} → keyword router")
         except AllModelsFailed as exc:
             self.office.memory.step(task_id, "secretary", "fallback", f"no planner model → keyword router: {exc}"[:500])
         return self.keyword_plan(text)
@@ -119,8 +138,19 @@ class Secretary:
         done: dict[int, AgentResult] = {}
         pending = list(plan.steps)
         while pending:
-            wave = [s for s in pending if all(d in done for d in s["after"])] or pending[:1]
+            wave = [s for s in pending if all(d in done for d in s["after"])]
+            if not wave:  # plans are validated first; never guess an order
+                break
             pending = [s for s in pending if s not in wave]
+            blocked = [s for s in wave if any(not done[d].ok or done[d].approvals for d in s["after"])]
+            for s in blocked:  # a failed or approval-waiting step stops what builds on it; others go on
+                why = ", ".join(f"step {d} ({done[d].agent}) {'failed' if not done[d].ok else 'waits for approval'}"
+                                for d in s["after"] if not done[d].ok or done[d].approvals)
+                self.office.memory.step(task_id, s["agent"], "skipped", why)
+                done[s["id"]] = AgentResult(s["agent"], f"(not started: {why})", ok=False)
+            wave = [s for s in wave if s not in blocked]
+            if not wave:
+                continue
 
             def run(step):
                 ctx = "\n\n".join(f"## {done[d].agent}\n{done[d].text}" for d in step["after"] if d in done)

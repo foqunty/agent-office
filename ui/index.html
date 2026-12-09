@@ -516,7 +516,7 @@ function renderSide() {
   const card = a ? `<div style="display:flex;gap:10px;align-items:center;padding:6px 0"><img src="${avatarURL(a)}" width="40" alt=""><div><b>${esc(a.title)}</b> <span class="muted">· ${esc(a.department)}</span><br><span class="muted">${esc(a.active || "no model")}</span></div></div><div class="muted">${esc(a.role)}</div>`
     + (st.length ? st.map(s => `<div class="muted" style="margin-top:4px">${new Date(s.ts * 1000).toLocaleTimeString()} · ${esc(s.kind)} · ${esc((s.detail || "").slice(0, 90))}</div>`).join("") : `<div class="muted" style="margin-top:4px">Idle.</div>`)
     : `<div class="muted">Click someone on the map or in the graph.</div>`;
-  const appr = L.approvals.length ? L.approvals.map(p => `<div class="appr"><div><b>#${p.id}</b> ${esc(label(p.agent))} → <code>${esc(p.tool)}</code><br><span class="muted">${esc(String(p.args).slice(0, 120))}</span></div><div><button onclick="decide('approve',${p.id})">Approve</button> <button onclick="decide('reject',${p.id})">Reject</button></div></div>`).join("")
+  const appr = L.approvals.length ? L.approvals.map(p => `<div class="appr"><div><b>#${p.id}</b> ${esc(label(p.agent))} → <code>${esc(p.tool)}</code><br><span class="muted">${esc(String(p.args).slice(0, 120))}</span></div><div><button onclick="decide('approve',${p.id})">Approve</button> <button onclick="decide('reject',${p.id})">Reject</button></div></div>`).join("") + (L.decided || []).map(p => `<div class="appr"><div><b>#${p.id}</b> ${esc(label(p.agent))} → <code>${esc(p.tool)}</code><br><span class="muted">${esc(String(p.result || "").slice(0, 100))}</span></div><span class="badge s-${p.status === "approved" ? "done" : p.status === "running" ? "running" : "failed"}">${esc(p.status)}</span></div>`).join("")
     : `<div class="muted">No approvals waiting.</div>`;
   $("#side").innerHTML = card + `<h2 style="padding:10px 0 4px">Waiting for your approval</h2>` + appr;
 }
@@ -566,7 +566,7 @@ $("#autoBtn").onclick = async () => {
 };
 async function cancelJob(id) { await post(`/api/jobs/${id}/cancel`, {}); load(); }
 function renderJobs() {
-  const row = (j) => `<div class="job"><div><b>${esc(j.at.replace("T", " "))}</b>${j.repeat ? " · every day" : ""} · ${esc(j.status)}<br>${esc(j.text)}${j.kind === "meeting" ? `<br><span class="muted">${esc(j.attendees.map(label).join(", "))}</span>` : ""}</div>${j.status === "scheduled" ? `<button onclick="cancelJob(${j.id})">Cancel</button>` : ""}</div>`;
+  const row = (j) => `<div class="job"><div><b>${esc(j.at.replace("T", " "))}</b>${j.repeat ? " · every day" : ""} · ${esc(j.status)}${j.last_status ? ` · last run: <span class="badge s-${esc(j.last_status)}">${esc(j.last_status)}</span>` : ""}<br>${j.result ? `<span class="muted">${esc(j.result.slice(0, 120))}</span><br>` : ""}${esc(j.text)}${j.kind === "meeting" ? `<br><span class="muted">${esc(j.attendees.map(label).join(", "))}</span>` : ""}</div>${j.status === "scheduled" ? `<button onclick="cancelJob(${j.id})">Cancel</button>` : ""}</div>`;
   $("#meetList").innerHTML = L.jobs.filter(j => j.kind === "meeting").map(row).join("");
   $("#autoList").innerHTML = L.jobs.filter(j => j.kind === "task").map(row).join("");
 }

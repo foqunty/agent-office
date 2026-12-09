@@ -82,18 +82,23 @@ def run_jobs(office, now: dt.datetime | None = None) -> list[str]:
             nxt = dt.datetime.fromisoformat(job["at"])
             while nxt <= now:
                 nxt += dt.timedelta(days=1)
-        mem.update_job(job["id"], status="scheduled" if nxt else "done", fired=time.time(),
-                       **({"at": nxt.isoformat(timespec="minutes")} if nxt else {}))
+        if not mem.claim_job(job["id"], job["at"], nxt.isoformat(timespec="minutes") if nxt else None):
+            continue  # another tick took it
         if job["kind"] == "meeting":
             who = ", ".join(job["attendees"])
             mem.set_pref(f"meeting #{job['id']} note for {who}", job["text"])
             mem.step(None, "general_manager", "meeting", f"meeting #{job['id']} with {who}: {job['text']}")
+            mem.update_job(job["id"], last_status="done", result=f"note shared with {who}", **({} if nxt else {"status": "done"}))
             ran.append(f"meeting #{job['id']}")
             continue
         try:
             ans = office.ask(job["text"], source="schedule")
+            ok = ans.status not in ("error", "failed")
+            mem.update_job(job["id"], last_status=ans.status, result=f"task #{ans.task_id}: {ans.text[:300]}",
+                           **({} if nxt else {"status": "done" if ok else "failed"}))
             ran.append(f"task #{job['id']}: {ans.status}")
         except Exception as exc:  # noqa: BLE001
+            mem.update_job(job["id"], last_status="failed", result=f"error: {exc}"[:300], **({} if nxt else {"status": "failed"}))
             ran.append(f"task #{job['id']}: error {exc}")
     return ran
 

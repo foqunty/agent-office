@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS reports (
 CREATE TABLE IF NOT EXISTS sched (key TEXT PRIMARY KEY, last_run REAL);
 CREATE TABLE IF NOT EXISTS jobs (
   id INTEGER PRIMARY KEY, created REAL, kind TEXT, at TEXT, repeat TEXT, text TEXT,
-  attendees TEXT, status TEXT DEFAULT 'scheduled', fired REAL
+  attendees TEXT, status TEXT DEFAULT 'scheduled', fired REAL, last_status TEXT DEFAULT '', result TEXT DEFAULT ''
 );
 """
 
@@ -51,6 +51,10 @@ class Memory:
         self._conn.row_factory = sqlite3.Row
         with self._lock:
             self._conn.executescript(SCHEMA)
+            cols = {r[1] for r in self._conn.execute("PRAGMA table_info(jobs)")}
+            for col in ("last_status", "result"):  # databases made before run results were kept
+                if col not in cols:
+                    self._conn.execute(f"ALTER TABLE jobs ADD COLUMN {col} TEXT DEFAULT ''")
 
     # ---- low level -------------------------------------------------------
     def _exec(self, sql: str, args: tuple = ()) -> sqlite3.Cursor:
@@ -161,6 +165,12 @@ class Memory:
         rows = self._all("SELECT * FROM approvals WHERE id=?", (approval_id,))
         return rows[0] if rows else None
 
+    def claim_approval(self, approval_id: int, status: str) -> bool:
+        """Atomically move a pending approval to `status`; only one caller can win."""
+        cur = self._exec("UPDATE approvals SET status=?, decided=? WHERE id=? AND status='pending'",
+                         (status, time.time(), approval_id))
+        return cur.rowcount == 1
+
     def decide_approval(self, approval_id: int, status: str, result: str = "") -> None:
         self._exec(
             "UPDATE approvals SET status=?, decided=?, result=? WHERE id=?",
@@ -205,6 +215,16 @@ class Memory:
         for r in rows:
             r["attendees"] = json.loads(r["attendees"] or "[]")
         return rows
+
+    def claim_job(self, job_id: int, at: str, next_at: str | None) -> bool:
+        """Atomically take a due job (one-off: scheduled -> running; daily: move `at` on). Only one caller wins."""
+        if next_at:
+            cur = self._exec("UPDATE jobs SET at=?, fired=?, last_status='running' WHERE id=? AND at=? AND status='scheduled'",
+                             (next_at, time.time(), job_id, at))
+        else:
+            cur = self._exec("UPDATE jobs SET status='running', fired=?, last_status='running' WHERE id=? AND at=? AND status='scheduled'",
+                             (time.time(), job_id, at))
+        return cur.rowcount == 1
 
     def update_job(self, job_id: int, **fields) -> None:
         cols = ", ".join(f"{k}=?" for k in fields)

@@ -72,7 +72,7 @@ def make_handler(office):
             if path == "/api/live":  # one poll for the live office: who works, what flows, what is scheduled
                 snap = budget_snapshot(m, office.cfg)
                 return self._send(200, {"agents": agent_rows(office), "steps": m.recent_steps(80),
-                                        "tasks": m.tasks(12), "approvals": m.approvals("pending"),
+                                        "tasks": m.tasks(12), "approvals": m.approvals("pending"), "decided": [r for r in m.approvals(None) if r["status"] != "pending"][:4],
                                         "jobs": m.jobs(30), "wall": welcome_wall(office),
                                         "budget": {k: snap[k] for k in ("spent_this_month_usd", "monthly_budget_usd",
                                                                         "remaining_usd", "mode")}})

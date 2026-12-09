@@ -491,3 +491,83 @@ def test_live_office_jobs_meeting_and_welcome_wall(office):
     assert welcome_wall(office) == []  # the founding team gets no posters
     office.memory._exec("DELETE FROM sched WHERE key='known:gmail'")
     assert [p["name"] for p in welcome_wall(office)] == ["gmail"]
+
+
+def test_approval_runs_tool_at_most_once(office, monkeypatch):
+    """Two approve calls racing (two tabs, double click) run the tool once; reject after approve is refused."""
+    import threading
+    from office.tools import REGISTRY
+    calls = []
+    tool = next(iter(REGISTRY.values()))
+    monkeypatch.setattr(tool, "run", lambda ctx, args: (calls.append(1), "sent")[1])
+    aid = office.memory.request_approval(None, "gmail", tool.name, {"to": "emma@example.com"})
+    threads = [threading.Thread(target=office.approve, args=(aid,)) for _ in range(8)]
+    [t.start() for t in threads]; [t.join() for t in threads]
+    assert len(calls) == 1 and office.memory.approval(aid)["status"] == "approved"
+    assert "already decided" in office.reject(aid)
+
+
+def test_failed_approval_is_recorded_not_replayed(office, monkeypatch):
+    from office.tools import REGISTRY
+    tool = next(iter(REGISTRY.values()))
+    monkeypatch.setattr(tool, "run", lambda ctx, args: (_ for _ in ()).throw(RuntimeError("smtp down")))
+    aid = office.memory.request_approval(None, "gmail", tool.name, {})
+    assert "smtp down" in office.approve(aid)
+    assert office.memory.approval(aid)["status"] == "failed"
+    assert "already decided" in office.approve(aid)  # never retried on its own
+    aid2 = office.memory.request_approval(None, "gmail", tool.name, {})
+    office.memory.claim_approval(aid2, "running")  # crash after the claim: stays running, never replayed
+    assert "already decided" in office.approve(aid2) and office.memory.approval(aid2)["status"] == "running"
+
+
+def test_plan_validation_rejects_bad_plans():
+    from office.secretary import Secretary
+    s = lambda i, after=(): {"id": i, "agent": "gmail", "task": "x", "after": list(after)}
+    assert Secretary.plan_errors([s(1), s(2, [1])]) == ""
+    assert "duplicate" in Secretary.plan_errors([s(1), s(1)])
+    assert "unknown" in Secretary.plan_errors([s(1, [7])])
+    assert "cycle" in Secretary.plan_errors([s(1, [2]), s(2, [1])])
+
+
+def test_failed_step_blocks_only_its_dependents(office, monkeypatch):
+    from office.agent import Agent, AgentResult
+    from office.secretary import Plan
+    ran = []
+    def fake_run(self, task, task_id, ctx="", **kw):
+        ran.append(self.spec.name)
+        if self.spec.name == "gmail":
+            return AgentResult("gmail", "failed", ok=False)
+        if self.spec.name == "time_manager":
+            return AgentResult("time_manager", "needs ok", approvals=[5])
+        return AgentResult(self.spec.name, "ok")
+    monkeypatch.setattr(Agent, "run", fake_run)
+    plan = Plan(steps=[{"id": 1, "agent": "gmail", "task": "a", "after": []},
+                       {"id": 2, "agent": "time_manager", "task": "b", "after": []},
+                       {"id": 3, "agent": "accountant", "task": "c", "after": []},
+                       {"id": 4, "agent": "content_creator", "task": "d", "after": [1]},
+                       {"id": 5, "agent": "backend", "task": "e", "after": [2]}])
+    tid = office.memory.new_task("t", "test")
+    res = office.secretary.execute(plan, tid)
+    assert sorted(ran) == ["accountant", "gmail", "time_manager"]
+    assert [r.ok for r in res] == [False, True, True, False, False]
+
+
+def test_scheduled_run_records_result_and_failure(office, monkeypatch):
+    import datetime as dt
+    from office.scheduler import run_jobs
+    past = (dt.datetime.now() - dt.timedelta(minutes=1)).isoformat(timespec="minutes")
+    ok = office.memory.add_job("task", past, "Bu ay ne kadar harcadık?")
+    monkeypatch.setattr(office, "ask", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    bad = office.memory.add_job("task", past, "anything")
+    monkeypatch.undo()
+    jobs = {j["id"]: j for j in office.memory.jobs()}
+    assert not office.memory.claim_job(ok, "1999-01-01T00:00", None)  # wrong `at`: not claimable
+    run_jobs(office)
+    jobs = {j["id"]: j for j in office.memory.jobs()}
+    assert jobs[ok]["status"] == "done" and jobs[ok]["result"].startswith("task #")
+    assert jobs[bad]["status"] == "done"  # ran normally after undo
+    office.memory.update_job(bad, status="scheduled", at=past)
+    monkeypatch.setattr(office, "ask", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    run_jobs(office)
+    j = {j["id"]: j for j in office.memory.jobs()}[bad]
+    assert j["status"] == "failed" and "boom" in j["result"] and run_jobs(office) == []
