@@ -25,9 +25,9 @@ def office():
     return Office(memory=Memory(":memory:"), mock=True)
 
 
-def test_fourteen_agents_with_secretary():
+def test_fifteen_agents_with_secretary():
     cfg = load_config()
-    assert len(cfg.agents) == 15
+    assert len(cfg.agents) == 16
     assert "secretary" in cfg.agents
     for a in cfg.agents.values():
         assert a.model and a.role and a.prompt, a.name

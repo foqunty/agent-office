@@ -191,9 +191,11 @@ function buildLayout() {
   const depts = [...new Set(L.agents.filter(a => !["secretary", "general_manager"].includes(a.name)).map(a => a.department))].sort();
   const rooms = [{id: "lobby", name: "Lobby · welcome wall", x: 0, y: 0, w: 7, h: 6, c: "#1C2740"},
     {id: "gm", name: "General manager", x: 7, y: 0, w: 6, h: 6, c: "#1A2A3A"},
-    {id: "meet", name: "Meeting room", x: 13, y: 0, w: 8, h: 6, c: "#14302A"}];
-  const cols = 3, RW = 7, RH = 5;
-  depts.forEach((d, i) => rooms.push({id: "d:" + d, name: d, x: (i % cols) * RW, y: 6.6 + Math.floor(i / cols) * (RH + 0.6), w: RW, h: RH, c: deptColor(d) + "1f", dept: d}));
+    {id: "meet", name: "Meeting room", x: 13, y: 0, w: 8, h: 6, c: "#14302A"},
+    {id: "kitchen", name: "Break room", x: 21, y: 0, w: 7, h: 6}];
+  const cols = 4, RW = 7, RH = 5;
+  depts.map(d => ({id: "d:" + d, name: d, dept: d})).concat([{id: "server", name: "Server room"}])
+    .forEach((g, i) => rooms.push({...g, x: (i % cols) * RW, y: 6.6 + Math.floor(i / cols) * (RH + 0.6), w: RW, h: RH}));
   const seats = {secretary: [3.5, 2.15], general_manager: [10.1, 1.95]};
   for (const r of rooms.filter(r => r.dept)) {
     L.agents.filter(a => a.department === r.dept && !seats[a.name]).forEach((a, k) => { seats[a.name] = [r.x + 1.4 + (k % 3) * 2.2, r.y + 1.6 + Math.floor(k / 3) * 2.2]; });
@@ -220,22 +222,38 @@ function shade(hex, amt) { const n = parseInt(hex.slice(1, 7), 16); const f = (v
 const flat = (x, y, w, d, fill, z = 0) => poly([iso(x, y, z), iso(x + w, y, z), iso(x + w, y + d, z), iso(x, y + d, z)], fill);
 function wallX(x0, x1, y, z0, z1, fill, stroke) { poly([iso(x0, y, z0), iso(x1, y, z0), iso(x1, y, z1), iso(x0, y, z1)], fill, stroke); }
 function wallY(x, y0, y1, z0, z1, fill, stroke) { poly([iso(x, y0, z0), iso(x, y1, z0), iso(x, y1, z1), iso(x, y0, z1)], fill, stroke); }
-function seatOf(name, meeting) {
+const BREAK_SPOTS = [[23.4, 3.2], [25.8, 3.3], [24.5, 2.3], [24.6, 4.8], [22.3, 1.3], [23.2, 1.3], [26.6, 4.6]];
+function onBreak(name, W) {  // idle agents take a short coffee break now and then, like people do
+  if (W[name] || name === "secretary") return false;
+  return ((now() / 420 + (hash(name) % 97) / 97) % 1) < 0.09;
+}
+function seatOf(name, meeting, W = {}) {
   if (meeting && meeting.attendees.includes(name)) {
     const k = meeting.attendees.indexOf(name), n = meeting.attendees.length, a = (k / n) * Math.PI * 2;
     const ring = n > 8 && k % 2 ? 1.3 : 1;  // big meetings stand in two rings
     return [17 + Math.cos(a) * 2.5 * ring, 3 + Math.sin(a) * 1.7 * ring];
   }
+  if (onBreak(name, W)) return BREAK_SPOTS[hash(name) % BREAK_SPOTS.length];
   return layout.seats[name] || [3, 4];
+}
+function laptop(x, y, on, z) {
+  flat(x, y, 0.62, 0.32, "#9CA3AF", z + 0.3);
+  wallX(x, x + 0.62, y + 0.34, z + 0.3, z + 6.5, "#D4D8DE", "#9CA3AF");
+  const [lx, ly] = iso(x + 0.31, y + 0.34, z + 3.4); ctx.beginPath(); ctx.arc(lx, ly, 1.6 * view.z, 0, 7); ctx.fillStyle = on ? "#22D3EE" : "#F8FAFC"; ctx.fill();
+}
+function sign(x0, x1, y, z, h, text, accent, onY) {  // a plaque painted on a wall, text follows the wall
+  if (onY) wallY(y, x0, x1, z, z + h, "#FFFDF8", "#CFC4B2"); else wallX(x0, x1, y, z, z + h, "#FFFDF8", "#CFC4B2");
+  if (accent) { if (onY) wallY(y, x0, x0 + 0.18, z, z + h, accent); else wallX(x0, x0 + 0.18, y, z, z + h, accent); }
+  const [cx, cy] = onY ? iso(y, (x0 + x1) / 2, z + h / 2) : iso((x0 + x1) / 2, y, z + h / 2);
+  ctx.save(); ctx.translate(cx, cy); ctx.transform(1, onY ? -0.5 : 0.5, 0, 1, 0, 0);
+  ctx.font = `700 ${Math.max(8, h * 0.95 * view.z)}px system-ui`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#292524"; ctx.fillText(text, 0, 0); ctx.restore();
 }
 
 // ---- furniture: each item is drawn in depth order with the people ------------------------------
 const WOOD = "#C08A5A", WOOD_S = "#9A6B42";
 function desk(x, y, on) {
   box(x, y, 1.3, 0.6, 9, WOOD, WOOD_S);
-  box(x + 0.35, y + 0.06, 0.6, 0.06, 7, "#2A2F3A", on ? "#7DE3F4" : "#3A4152", 9);   // monitor, lit while working
-  box(x + 0.6, y + 0.12, 0.1, 0.1, 1.5, "#2A2F3A", "#2A2F3A", 9);
-  flat(x + 0.35, y + 0.3, 0.55, 0.16, "#E5E7EB", 9.2);                                  // keyboard
+  laptop(x + 0.33, y + 0.04, on, 9);
   box(x + 1.05, y + 0.3, 0.12, 0.12, 2, "#F4F4F5", "#D4D4D8", 9);                       // mug
 }
 function chair(x, y, c = "#3B4A63") { box(x, y, 0.5, 0.5, 5, c, shade(c, -10)); box(x, y, 0.5, 0.1, 8, c, shade(c, -16), 5); }
@@ -260,11 +278,11 @@ function sofa(x, y) {
   box(x, y, 2.2, 0.8, 5, shade(c, 18), c); box(x, y, 2.2, 0.25, 11, c, shade(c, -8), 0);
   box(x - 0.05, y, 0.25, 0.8, 8, c, shade(c, -8)); box(x + 2, y, 0.25, 0.8, 8, c, shade(c, -8));
 }
-function furniture(add, W) {
+function furniture(add, W, t) {
   const sit = (name) => W[name];
   // lobby: reception, waiting corner, water cooler
   add(0.4 + 3.6 + 4.2, () => flat(0.4, 3.6, 2.8, 1.8, "#B8C4D6"));
-  add(2.4 + 3.3, () => { box(2.4, 2.6, 2.4, 0.7, 10, "#EFEAE2", "#2F3B52"); box(3.1, 2.66, 0.6, 0.06, 7, "#2A2F3A", sit("secretary") ? "#7DE3F4" : "#3A4152", 10); });
+  add(2.4 + 3.3, () => { box(2.4, 2.6, 2.4, 0.7, 10, "#EFEAE2", "#2F3B52"); laptop(3.3, 2.62, sit("secretary"), 10); });
   add(3.3 + 1.6, () => chair(3.25, 1.6, "#2F3B52"));
   add(1.1 + 4.1, () => box(1.1, 3.9, 1, 0.5, 4, "#D6CFC2", "#B3AA9A"));
   add(0.5 + 5.4, () => sofa(0.5, 4.75));
@@ -274,16 +292,39 @@ function furniture(add, W) {
   add(8.3 + 1.4, () => flat(8.2, 1.3, 3.8, 2.8, "#7A4E3A"));
   add(7.5 + 0.4, () => shelf(7.5, 0.05, 1.8)); add(11 + 0.4, () => shelf(11, 0.05, 1.5));
   add(9.85 + 1.5, () => chair(9.85, 1.3, "#1F2937"));
-  add(9 + 2.4 + 1.5, () => { box(9, 2.4, 2.2, 0.9, 10, "#6B4429", "#55351F"); box(9.8, 2.48, 0.7, 0.06, 8, "#2A2F3A", sit("general_manager") ? "#7DE3F4" : "#3A4152", 10); });
+  add(9 + 2.4 + 1.5, () => { box(9, 2.4, 2.2, 0.9, 10, "#6B4429", "#55351F"); laptop(9.8, 2.45, sit("general_manager"), 10); });
   add(9.3 + 3.9, () => chair(9.3, 3.7, "#7C5A3A")); add(10.5 + 3.9, () => chair(10.5, 3.7, "#7C5A3A"));
   add(12.4 + 5.3, () => plant(12.4, 5.2, true));
   // meeting room
   for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, cx = 17 + Math.cos(a) * 2.5 - 0.25, cy = 3 + Math.sin(a) * 1.7 - 0.25; add(cx + cy + 0.2, () => chair(cx, cy, "#475569")); }
   add(15.4 + 2.2 + 2.6, () => box(15.4, 2.2, 3.2, 1.6, 10, "#F1EDE6", "#BFB6A6"));
   add(13.4 + 5.4, () => plant(13.4, 5.2, true)); add(20.2 + 5.4, () => plant(20.2, 5.2, true));
+  // lobby extras: printer, fire extinguisher, door mat
+  add(5.2 + 0.9, () => { box(5.2, 0.3, 0.8, 0.6, 9, "#E5E7EB", "#9CA3AF"); flat(5.35, 0.4, 0.5, 0.3, "#FFFFFF", 9.3); });
+  add(0.3 + 5.5, () => box(0.12, 5.3, 0.22, 0.22, 7, "#DC2626", "#B91C1C", 4));
+  add(3 + 5.6, () => flat(2.9, 5.35, 1.6, 0.55, "#57534E", 0.1));
+  // break room: counter with coffee machine and sink, fridge, table
+  add(21.6 + 0.8, () => { box(21.6, 0.1, 4.2, 0.7, 10, "#E7E5E4", "#78716C"); box(21.9, 0.18, 0.55, 0.45, 9, "#1C1917", "#292524", 10);
+    const [cx, cy] = iso(22.15, 0.63, 15); ctx.beginPath(); ctx.arc(cx, cy, 1.5 * view.z, 0, 7); ctx.fillStyle = (t * 2 | 0) % 2 ? "#EF4444" : "#7F1D1D"; ctx.fill();
+    flat(23.6, 0.2, 0.9, 0.45, "#A8A29E", 10.2); });
+  add(26.1 + 0.9, () => box(26.1, 0.1, 0.9, 0.8, 32, "#F5F5F4", "#D6D3D1"));
+  for (const [cx, cy] of [[23.3, 2.75], [25.6, 2.75], [23.3, 4.35], [25.6, 4.35]]) add(cx + cy + 0.2, () => chair(cx, cy, "#A16207"));
+  add(23.9 + 3.6 + 1.4, () => box(23.9, 2.9, 1.5, 1.4, 9, "#FAFAF9", "#D6D3D1"));
+  add(27.3 + 5.5, () => plant(27.3, 5.3, true));
+  // server room: racks whose lights blink faster while agents work
+  const srv = layout.rooms.find(r => r.id === "server"), busy = Object.keys(W).length;
+  if (srv) for (let i = 0; i < 4; i++) for (const ry of [0.4, 2.6]) {
+    const rx = srv.x + 0.8 + i * 1.5, y0 = srv.y + ry;
+    add(rx + y0 + 1.2, () => { box(rx, y0, 1, 0.8, 30, "#374151", "#1F2937");
+      for (let row = 0; row < 5; row++) for (let j = 0; j < 4; j++) {
+        const on = (hash(`${i}${ry}${row}${j}`) + Math.floor(t * (busy ? 6 : 1.5))) % 3 !== 0;
+        const [lx, ly] = iso(rx + 0.15 + j * 0.2, y0 + 0.8, 4 + row * 5); ctx.fillStyle = on ? (j % 3 ? "#4ADE80" : "#FBBF24") : "#14532D"; ctx.fillRect(lx - 1, ly - 1, 2.2 * view.z + 0.5, 2.2 * view.z + 0.5);
+      } });
+  }
+  if (srv) add(srv.x + srv.w - 1 + srv.y + 4.6, () => box(srv.x + srv.w - 1.3, srv.y + 3.9, 0.9, 0.7, 18, "#CBD5E1", "#94A3B8"));
   // departments: a desk and chair per person, a shelf and plants per room
   for (const rm of layout.rooms.filter(r => r.dept)) {
-    add(rm.x + 0.4 + rm.y + 0.4, () => shelf(rm.x + 0.4, rm.y + 0.05, 1.4));
+    add(rm.x + 0.4 + rm.y + 0.4, () => shelf(rm.x + 0.3, rm.y + 0.05, 1.1));
     add(rm.x + rm.w - 0.5 + rm.y + 0.6, () => plant(rm.x + rm.w - 0.6, rm.y + 0.3, true));
     add(rm.x + rm.w - 0.5 + rm.y + rm.h - 0.3, () => plant(rm.x + rm.w - 0.6, rm.y + rm.h - 0.6, false));
   }
@@ -296,24 +337,33 @@ function furniture(add, W) {
 
 // ---- people: small full-body characters, same look as their avatar ------------------------------
 const PANTS = ["#2F3B52", "#3B3B45", "#4B5563", "#1F2937", "#5B4636"];
-function person(a, x, y, s, walk, typing, t) {
+function person(a, x, y0, s, walk, typing, t, seated) {
+  const y = seated ? y0 + s * 0.2 : y0;
   const h = hash(a.name), skin = SKIN[h % 5], hair = HAIR[(h >> 3) % 6], shirt = deptColor(a.department), st = (h >> 6) % 4;
   const sw = walk ? Math.sin(t * 11) * s * 0.07 : 0, rr = (X, Y, w, hh, r, c) => { ctx.beginPath(); ctx.roundRect(X, Y, w, hh, r); ctx.fillStyle = c; ctx.fill(); };
-  ctx.beginPath(); ctx.ellipse(x, y, s * 0.24, s * 0.08, 0, 0, 7); ctx.fillStyle = "rgba(40,30,20,.22)"; ctx.fill();
+  if (!seated) { ctx.beginPath(); ctx.ellipse(x, y, s * 0.24, s * 0.08, 0, 0, 7); ctx.fillStyle = "rgba(40,30,20,.22)"; ctx.fill(); }
+  if (!seated) {
   rr(x - s * 0.13, y - s * 0.4 - sw, s * 0.11, s * 0.4, s * 0.04, PANTS[(h >> 5) % 5]);
   rr(x + s * 0.02, y - s * 0.4 + sw, s * 0.11, s * 0.4, s * 0.04, PANTS[(h >> 5) % 5]);
-  rr(x - s * 0.15, y - s * 0.05 - sw, s * 0.14, s * 0.06, s * 0.03, "#1F2937"); rr(x + s * 0.01, y - s * 0.05 + sw, s * 0.14, s * 0.06, s * 0.03, "#1F2937");
+  rr(x - s * 0.15, y - s * 0.05 - sw, s * 0.14, s * 0.06, s * 0.03, "#1F2937"); rr(x + s * 0.01, y - s * 0.05 + sw, s * 0.14, s * 0.06, s * 0.03, "#1F2937"); }
   const ty = typing ? Math.sin(t * 14) * s * 0.025 : 0;
+  if (seated) {  // forearms on the desk, hands tapping the keyboard while working
+    rr(x - s * 0.2, y - s * 0.74, s * 0.4, s * 0.38, s * 0.1, shirt);
+    rr(x - s * 0.27, y - s * 0.68, s * 0.1, s * 0.24, s * 0.05, shade(shirt, -25)); rr(x + s * 0.17, y - s * 0.68, s * 0.1, s * 0.24, s * 0.05, shade(shirt, -25));
+    const k1 = typing ? Math.max(0, Math.sin(t * 16)) * s * 0.04 : 0, k2 = typing ? Math.max(0, Math.sin(t * 16 + 2)) * s * 0.04 : 0;
+    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(x - s * 0.14, y - s * 0.44 - k1, s * 0.055, 0, 7); ctx.arc(x + s * 0.14, y - s * 0.44 - k2, s * 0.055, 0, 7); ctx.fill();
+  } else {
   rr(x - s * 0.27, y - s * 0.7 + ty, s * 0.1, s * 0.3, s * 0.05, shade(shirt, -25)); rr(x + s * 0.17, y - s * 0.7 - ty, s * 0.1, s * 0.3, s * 0.05, shade(shirt, -25));
-  rr(x - s * 0.2, y - s * 0.74, s * 0.4, s * 0.38, s * 0.1, shirt);
+  rr(x - s * 0.2, y - s * 0.74, s * 0.4, s * 0.38, s * 0.1, shirt); }
   rr(x - s * 0.05, y - s * 0.74, s * 0.1, s * 0.07, s * 0.02, skin);
-  const hy = y - s * 0.9, hr = s * 0.18;
+  const hy = y - s * 0.9 + (seated && !typing ? Math.sin(t * 1.3 + (h % 7)) * s * 0.01 : 0), hr = s * 0.18;
   if (st === 1) rr(x - hr * 1.1, hy - hr * 0.2, hr * 2.2, hr * 1.5, hr * 0.5, hair);       // long hair behind the head
   ctx.beginPath(); ctx.arc(x, hy, hr, 0, 7); ctx.fillStyle = skin; ctx.fill();
   ctx.beginPath(); ctx.fillStyle = hair;
   if (st === 2) { ctx.arc(x, hy - hr * 1.05, hr * 0.5, 0, 7); ctx.fill(); ctx.beginPath(); }  // bun
   ctx.arc(x, hy - hr * 0.1, hr * 1.04, Math.PI * (st === 3 ? 1.1 : 1.0), Math.PI * (st === 3 ? 1.9 : 2.0)); ctx.fill();
   ctx.fillStyle = "#2b2a33"; ctx.beginPath(); ctx.arc(x - hr * 0.38, hy + hr * 0.15, hr * 0.12, 0, 7); ctx.arc(x + hr * 0.38, hy + hr * 0.15, hr * 0.12, 0, 7); ctx.fill();
+  if (typing && seated) { const g = ctx.createRadialGradient(x, hy, 0, x, hy, hr * 1.6); g.addColorStop(0, `rgba(103,232,249,${0.18 + Math.sin(t * 9) * 0.05})`); g.addColorStop(1, "rgba(103,232,249,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, hy, hr * 1.6, 0, 7); ctx.fill(); }
   if ((h >> 9) % 3 === 0) { ctx.strokeStyle = "#2b2a33"; ctx.lineWidth = Math.max(1, s * 0.02); ctx.beginPath(); ctx.arc(x - hr * 0.38, hy + hr * 0.15, hr * 0.28, 0, 7); ctx.moveTo(x + hr * 0.66, hy + hr * 0.15); ctx.arc(x + hr * 0.38, hy + hr * 0.15, hr * 0.28, 0, 7); ctx.stroke(); ctx.lineWidth = 1; }
 }
 
@@ -327,7 +377,7 @@ function draw() {
   const B = [iso(0, 0), iso(layout.W, 0), iso(layout.W, layout.H), iso(0, layout.H)];
   poly(B.map(([x, y]) => [x, y + 10 * view.z]), "#070B14");                                   // building shadow
   flat(0, 0, layout.W, layout.H, "#D2C9B9");
-  const FLOOR = {lobby: ["#DCD5C9", "#C9C1B2", "tile"], gm: ["#A87B52", "#936942", "plank"], meet: ["#9FB5AA", "#93A99E", "carpet"]};
+  const FLOOR = {lobby: ["#DCD5C9", "#C9C1B2", "tile"], gm: ["#A87B52", "#936942", "plank"], meet: ["#9FB5AA", "#93A99E", "carpet"], kitchen: ["#E6DFD3", "#D3CABB", "tile"], server: ["#A3ACB7", "#929BA6", "tile"]};
   for (const rm of layout.rooms) {
     const [base, ln, kind] = FLOOR[rm.id] || ["#CDA77E", "#BC966D", "plank"];
     flat(rm.x, rm.y, rm.w, rm.h, base);
@@ -337,18 +387,27 @@ function draw() {
     ctx.stroke();
   }
   // walls: tall outer walls with windows, low glass partitions inside
-  const sky = night ? "#1B2747" : "#A9D3F0", FULL = 36;
+  const sky = night ? "#1B2747" : "#A9D3F0", FULL = 40;
   for (const rm of layout.rooms) {
     if (rm.y === 0) {
       wallX(rm.x, rm.x + rm.w, 0, 0, FULL, "#EFE9DE", "#D9CFBF");
-      if (rm.id !== "lobby") for (let i = rm.x + 1.1; i + 1.2 < rm.x + rm.w - 0.4; i += 2.3) { if (rm.id === "meet" && i > 14 && i < 18.5) continue; wallX(i, i + 1.3, 0, 12, 30, sky, "#B9AE9C"); wallX(i + 0.63, i + 0.67, 0, 12, 30, "#B9AE9C"); }
+      if (rm.id !== "lobby") for (let i = rm.x + 1.1; i + 1.2 < rm.x + rm.w - 0.4; i += 2.3) { if (rm.id === "meet" && i > 14 && i < 18.5) continue; wallX(i, i + 1.3, 0, 10, 27, sky, "#B9AE9C"); wallX(i + 0.63, i + 0.67, 0, 10, 27, "#B9AE9C"); }
     } else wallX(rm.x, rm.x + rm.w, rm.y, 0, 13, "rgba(200,225,240,.35)", "#9FB3C3");
     if (rm.x === 0) {
       wallY(0, rm.y, rm.y + rm.h, 0, FULL, "#E2DACB", "#CFC4B2");
-      if (rm.y > 0) for (let i = rm.y + 1; i + 1.3 < rm.y + rm.h; i += 2.4) wallY(0, i, i + 1.3, 12, 30, sky, "#B9AE9C");
+      if (rm.y > 0) for (let i = rm.y + 1; i + 1.3 < rm.y + rm.h; i += 2.4) wallY(0, i, i + 1.3, 10, 27, sky, "#B9AE9C");
     } else wallY(rm.x, rm.y, rm.y + rm.h, 0, 13, "rgba(200,225,240,.35)", "#9FB3C3");
-    if (rm.dept) { ctx.strokeStyle = deptColor(rm.dept); ctx.lineWidth = 3 * view.z; ctx.beginPath(); ctx.moveTo(...iso(rm.x, rm.y, rm.y ? 13 : FULL)); ctx.lineTo(...iso(rm.x + rm.w, rm.y, rm.y ? 13 : FULL)); ctx.stroke(); ctx.lineWidth = 1; }
   }
+  for (const rm of layout.rooms) {  // name plaques: on the partition for departments, high on the wall for the top rooms
+    if (rm.y > 0) sign(rm.x + 1.6, rm.x + rm.w - 1.6, rm.y, 14, 9, rm.name, rm.dept ? deptColor(rm.dept) : "#64748B");
+    else if (rm.id === "lobby") sign(1.2, 4.6, 0, 28, 8, "Reception", "#64748B", true);
+    else if (rm.id === "meet") sign(18.3, 20.6, 0, 30, 7, rm.name, "#64748B");
+    else sign(rm.x + 1.4, rm.x + rm.w - 1.4, 0, 30, 7, rm.name, "#64748B");
+  }
+  { const [cx, cy] = iso(0, 5.2, 30), cr = 7 * view.z, d = new Date();                  // wall clock with the real time
+    ctx.beginPath(); ctx.ellipse(cx, cy, cr * 0.75, cr, 0, 0, 7); ctx.fillStyle = "#FFFDF8"; ctx.fill(); ctx.strokeStyle = "#57534E"; ctx.lineWidth = 1.5; ctx.stroke();
+    for (const [ang, len] of [[(d.getHours() % 12 + d.getMinutes() / 60) / 12, 0.5], [d.getMinutes() / 60, 0.8]]) { const A = ang * Math.PI * 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.sin(A) * cr * 0.75 * len, cy - Math.cos(A) * cr * len); ctx.stroke(); }
+    ctx.lineWidth = 1; }
   wallX(14.4, 17.8, 0, 11, 29, "#FAFAF9", "#A8A29E");                                         // whiteboard
   ctx.strokeStyle = "#2563EB"; ctx.beginPath(); ctx.moveTo(...iso(14.8, 0, 24)); ctx.lineTo(...iso(16.2, 0, 24)); ctx.moveTo(...iso(14.8, 0, 20)); ctx.lineTo(...iso(17, 0, 20)); ctx.stroke();
   ctx.strokeStyle = "#16A34A"; ctx.beginPath(); ctx.moveTo(...iso(14.8, 0, 16)); ctx.lineTo(...iso(15.8, 0, 16)); ctx.stroke();
@@ -359,24 +418,20 @@ function draw() {
   });
   // furniture and people, back to front
   const items = []; const add = (d, f) => items.push({d, f});
-  furniture(add, W);
+  furniture(add, W, t);
   for (const a of L.agents) {
-    const target = seatOf(a.name, meeting); pos[a.name] = pos[a.name] || target.slice();
+    const target = seatOf(a.name, meeting, W); pos[a.name] = pos[a.name] || target.slice();
+    const seated = !meeting?.attendees.includes(a.name) && !onBreak(a.name, W) && !!layout.seats[a.name];
     const p = pos[a.name], dx = target[0] - p[0], dy = target[1] - p[1], dist = Math.hypot(dx, dy);
     const step = Math.min(dist, 0.035); if (dist > 0.001) { p[0] += dx / dist * step; p[1] += dy / dist * step; }
     add(p[0] + p[1] + 0.01, () => {
       const [x, y] = iso(p[0], p[1]), s = 46 * view.z;
-      person(a, x, y, s, dist > 0.05, W[a.name] && dist < 0.05, t);
+      person(a, x, y, s, dist > 0.05, W[a.name] && dist < 0.05, t, seated && dist < 0.05);
       a._xy = [x, y - s * 0.55, s * 0.9];
     });
   }
   items.sort((u, v) => u.d - v.d).forEach(i => i.f());
   if (night) { ctx.fillStyle = "rgba(15,25,60,.22)"; ctx.fillRect(0, 0, r.width, r.height); }
-  // room names as floor decals
-  for (const rm of layout.rooms) {
-    const [lx, ly] = iso(rm.x + 0.35, rm.y + rm.h - 0.25);
-    ctx.font = `700 ${Math.max(9, 12 * view.z)}px system-ui`; ctx.fillStyle = "rgba(60,45,30,.55)"; ctx.fillText(rm.name, lx, ly);
-  }
   // overlays: delegations, names, speech bubbles
   for (const e of edges(FRESH)) {
     const f = pos[e.from], to = pos[e.to]; if (!f || !to) continue;

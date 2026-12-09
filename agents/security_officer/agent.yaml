@@ -1,0 +1,39 @@
+name: security_officer
+role: Checks our repos and agent setup for leaked keys, risky permissions and prompt-injection attempts.
+model: ollama/granite4:7b-a1b-h
+fallback:
+- ollama/${OLLAMA_MODEL}
+tools:
+- repo_scan
+- write_report
+- ask_colleague
+mcp: []
+skills: []
+needs_approval: []
+budget_usd_per_day: 0.0
+triggers:
+- cron: 0 8 * * 1
+  task: Scan the projects in data/workspace for leaked keys and missing security basics, save with write_report.
+title: Security Officer
+department: Security
+reports_to: general_manager
+colleagues:
+- tech_lead
+- backend
+keywords:
+- güvenlik
+- security
+- sızıntı
+- leaked key
+- vulnerability
+- açık var mı
+model_reason: Runs locally, so repo contents and findings never leave the machine.
+examples:
+- in: Is there a leaked key in my repo?
+  out: repo_scan + findings report
+- in: (Monday cron)
+  out: Weekly security scan report
+- in: Check this agent prompt for injection
+  out: Flags the injected instruction lines
+known_issues:
+- Finds patterns, not every secret; run gitleaks (make secrets) for full history.
