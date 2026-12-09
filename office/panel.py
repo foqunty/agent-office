@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import time
 import os
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -55,6 +56,47 @@ def new_job(office, body: dict) -> tuple[int, dict]:
     return 200, {"id": office.memory.add_job(kind, at, text, repeat, attendees)}
 
 
+def today(m) -> dict:
+    """The 'Today' lists, built only from stored records (no model call). A task shows once, in the list
+    that needs you most: decision > follow up > ready to open."""
+    now, day = time.time(), 86400
+    tasks = {t["id"]: t for t in m.tasks(200)}
+    out, used = {"decide": [], "follow": [], "ready": []}, set()
+
+    def add(lst, task_id, title, why, action, ref=None):
+        if task_id and task_id in used:
+            return
+        if task_id:
+            used.add(task_id)
+        out[lst].append({"task_id": task_id, "title": title[:120], "why": why, "action": action, "ref": ref})
+
+    for a in m.approvals("pending"):
+        add("decide", a["task_id"], f"{a['tool']} by {a['agent']}",
+            "Waits for your approval: nothing happens until you decide.", "Review and approve", a["id"])
+    for t in tasks.values():
+        if t["status"] in ("needs_info", "needs_confirmation") and now - t["created"] < 7 * day:
+            add("decide", t["id"], t["text"], "The secretary asked you a question.", "Answer")
+    for t in tasks.values():
+        if t["status"] in ("partial", "failed", "error") and now - t["created"] < 3 * day:
+            add("follow", t["id"], t["text"], "A step failed or could not be checked.", "Open and retry")
+    for j in m.jobs(200):
+        if j["last_status"] == "failed":
+            add("follow", None, j["text"], f"Scheduled run failed: {(j['result'] or '')[:80]}", "Check the auto task", j["id"])
+    steps = m.recent_steps(300)
+    for s in steps:
+        if s["kind"] == "reminder" and now - s["ts"] < day:
+            add("follow", None, s["detail"], "A reminder is due.", "Mark as seen", s["id"])
+    for s in steps:
+        if s["kind"] == "output" and now - s["ts"] < 3 * day:
+            try:
+                o = json.loads(s["detail"])
+            except ValueError:
+                continue
+            add("ready", s["task_id"], f"{o.get('type', 'output')}: {o.get('subject') or o.get('path')}",
+                f"{s['agent']} produced it" + (f" for {o['to']}" if o.get("to") else "") + ".", "Open")
+    return out
+
+
 def make_handler(office):
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):  # quiet
@@ -81,10 +123,15 @@ def make_handler(office):
                                         "jobs": m.jobs(30), "wall": welcome_wall(office),
                                         "budget": {k: snap[k] for k in ("spent_this_month_usd", "monthly_budget_usd",
                                                                         "remaining_usd", "mode")}})
+            if path == "/api/today":
+                return self._send(200, today(m))
             if path == "/api/tasks":
                 return self._send(200, m.tasks(40))
             if mt := re.fullmatch(r"/api/task/(\d+)", path):
-                return self._send(200, {"task": m.task(int(mt[1])), "steps": m.steps(int(mt[1]))})
+                tid = int(mt[1])
+                return self._send(200, {"task": m.task(tid), "steps": m.steps(tid),
+                                        "outputs": [s for s in m.steps(tid) if s["kind"] == "output"],
+                                        "approvals": [a for a in m.approvals(None) if a["task_id"] == tid]})
             if path == "/api/approvals":
                 return self._send(200, m.approvals("pending"))
             if path == "/api/budget":

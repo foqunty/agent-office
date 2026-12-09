@@ -68,6 +68,11 @@ textarea{resize:vertical;min-height:58px;width:100%}
 .muted{color:var(--muted)}
 #wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 #toast{position:fixed;right:18px;top:60px;z-index:8;display:flex;flex-direction:column;gap:8px}#toast div{background:var(--card2);border:1px solid var(--warn);border-radius:10px;padding:10px 12px;max-width:320px;font-size:13px}
+.tl h3,#taskBox h3{font-size:12.5px;margin:8px 0 2px;color:var(--muted);font-weight:600}
+.card{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+#taskModal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}
+#taskModal .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(640px,92vw);max-height:84vh;overflow:auto;font-size:13px}
+#taskModal pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;max-height:180px;overflow:auto}
 #poster{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}
 #poster .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}
 #poster svg .draw{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 2.4s ease forwards}
@@ -83,6 +88,7 @@ textarea{resize:vertical;min-height:58px;width:100%}
   <span class="grow"></span>
   <span class="chip" id="budget">…</span>
 </header>
+<div id="taskModal" role="dialog" aria-modal="true" aria-label="Task detail"><div class="box" id="taskBox"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="flow"><span class="muted">No tasks yet. Ask the secretary in the chat.</span></div>
 <main>
@@ -98,7 +104,7 @@ textarea{resize:vertical;min-height:58px;width:100%}
     </section>
     <section class="panel">
       <div class="tabs">
-        <button data-tab="chat" class="on" aria-label="Chat">Chat</button><button data-tab="meet">Meeting</button>
+        <button data-tab="todayp">Today</button><button data-tab="chat" class="on" aria-label="Chat">Chat</button><button data-tab="meet">Meeting</button>
         <button data-tab="auto">Auto task</button><button data-tab="wallp">Welcome wall</button>
       </div>
       <div class="pane on" id="chat">
@@ -121,6 +127,7 @@ textarea{resize:vertical;min-height:58px;width:100%}
         <div class="row"><button class="main" id="autoBtn">Add auto task</button><span id="autoMsg" class="muted">runs through the secretary, approvals still apply</span></div>
         <div id="autoList"></div>
       </div>
+      <div class="pane" id="todayp"><div id="today"></div></div>
       <div class="pane" id="wallp"><div class="muted">New agents (a new folder under agents/) get a poster on the entrance wall.</div><div id="wall"></div></div>
     </section>
   </div>
@@ -499,7 +506,7 @@ function renderFlow() {
   for (const s of [...L.steps].reverse()) { if (!s.task_id) continue; const p = path[s.task_id] ||= []; if (p[p.length - 1] !== s.agent) p.push(s.agent); }
   $("#flow").innerHTML = L.tasks.map(t => {
     const live = !t.status || t.status === "running";
-    return `<div class="task ${live ? "live" : ""}" title="${esc(t.text)}"><div class="t">#${t.id} ${esc(t.text)}</div>`
+    return `<div class="task ${live ? "live" : ""}" title="${esc(t.text)}" role="button" tabindex="0" onclick="openTask(${t.id})" onkeydown="if(event.key==='Enter')openTask(${t.id})" style="cursor:pointer"><div class="t">#${t.id} ${esc(t.text)}</div>`
       + `<div class="p"><span class="badge s-${esc(t.status || "running")}">${esc((t.status || "running").replace("_", " "))}</span>${esc((path[t.id] || []).map(label).join(" → ") || t.source)}</div></div>`;
   }).join("");
 }
@@ -531,7 +538,7 @@ async function decide(kind, id) { await fetch(`/api/${kind}/${id}`, {method: "PO
 // ---- right bottom: chat, meeting, auto task, welcome wall --------------------------------------
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button,.pane").forEach(x => x.classList.remove("on"));
-  b.classList.add("on"); $("#" + b.dataset.tab).classList.add("on");
+  b.classList.add("on"); $("#" + b.dataset.tab).classList.add("on"); if (b.dataset.tab === "todayp") renderToday();
 });
 const hist = JSON.parse(localStorage.getItem("chat") || "[]");
 function renderChat() {
@@ -606,6 +613,29 @@ function renderWall() {
 }
 
 // ---- poll ------------------------------------------------------------------------------------
+async function renderToday() {
+  const r = await fetch("/api/today").then(x => x.json()).catch(() => null); if (!r) return;
+  const sec = (k, name, empty) => `<h3>${name} · ${r[k].length}</h3>` + (r[k].length ? r[k].map(c =>
+    `<div class="card"><div><b>${esc(c.title)}</b><br><span class="muted">${esc(c.why)}</span></div>${c.task_id ? `<button onclick="openTask(${c.task_id})">${esc(c.action)}</button>` : ""}</div>`).join("") : `<div class="muted">${empty}</div>`);
+  $("#today").innerHTML = `<div class="tl">${sec("decide", "Needs your decision", "Nothing waits for you.")}${sec("follow", "Follow up", "No failed or due items.")}${sec("ready", "Ready to open", "No new drafts or outputs.")}</div>`;
+}
+const apprBadge = (s) => s === "approved" ? "done" : s === "pending" ? "waiting_approval" : s === "running" ? "running" : "failed";
+async function openTask(id) {
+  const d = await fetch(`/api/task/${id}`).then(x => x.json()); const t = d.task; if (!t) return;
+  const appr = d.approvals.map(a => `<div class="card"><div><b>#${a.id}</b> ${esc(a.tool)} <span class="badge s-${apprBadge(a.status)}">${esc(a.status)}</span><pre>${esc(a.args)}</pre>${a.result ? `<span class="muted">${esc(a.result.slice(0, 200))}</span>` : ""}</div>${a.status === "pending" ? `<div><button class="main" onclick="decide('approve',${a.id}).then(()=>openTask(${id}))">Approve</button> <button onclick="decide('reject',${a.id}).then(()=>openTask(${id}))">Reject</button></div>` : ""}</div>`).join("");
+  const outs = d.outputs.map(s => { let o = {}; try { o = JSON.parse(s.detail); } catch (e) {} return `<div class="card"><div><b>${esc(o.type || "output")}</b> ${esc(o.subject || "")} ${o.to ? "→ " + esc(o.to) : ""}<br><span class="muted">${esc(o.path || "")}</span></div></div>`; }).join("");
+  const steps = d.steps.filter(s => !["start", "end"].includes(s.kind)).map(s => `${label(s.agent)} · ${s.kind}${s.model ? " · " + s.model : ""}${s.cost ? ` · $${(+s.cost).toFixed(4)}` : ""}: ${(s.detail || "").slice(0, 160)}`).join("\n");
+  $("#taskBox").innerHTML = `<div class="row" style="justify-content:space-between"><b>Task #${t.id}</b><span class="badge s-${esc(t.status)}">${esc(t.status.replace("_", " "))}</span></div>
+    <p>${esc(t.text)}</p>${t.result ? `<pre>${esc(t.result)}</pre>` : ""}
+    ${t.status === "needs_info" ? `<div class="row"><input id="taskReply" class="grow" aria-label="Your answer" placeholder="Answer the question"><button class="main" onclick="sendChat($('#taskReply').value.trim(),'secretary',${t.id});closeTask()">Answer</button></div>` : ""}
+    ${appr ? `<h3>Approvals</h3>${appr}` : ""}${outs ? `<h3>Outputs</h3>${outs}` : ""}
+    <h3>Trace</h3><pre>${esc(steps) || "no steps"}</pre><div class="row"><button onclick="closeTask()">Close</button></div>`;
+  $("#taskModal").style.display = "flex";
+}
+function closeTask() { $("#taskModal").style.display = "none"; }
+$("#taskModal").addEventListener("click", (e) => { if (e.target.id === "taskModal") closeTask(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeTask(); });
+
 async function load() {
   try { L = await fetch("/api/live").then(r => r.json()); } catch (e) { return; }
   const sig = L.agents.map(a => a.name + a.department).join();
@@ -618,7 +648,7 @@ async function load() {
     d.onclick = () => d.remove(); $("#toast").append(d); setTimeout(() => d.remove(), 30000);
   }
   localStorage.setItem("seenReminders", JSON.stringify(seen.slice(-200)));
-  renderFlow(); renderLinks(); renderSide(); renderJobs(); renderWall(); if (!$("#msgs").children.length) renderChat();
+  renderFlow(); renderLinks(); renderSide(); renderJobs(); renderWall(); if ($("#todayp").classList.contains("on")) renderToday(); if (!$("#msgs").children.length) renderChat();
 }
 setInterval(() => { $("#clock").textContent = new Date().toLocaleString([], {weekday: "short", hour: "2-digit", minute: "2-digit"}); }, 1000);
 load(); setInterval(load, 2000); requestAnimationFrame(draw);

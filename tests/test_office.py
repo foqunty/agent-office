@@ -780,3 +780,20 @@ def test_due_job_runs_even_with_many_future_jobs(office):
     due = office.memory.add_job("meeting", past, "now", "", ["secretary"])
     run_jobs(office)
     assert next(j for j in office.memory.jobs(1000) if j["id"] == due)["status"] == "done"
+
+
+def test_today_lists_put_each_item_where_it_needs_you(office, tmp_path, monkeypatch):
+    from office.panel import today
+    from office.tools import gmail
+    m = office.memory
+    monkeypatch.setattr(gmail, "OUT", tmp_path); monkeypatch.setattr(gmail, "ROOT", tmp_path)
+    t_appr = m.new_task("send the offer to Emma", "test")
+    m.request_approval(t_appr, "gmail", "mail_send", {"to": "emma@example.com"})
+    t_fail = m.new_task("post the launch caption", "test"); m.finish_task(t_fail, "partial", "tool failed")
+    t_draft = m.new_task("draft a reply to Emma", "test"); m.finish_task(t_draft, "done", "ok")
+    from types import SimpleNamespace as NS
+    gmail.mail_draft(NS(task_id=t_draft, agent="gmail", memory=m), "emma@example.com", "Re: meeting", "Thursday works")
+    gmail.mail_draft(NS(task_id=t_appr, agent="gmail", memory=m), "emma@example.com", "Offer", "draft")  # also needs approval
+    r = today(m)
+    ids = lambda k: [c["task_id"] for c in r[k]]
+    assert ids("decide") == [t_appr] and ids("follow") == [t_fail] and ids("ready") == [t_draft]
