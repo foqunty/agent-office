@@ -194,7 +194,7 @@ function buildLayout() {
     {id: "meet", name: "Meeting room", x: 13, y: 0, w: 8, h: 6, c: "#14302A"}];
   const cols = 3, RW = 7, RH = 5;
   depts.forEach((d, i) => rooms.push({id: "d:" + d, name: d, x: (i % cols) * RW, y: 6.6 + Math.floor(i / cols) * (RH + 0.6), w: RW, h: RH, c: deptColor(d) + "1f", dept: d}));
-  const seats = {secretary: [3.4, 3.8], general_manager: [10, 3.4]};
+  const seats = {secretary: [3.5, 2.15], general_manager: [10.1, 1.95]};
   for (const r of rooms.filter(r => r.dept)) {
     L.agents.filter(a => a.department === r.dept && !seats[a.name]).forEach((a, k) => { seats[a.name] = [r.x + 1.4 + (k % 3) * 2.2, r.y + 1.6 + Math.floor(k / 3) * 2.2]; });
   }
@@ -210,85 +210,215 @@ function fit() {
   view.x = r.width / 2 - (layout.W - layout.H) * TW / 4 * view.z; view.y = 40 * view.z + (r.height - h * view.z) / 2;
 }
 function poly(pts, fill, stroke) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); } }
-function box(x, y, w, d, hgt, top, side) {
-  const z = hgt;
-  poly([iso(x, y + d, 0), iso(x + w, y + d, 0), iso(x + w, y + d, z), iso(x, y + d, z)], side);
-  poly([iso(x + w, y, 0), iso(x + w, y + d, 0), iso(x + w, y + d, z), iso(x + w, y, z)], shade(side, -12));
+function box(x, y, w, d, hgt, top, side, z0 = 0) {
+  const z = z0 + hgt;
+  poly([iso(x, y + d, z0), iso(x + w, y + d, z0), iso(x + w, y + d, z), iso(x, y + d, z)], side);
+  poly([iso(x + w, y, z0), iso(x + w, y + d, z0), iso(x + w, y + d, z), iso(x + w, y, z)], shade(side, -22));
   poly([iso(x, y, z), iso(x + w, y, z), iso(x + w, y + d, z), iso(x, y + d, z)], top);
 }
 function shade(hex, amt) { const n = parseInt(hex.slice(1, 7), 16); const f = (v) => Math.max(0, Math.min(255, v + amt)); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
+const flat = (x, y, w, d, fill, z = 0) => poly([iso(x, y, z), iso(x + w, y, z), iso(x + w, y + d, z), iso(x, y + d, z)], fill);
+function wallX(x0, x1, y, z0, z1, fill, stroke) { poly([iso(x0, y, z0), iso(x1, y, z0), iso(x1, y, z1), iso(x0, y, z1)], fill, stroke); }
+function wallY(x, y0, y1, z0, z1, fill, stroke) { poly([iso(x, y0, z0), iso(x, y1, z0), iso(x, y1, z1), iso(x, y0, z1)], fill, stroke); }
 function seatOf(name, meeting) {
   if (meeting && meeting.attendees.includes(name)) {
     const k = meeting.attendees.indexOf(name), n = meeting.attendees.length, a = (k / n) * Math.PI * 2;
-    const ring = n > 8 && k % 2 ? 1.35 : 1;  // big meetings sit in two rings
-    return [17 + Math.cos(a) * 2.6 * ring, 3 + Math.sin(a) * 1.8 * ring];
+    const ring = n > 8 && k % 2 ? 1.3 : 1;  // big meetings stand in two rings
+    return [17 + Math.cos(a) * 2.5 * ring, 3 + Math.sin(a) * 1.7 * ring];
   }
   return layout.seats[name] || [3, 4];
 }
+
+// ---- furniture: each item is drawn in depth order with the people ------------------------------
+const WOOD = "#C08A5A", WOOD_S = "#9A6B42";
+function desk(x, y, on) {
+  box(x, y, 1.3, 0.6, 9, WOOD, WOOD_S);
+  box(x + 0.35, y + 0.06, 0.6, 0.06, 7, "#2A2F3A", on ? "#7DE3F4" : "#3A4152", 9);   // monitor, lit while working
+  box(x + 0.6, y + 0.12, 0.1, 0.1, 1.5, "#2A2F3A", "#2A2F3A", 9);
+  flat(x + 0.35, y + 0.3, 0.55, 0.16, "#E5E7EB", 9.2);                                  // keyboard
+  box(x + 1.05, y + 0.3, 0.12, 0.12, 2, "#F4F4F5", "#D4D4D8", 9);                       // mug
+}
+function chair(x, y, c = "#3B4A63") { box(x, y, 0.5, 0.5, 5, c, shade(c, -10)); box(x, y, 0.5, 0.1, 8, c, shade(c, -16), 5); }
+function plant(x, y, big) {
+  box(x, y, 0.36, 0.36, big ? 7 : 5, "#5B5F66", "#7A7F87");
+  const [px, py] = iso(x + 0.18, y + 0.18, big ? 16 : 11), r = (big ? 9 : 6) * view.z;
+  for (const [dx, dy, c] of [[-0.6, 0.2, "#2F7D4A"], [0.6, 0.1, "#3C9A5C"], [0, -0.6, "#4FB36E"], [0, 0.3, "#3C9A5C"]]) {
+    ctx.beginPath(); ctx.arc(px + dx * r, py + dy * r, r * 0.75, 0, 7); ctx.fillStyle = c; ctx.fill();
+  }
+}
+function shelf(x, y, w) {
+  box(x, y, w, 0.35, 26, "#8B5E3C", "#7A5234");
+  const BOOKS = ["#C2410C", "#1D4ED8", "#15803D", "#A16207", "#7C2D12", "#0E7490"];
+  for (let row = 0; row < 3; row++) for (let i = 0; i < w * 5; i++) {
+    const bx = x + 0.06 + i * 0.19, z = 3 + row * 8;
+    if (bx + 0.14 > x + w) break;
+    poly([iso(bx, y + 0.35, z), iso(bx + 0.14, y + 0.35, z), iso(bx + 0.14, y + 0.35, z + 5 + (i * 7 + row) % 3), iso(bx, y + 0.35, z + 5 + (i * 7 + row) % 3)], BOOKS[(i * 5 + row * 3 + Math.round(x)) % 6]);
+  }
+}
+function sofa(x, y) {
+  const c = "#4F6D9A";
+  box(x, y, 2.2, 0.8, 5, shade(c, 18), c); box(x, y, 2.2, 0.25, 11, c, shade(c, -8), 0);
+  box(x - 0.05, y, 0.25, 0.8, 8, c, shade(c, -8)); box(x + 2, y, 0.25, 0.8, 8, c, shade(c, -8));
+}
+function furniture(add, W) {
+  const sit = (name) => W[name];
+  // lobby: reception, waiting corner, water cooler
+  add(0.4 + 3.6 + 4.2, () => flat(0.4, 3.6, 2.8, 1.8, "#B8C4D6"));
+  add(2.4 + 3.3, () => { box(2.4, 2.6, 2.4, 0.7, 10, "#EFEAE2", "#2F3B52"); box(3.1, 2.66, 0.6, 0.06, 7, "#2A2F3A", sit("secretary") ? "#7DE3F4" : "#3A4152", 10); });
+  add(3.3 + 1.6, () => chair(3.25, 1.6, "#2F3B52"));
+  add(1.1 + 4.1, () => box(1.1, 3.9, 1, 0.5, 4, "#D6CFC2", "#B3AA9A"));
+  add(0.5 + 5.4, () => sofa(0.5, 4.75));
+  add(6 + 0.8, () => plant(6.2, 0.4, true)); add(0.4 + 0.5, () => plant(0.3, 0.5, true));
+  add(6 + 4.9, () => { box(5.9, 4.7, 0.45, 0.45, 12, "#E5E7EB", "#CBD5E1"); box(5.97, 4.77, 0.3, 0.3, 6, "#93C5FD", "#60A5FA", 12); });
+  // general manager
+  add(8.3 + 1.4, () => flat(8.2, 1.3, 3.8, 2.8, "#7A4E3A"));
+  add(7.5 + 0.4, () => shelf(7.5, 0.05, 1.8)); add(11 + 0.4, () => shelf(11, 0.05, 1.5));
+  add(9.85 + 1.5, () => chair(9.85, 1.3, "#1F2937"));
+  add(9 + 2.4 + 1.5, () => { box(9, 2.4, 2.2, 0.9, 10, "#6B4429", "#55351F"); box(9.8, 2.48, 0.7, 0.06, 8, "#2A2F3A", sit("general_manager") ? "#7DE3F4" : "#3A4152", 10); });
+  add(9.3 + 3.9, () => chair(9.3, 3.7, "#7C5A3A")); add(10.5 + 3.9, () => chair(10.5, 3.7, "#7C5A3A"));
+  add(12.4 + 5.3, () => plant(12.4, 5.2, true));
+  // meeting room
+  for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, cx = 17 + Math.cos(a) * 2.5 - 0.25, cy = 3 + Math.sin(a) * 1.7 - 0.25; add(cx + cy + 0.2, () => chair(cx, cy, "#475569")); }
+  add(15.4 + 2.2 + 2.6, () => box(15.4, 2.2, 3.2, 1.6, 10, "#F1EDE6", "#BFB6A6"));
+  add(13.4 + 5.4, () => plant(13.4, 5.2, true)); add(20.2 + 5.4, () => plant(20.2, 5.2, true));
+  // departments: a desk and chair per person, a shelf and plants per room
+  for (const rm of layout.rooms.filter(r => r.dept)) {
+    add(rm.x + 0.4 + rm.y + 0.4, () => shelf(rm.x + 0.4, rm.y + 0.05, 1.4));
+    add(rm.x + rm.w - 0.5 + rm.y + 0.6, () => plant(rm.x + rm.w - 0.6, rm.y + 0.3, true));
+    add(rm.x + rm.w - 0.5 + rm.y + rm.h - 0.3, () => plant(rm.x + rm.w - 0.6, rm.y + rm.h - 0.6, false));
+  }
+  for (const a of L.agents) {
+    const s = layout.seats[a.name]; if (!s || ["secretary", "general_manager"].includes(a.name)) continue;
+    add(s[0] + s[1] - 0.5, () => chair(s[0] - 0.25, s[1] - 0.45));
+    add(s[0] + s[1] + 0.9, () => desk(s[0] - 0.65, s[1] + 0.3, sit(a.name)));
+  }
+}
+
+// ---- people: small full-body characters, same look as their avatar ------------------------------
+const PANTS = ["#2F3B52", "#3B3B45", "#4B5563", "#1F2937", "#5B4636"];
+function person(a, x, y, s, walk, typing, t) {
+  const h = hash(a.name), skin = SKIN[h % 5], hair = HAIR[(h >> 3) % 6], shirt = deptColor(a.department), st = (h >> 6) % 4;
+  const sw = walk ? Math.sin(t * 11) * s * 0.07 : 0, rr = (X, Y, w, hh, r, c) => { ctx.beginPath(); ctx.roundRect(X, Y, w, hh, r); ctx.fillStyle = c; ctx.fill(); };
+  ctx.beginPath(); ctx.ellipse(x, y, s * 0.24, s * 0.08, 0, 0, 7); ctx.fillStyle = "rgba(40,30,20,.22)"; ctx.fill();
+  rr(x - s * 0.13, y - s * 0.4 - sw, s * 0.11, s * 0.4, s * 0.04, PANTS[(h >> 5) % 5]);
+  rr(x + s * 0.02, y - s * 0.4 + sw, s * 0.11, s * 0.4, s * 0.04, PANTS[(h >> 5) % 5]);
+  rr(x - s * 0.15, y - s * 0.05 - sw, s * 0.14, s * 0.06, s * 0.03, "#1F2937"); rr(x + s * 0.01, y - s * 0.05 + sw, s * 0.14, s * 0.06, s * 0.03, "#1F2937");
+  const ty = typing ? Math.sin(t * 14) * s * 0.025 : 0;
+  rr(x - s * 0.27, y - s * 0.7 + ty, s * 0.1, s * 0.3, s * 0.05, shade(shirt, -25)); rr(x + s * 0.17, y - s * 0.7 - ty, s * 0.1, s * 0.3, s * 0.05, shade(shirt, -25));
+  rr(x - s * 0.2, y - s * 0.74, s * 0.4, s * 0.38, s * 0.1, shirt);
+  rr(x - s * 0.05, y - s * 0.74, s * 0.1, s * 0.07, s * 0.02, skin);
+  const hy = y - s * 0.9, hr = s * 0.18;
+  if (st === 1) rr(x - hr * 1.1, hy - hr * 0.2, hr * 2.2, hr * 1.5, hr * 0.5, hair);       // long hair behind the head
+  ctx.beginPath(); ctx.arc(x, hy, hr, 0, 7); ctx.fillStyle = skin; ctx.fill();
+  ctx.beginPath(); ctx.fillStyle = hair;
+  if (st === 2) { ctx.arc(x, hy - hr * 1.05, hr * 0.5, 0, 7); ctx.fill(); ctx.beginPath(); }  // bun
+  ctx.arc(x, hy - hr * 0.1, hr * 1.04, Math.PI * (st === 3 ? 1.1 : 1.0), Math.PI * (st === 3 ? 1.9 : 2.0)); ctx.fill();
+  ctx.fillStyle = "#2b2a33"; ctx.beginPath(); ctx.arc(x - hr * 0.38, hy + hr * 0.15, hr * 0.12, 0, 7); ctx.arc(x + hr * 0.38, hy + hr * 0.15, hr * 0.12, 0, 7); ctx.fill();
+  if ((h >> 9) % 3 === 0) { ctx.strokeStyle = "#2b2a33"; ctx.lineWidth = Math.max(1, s * 0.02); ctx.beginPath(); ctx.arc(x - hr * 0.38, hy + hr * 0.15, hr * 0.28, 0, 7); ctx.moveTo(x + hr * 0.66, hy + hr * 0.15); ctx.arc(x + hr * 0.38, hy + hr * 0.15, hr * 0.28, 0, 7); ctx.stroke(); ctx.lineWidth = 1; }
+}
+
 function draw() {
   if (!layout) return requestAnimationFrame(draw);
   const r = cv.getBoundingClientRect(), hour = new Date().getHours(), night = hour < 7 || hour >= 20;
   ctx.clearRect(0, 0, r.width, r.height);
-  const g = ctx.createLinearGradient(0, 0, 0, r.height);
-  g.addColorStop(0, night ? "#070C17" : "#0E1628"); g.addColorStop(1, night ? "#0B1220" : "#111A2E");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, r.width, r.height);
+  ctx.fillStyle = "#0E1628"; ctx.fillRect(0, 0, r.width, r.height);
   const W = working(), meeting = liveMeeting(), t = performance.now() / 1000;
+  // floors: corridor first, then each room
+  const B = [iso(0, 0), iso(layout.W, 0), iso(layout.W, layout.H), iso(0, layout.H)];
+  poly(B.map(([x, y]) => [x, y + 10 * view.z]), "#070B14");                                   // building shadow
+  flat(0, 0, layout.W, layout.H, "#D2C9B9");
+  const FLOOR = {lobby: ["#DCD5C9", "#C9C1B2", "tile"], gm: ["#A87B52", "#936942", "plank"], meet: ["#9FB5AA", "#93A99E", "carpet"]};
   for (const rm of layout.rooms) {
-    poly([iso(rm.x, rm.y), iso(rm.x + rm.w, rm.y), iso(rm.x + rm.w, rm.y + rm.h), iso(rm.x, rm.y + rm.h)], "#121B30", "#2A3A57");
-    poly([iso(rm.x, rm.y), iso(rm.x + rm.w, rm.y), iso(rm.x + rm.w, rm.y + rm.h), iso(rm.x, rm.y + rm.h)], rm.c);
-    poly([iso(rm.x, rm.y, 0), iso(rm.x + rm.w, rm.y, 0), iso(rm.x + rm.w, rm.y, 26), iso(rm.x, rm.y, 26)], "#1E2A44", "#2A3A57");
-    poly([iso(rm.x, rm.y, 0), iso(rm.x, rm.y + rm.h, 0), iso(rm.x, rm.y + rm.h, 26), iso(rm.x, rm.y, 26)], "#18233A", "#2A3A57");
-    if (rm.dept) { ctx.strokeStyle = deptColor(rm.dept) + "aa"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(...iso(rm.x, rm.y + rm.h)); ctx.lineTo(...iso(rm.x + rm.w, rm.y + rm.h)); ctx.stroke(); ctx.lineWidth = 1; }
+    const [base, ln, kind] = FLOOR[rm.id] || ["#CDA77E", "#BC966D", "plank"];
+    flat(rm.x, rm.y, rm.w, rm.h, base);
+    ctx.strokeStyle = ln; ctx.beginPath();
+    if (kind === "plank") for (let i = 0.45; i < rm.h; i += 0.45) { ctx.moveTo(...iso(rm.x, rm.y + i)); ctx.lineTo(...iso(rm.x + rm.w, rm.y + i)); }
+    if (kind === "tile") { for (let i = 1; i < rm.w; i++) { ctx.moveTo(...iso(rm.x + i, rm.y)); ctx.lineTo(...iso(rm.x + i, rm.y + rm.h)); } for (let i = 1; i < rm.h; i++) { ctx.moveTo(...iso(rm.x, rm.y + i)); ctx.lineTo(...iso(rm.x + rm.w, rm.y + i)); } }
+    ctx.stroke();
   }
-  for (const rm of layout.rooms) {  // labels after every wall, so no wall hides them
-    const [lx, ly] = iso(rm.x + 0.4, rm.y + rm.h - 0.2);
-    ctx.fillStyle = rm.dept ? deptColor(rm.dept) : "#94A3B8"; ctx.font = `600 ${Math.max(9, 11 * view.z)}px system-ui`; ctx.fillText(rm.name.toUpperCase(), lx, ly);
+  // walls: tall outer walls with windows, low glass partitions inside
+  const sky = night ? "#1B2747" : "#A9D3F0", FULL = 36;
+  for (const rm of layout.rooms) {
+    if (rm.y === 0) {
+      wallX(rm.x, rm.x + rm.w, 0, 0, FULL, "#EFE9DE", "#D9CFBF");
+      if (rm.id !== "lobby") for (let i = rm.x + 1.1; i + 1.2 < rm.x + rm.w - 0.4; i += 2.3) { if (rm.id === "meet" && i > 14 && i < 18.5) continue; wallX(i, i + 1.3, 0, 12, 30, sky, "#B9AE9C"); wallX(i + 0.63, i + 0.67, 0, 12, 30, "#B9AE9C"); }
+    } else wallX(rm.x, rm.x + rm.w, rm.y, 0, 13, "rgba(200,225,240,.35)", "#9FB3C3");
+    if (rm.x === 0) {
+      wallY(0, rm.y, rm.y + rm.h, 0, FULL, "#E2DACB", "#CFC4B2");
+      if (rm.y > 0) for (let i = rm.y + 1; i + 1.3 < rm.y + rm.h; i += 2.4) wallY(0, i, i + 1.3, 12, 30, sky, "#B9AE9C");
+    } else wallY(rm.x, rm.y, rm.y + rm.h, 0, 13, "rgba(200,225,240,.35)", "#9FB3C3");
+    if (rm.dept) { ctx.strokeStyle = deptColor(rm.dept); ctx.lineWidth = 3 * view.z; ctx.beginPath(); ctx.moveTo(...iso(rm.x, rm.y, rm.y ? 13 : FULL)); ctx.lineTo(...iso(rm.x + rm.w, rm.y, rm.y ? 13 : FULL)); ctx.stroke(); ctx.lineWidth = 1; }
   }
-  box(15.4, 2.2, 3.2, 1.6, 10, "#2D4A43", "#22382F");       // meeting table
-  box(2.6, 2.8, 1.8, 0.8, 9, "#2B3A57", "#1F2B44");         // reception desk
-  box(9.2, 2.4, 1.8, 0.8, 9, "#2B3A57", "#1F2B44");         // GM desk
-  L.wall.forEach((p, i) => {                                  // posters on the lobby wall
-    const [px, py] = iso(0.6 + i * 1.1, 0, 20), s = 18 * view.z, a = byName(p.name);
-    ctx.fillStyle = "#1B2742"; ctx.fillRect(px - s / 2, py - s, s, s * 1.2); ctx.strokeStyle = "#22C55E"; ctx.strokeRect(px - s / 2, py - s, s, s * 1.2);
+  wallX(14.4, 17.8, 0, 11, 29, "#FAFAF9", "#A8A29E");                                         // whiteboard
+  ctx.strokeStyle = "#2563EB"; ctx.beginPath(); ctx.moveTo(...iso(14.8, 0, 24)); ctx.lineTo(...iso(16.2, 0, 24)); ctx.moveTo(...iso(14.8, 0, 20)); ctx.lineTo(...iso(17, 0, 20)); ctx.stroke();
+  ctx.strokeStyle = "#16A34A"; ctx.beginPath(); ctx.moveTo(...iso(14.8, 0, 16)); ctx.lineTo(...iso(15.8, 0, 16)); ctx.stroke();
+  L.wall.forEach((p, i) => {                                                                   // welcome posters on the lobby wall
+    const [px, py] = iso(0.7 + i * 1.15, 0, 26), s = 20 * view.z, a = byName(p.name);
+    ctx.fillStyle = "#FFFDF8"; ctx.fillRect(px - s / 2, py - s, s, s * 1.25); ctx.strokeStyle = "#8B5E3C"; ctx.lineWidth = 2; ctx.strokeRect(px - s / 2, py - s, s, s * 1.25); ctx.lineWidth = 1;
     if (a) ctx.drawImage(avatarImg(a), px - s * 0.4, py - s * 0.9, s * 0.8, s * 0.8);
   });
+  // furniture and people, back to front
+  const items = []; const add = (d, f) => items.push({d, f});
+  furniture(add, W);
   for (const a of L.agents) {
     const target = seatOf(a.name, meeting); pos[a.name] = pos[a.name] || target.slice();
-    const p = pos[a.name]; p[0] += (target[0] - p[0]) * 0.04; p[1] += (target[1] - p[1]) * 0.04;
-    if (layout.seats[a.name] && !meeting?.attendees.includes(a.name) && !["secretary", "general_manager"].includes(a.name))
-      box(target[0] - 0.4, target[1] + 0.25, 0.9, 0.5, 7, W[a.name] ? "#22C55E" : "#2B3A57", "#1F2B44");
+    const p = pos[a.name], dx = target[0] - p[0], dy = target[1] - p[1], dist = Math.hypot(dx, dy);
+    const step = Math.min(dist, 0.035); if (dist > 0.001) { p[0] += dx / dist * step; p[1] += dy / dist * step; }
+    add(p[0] + p[1] + 0.01, () => {
+      const [x, y] = iso(p[0], p[1]), s = 46 * view.z;
+      person(a, x, y, s, dist > 0.05, W[a.name] && dist < 0.05, t);
+      a._xy = [x, y - s * 0.55, s * 0.9];
+    });
   }
-  const sprites = L.agents.map(a => ({a, xy: iso(pos[a.name][0], pos[a.name][1], 0)})).sort((u, v) => u.xy[1] - v.xy[1]);
-  for (const e of edges(FRESH)) {                             // envelopes travel along live delegations
+  items.sort((u, v) => u.d - v.d).forEach(i => i.f());
+  if (night) { ctx.fillStyle = "rgba(15,25,60,.22)"; ctx.fillRect(0, 0, r.width, r.height); }
+  // room names as floor decals
+  for (const rm of layout.rooms) {
+    const [lx, ly] = iso(rm.x + 0.35, rm.y + rm.h - 0.25);
+    ctx.font = `700 ${Math.max(9, 12 * view.z)}px system-ui`; ctx.fillStyle = "rgba(60,45,30,.55)"; ctx.fillText(rm.name, lx, ly);
+  }
+  // overlays: delegations, names, speech bubbles
+  for (const e of edges(FRESH)) {
     const f = pos[e.from], to = pos[e.to]; if (!f || !to) continue;
-    const A = iso(f[0], f[1], 30), B = iso(to[0], to[1], 30), k = (t * 0.6 + e.ts) % 1;
-    ctx.strokeStyle = "#22C55E66"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.stroke(); ctx.setLineDash([]);
-    const x = A[0] + (B[0] - A[0]) * k, y = A[1] + (B[1] - A[1]) * k - Math.sin(k * Math.PI) * 18 * view.z;
-    ctx.fillStyle = "#0B1220"; ctx.strokeStyle = "#22C55E"; ctx.fillRect(x - 6, y - 4, 12, 8); ctx.strokeRect(x - 6, y - 4, 12, 8);
-    ctx.beginPath(); ctx.moveTo(x - 6, y - 4); ctx.lineTo(x, y + 1); ctx.lineTo(x + 6, y - 4); ctx.stroke();
+    const A = iso(f[0], f[1], 40), Bp = iso(to[0], to[1], 40), k = (t * 0.6 + e.ts) % 1;
+    ctx.strokeStyle = "#16A34A99"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...Bp); ctx.stroke(); ctx.setLineDash([]);
+    const x = A[0] + (Bp[0] - A[0]) * k, y = A[1] + (Bp[1] - A[1]) * k - Math.sin(k * Math.PI) * 18 * view.z;
+    ctx.fillStyle = "#FFFDF8"; ctx.strokeStyle = "#B45309"; ctx.fillRect(x - 7, y - 5, 14, 10); ctx.strokeRect(x - 7, y - 5, 14, 10);
+    ctx.beginPath(); ctx.moveTo(x - 7, y - 5); ctx.lineTo(x, y + 1); ctx.lineTo(x + 7, y - 5); ctx.stroke();
   }
-  for (const {a, xy} of sprites) {
-    const s = 30 * Math.max(view.z, 0.7), bob = W[a.name] ? Math.sin(t * 6) * 1.5 : 0, [x, y] = [xy[0], xy[1] - s * 0.9 + bob];
-    if (W[a.name]) { ctx.beginPath(); ctx.ellipse(xy[0], xy[1], s * 0.6 + Math.sin(t * 4) * 2, s * 0.25, 0, 0, 7); ctx.fillStyle = "#22C55E33"; ctx.fill(); }
-    ctx.drawImage(avatarImg(a), x - s / 2, y - s / 2, s, s);
-    if (selected === a.name) { ctx.strokeStyle = "#F8FAFC"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, s / 2 + 3, 0, 7); ctx.stroke(); ctx.lineWidth = 1; }
-    ctx.font = `600 ${Math.max(9, 10 * view.z)}px system-ui`; ctx.textAlign = "center";
-    if (!meeting?.attendees.includes(a.name)) { ctx.fillStyle = "#E2E8F0"; ctx.fillText(a.title, x, y + s / 2 + 11); }
+  ctx.textAlign = "center";
+  for (const a of L.agents) {
+    if (!a._xy) continue;
+    const [x, y, s] = a._xy, head = y - s * 0.55, show = W[a.name] || selected === a.name || hover === a.name;
+    if (selected === a.name) { ctx.strokeStyle = "#F8FAFC"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y + s * 0.6, s * 0.35, s * 0.12, 0, 0, 7); ctx.stroke(); ctx.lineWidth = 1; }
     if (W[a.name]) {
       const txt = (W[a.name].kind + ": " + (W[a.name].detail || "")).replace(/\s+/g, " ").slice(0, 38) + "…";
-      const tw = ctx.measureText(txt).width + 14, bx = x - tw / 2, by = y - s / 2 - 26;
-      ctx.fillStyle = "#0B1220"; ctx.strokeStyle = "#22C55E"; ctx.beginPath(); ctx.roundRect(bx, by, tw, 18, 9); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#E2E8F0"; ctx.fillText(txt, x, by + 13);
+      ctx.font = `500 ${Math.max(10, 11 * view.z)}px system-ui`;
+      const tw = ctx.measureText(txt).width + 16, bx = x - tw / 2, by = head - 34;
+      ctx.fillStyle = "#FFFDF8"; ctx.strokeStyle = "#CBBFA9"; ctx.beginPath(); ctx.roundRect(bx, by, tw, 20, 10); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 5, by + 20); ctx.lineTo(x, by + 26); ctx.lineTo(x + 5, by + 20); ctx.fill();
+      ctx.fillStyle = "#292524"; ctx.fillText(txt, x, by + 14);
+    } else if (show || (view.z > 0.9 && !meeting)) {
+      ctx.font = `600 ${Math.max(10, 11 * view.z)}px system-ui`;
+      const tw = ctx.measureText(a.title).width + 12;
+      ctx.fillStyle = "rgba(28,25,23,.78)"; ctx.beginPath(); ctx.roundRect(x - tw / 2, head - 22, tw, 17, 8); ctx.fill();
+      ctx.fillStyle = "#FAFAF9"; ctx.fillText(a.title, x, head - 10);
     }
-    ctx.textAlign = "left"; a._xy = [x, y, s];
   }
+  ctx.textAlign = "left";
   const b = $("#banner");
   if (meeting) { b.style.display = "block"; b.textContent = `Meeting · ${meeting.attendees.length === L.agents.length ? "everyone" : meeting.attendees.map(label).join(", ")} · ${meeting.text}`.slice(0, 140); } else b.style.display = "none";
   requestAnimationFrame(draw);
 }
+let hover = null;
+cv.addEventListener("mousemove", (e) => {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const hit = L.agents.find(a => a._xy && Math.abs(a._xy[0] - x) < a._xy[2] * 0.3 && Math.abs(a._xy[1] - y) < a._xy[2] * 0.6);
+  hover = hit ? hit.name : null; cv.style.cursor = hit ? "pointer" : "";
+});
 cv.addEventListener("click", (e) => {
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  const hit = L.agents.find(a => a._xy && Math.hypot(a._xy[0] - x, a._xy[1] - y) < a._xy[2] / 2 + 4);
+  const hit = L.agents.find(a => a._xy && Math.abs(a._xy[0] - x) < a._xy[2] * 0.3 && Math.abs(a._xy[1] - y) < a._xy[2] * 0.6);
   selected = hit ? hit.name : null; renderSide(); renderLinks();
 });
 let drag = null;
