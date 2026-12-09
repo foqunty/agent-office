@@ -110,7 +110,14 @@ def make_handler(office):
             self.end_headers()
             self.wfile.write(data)
 
+        def _bad_host(self) -> bool:
+            # DNS rebinding: a foreign site resolving to 127.0.0.1 still sends its own Host name
+            host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]")
+            return host not in ("localhost", "127.0.0.1", "::1")
+
         def do_GET(self):
+            if self._bad_host():
+                return self._send(403, {"error": "forbidden host"})
             m, path = office.memory, self.path.split("?")[0]
             if path in ("/", "/index.html"):
                 return self._send(200, UI.read_bytes(), "text/html")
@@ -146,6 +153,8 @@ def make_handler(office):
         def do_POST(self):
             # Only same-origin requests from the panel (blocks drive-by POSTs from other sites).
             origin = self.headers.get("Origin", "")
+            if self._bad_host():
+                return self._send(403, {"error": "forbidden host"})
             if origin and not re.match(r"^http://(localhost|127\.0\.0\.1)(:\d+)?$", origin):
                 return self._send(403, {"error": "forbidden origin"})
             length = int(self.headers.get("Content-Length") or 0)

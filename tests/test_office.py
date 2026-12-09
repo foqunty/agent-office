@@ -25,9 +25,9 @@ def office():
     return Office(memory=Memory(":memory:"), mock=True)
 
 
-def test_fifteen_agents_with_secretary():
+def test_sixteen_agents_with_secretary():
     cfg = load_config()
-    assert len(cfg.agents) == 16
+    assert len(cfg.agents) == 17
     assert "secretary" in cfg.agents
     for a in cfg.agents.values():
         assert a.model and a.role and a.prompt, a.name
@@ -797,3 +797,13 @@ def test_today_lists_put_each_item_where_it_needs_you(office, tmp_path, monkeypa
     r = today(m)
     ids = lambda k: [c["task_id"] for c in r[k]]
     assert ids("decide") == [t_appr] and ids("follow") == [t_fail] and ids("ready") == [t_draft]
+
+
+def test_change_impact_finds_old_value_and_proposes_new_line():
+    from office.tools import REGISTRY
+    import json
+    out = json.loads(REGISTRY["impact_scan"].run(None, {"old": "3 days", "new": "5 days"}))
+    files = {h["file"] for h in out["hits"]}
+    assert any("shipping.md" in f for f in files) and any("reply_templates.md" in f for f in files)
+    assert all("13 days" not in h["now"] or "5 days" not in h["proposed"] for h in out["hits"])
+    assert any(h["proposed"].endswith("within 5 days.") for h in out["hits"])

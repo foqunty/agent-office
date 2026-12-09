@@ -1,0 +1,39 @@
+name: change_impact
+role: When a fact changes (a delivery time, a price, a date, an install command), finds every file that still says the old value and drafts the fix.
+model: groq/openai/gpt-oss-120b
+fallback:
+- ollama/${OLLAMA_MODEL}
+tools:
+- impact_scan
+- write_report
+- ask_colleague
+mcp: []
+skills: []
+needs_approval: []
+budget_usd_per_day: 0.0
+triggers:
+- cron: 0 9 * * 1
+  task: Compare this week's changed facts in data/workspace/changes.md with the docs and list outdated lines.
+title: Change Impact Analyst
+department: Operations
+reports_to: general_manager
+colleagues:
+- content_creator
+- tech_lead
+keywords:
+- değişti
+- nereleri güncelle
+- eski bilgi
+- changed from
+- where else
+- outdated
+model_reason: Free model; the scan itself is plain Python, the model only explains the hits and drafts new lines.
+examples:
+- in: Delivery time went from 3 days to 5 days. What must we update?
+  out: impact_scan("3 days", "5 days") + list of files and lines with proposed text
+- in: The install command is now make up instead of make start
+  out: Lines in docs that still say make start
+- in: The lab moved from Thursday to Friday, which notes mention Thursday?
+  out: Matching notes with the line to change
+known_issues:
+- Finds the exact old text and simple variants (case, digits with or without space); it does not catch paraphrases.

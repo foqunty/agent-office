@@ -1,6 +1,6 @@
 # Agent Office
 
-**One sentence in. A secretary splits it, 14 specialist agents on 9 model providers do the work, and nothing irreversible happens without your approval.**
+**One sentence in. A secretary splits it, 16 specialist agents on 9 model providers do the work, and nothing irreversible happens without your approval.**
 
 [![CI](https://github.com/foqunty/agents-workflow/actions/workflows/ci.yml/badge.svg)](https://github.com/foqunty/agents-workflow/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
@@ -107,7 +107,7 @@ Runnable examples (no keys): [`examples/`](examples). Evaluation on 300+ tasks: 
 
 ```
 office.yaml   providers, pricing, budget, free chain
-secretary/    front desk          agents/<name>/  the 14 specialists
+secretary/    front desk          agents/<name>/  the 16 specialists
 office/       core: router, agent loop, memory, scheduler, MCP, panel, CLI
 mcp/ skills/  MCP servers we use, on-demand skills
 data/demo/    synthetic inbox, calendar, chats (no real data)
