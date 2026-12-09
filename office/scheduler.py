@@ -75,11 +75,19 @@ def run_jobs(office, now: dt.datetime | None = None) -> list[str]:
     now = now or dt.datetime.now()
     mem, ran = office.memory, []
     for job in mem.jobs(500):
-        if job["status"] != "scheduled" or dt.datetime.fromisoformat(job["at"]) > now:
+        if job["status"] != "scheduled":
+            continue
+        try:
+            at = dt.datetime.fromisoformat(job["at"])
+        except ValueError:  # a broken row is marked failed and never stops the other jobs
+            mem.update_job(job["id"], status="failed", last_status="failed", result=f"invalid date {job['at']!r}")
+            ran.append(f"job #{job['id']}: invalid date")
+            continue
+        if at > now:
             continue
         nxt = None
         if job["repeat"] == "daily":  # next run after now, so a missed day does not fire twice
-            nxt = dt.datetime.fromisoformat(job["at"])
+            nxt = at
             while nxt <= now:
                 nxt += dt.timedelta(days=1)
         if not mem.claim_job(job["id"], job["at"], nxt.isoformat(timespec="minutes") if nxt else None):
@@ -103,8 +111,25 @@ def run_jobs(office, now: dt.datetime | None = None) -> list[str]:
     return ran
 
 
+def due_reminders(office, now: dt.datetime | None = None) -> list[str]:
+    """Deliver each due reminder once: claimed in SQLite, then shown as a 'reminder' step in the panel."""
+    now, out = now or dt.datetime.now(), []
+    for r in office.memory.reminders():
+        try:
+            due = dt.datetime.fromisoformat(r["due"])
+        except ValueError:
+            due = None
+        if due and due > now:
+            continue
+        if office.memory.claim_reminder(r["id"]):
+            text = r["text"] if due else f"{r['text']} (invalid due date {r['due']!r})"
+            office.memory.step(None, "time_manager", "reminder", text)
+            out.append(f"reminder #{r['id']}")
+    return out
+
+
 def tick(office, now: dt.datetime | None = None) -> list[str]:
-    ran = run_jobs(office, now)
+    ran = run_jobs(office, now) + due_reminders(office, now)
     for key, trig in due_triggers(office, now):
         office.memory.mark_run(key, trig["_ts"] + 1)
         try:
@@ -118,7 +143,10 @@ def tick(office, now: dt.datetime | None = None) -> list[str]:
 def start_background(office, interval: int = 30) -> threading.Thread:
     def loop():
         while True:
-            tick(office)
+            try:
+                tick(office)
+            except Exception as exc:  # noqa: BLE001  one bad tick must not stop the scheduler thread
+                office.memory.step(None, "secretary", "error", f"scheduler tick failed: {exc}"[:500])
             time.sleep(interval)
     t = threading.Thread(target=loop, daemon=True, name="office-scheduler")
     t.start()

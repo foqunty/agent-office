@@ -161,6 +161,20 @@ class Memory:
             "INSERT INTO reminders(created,due,text,source) VALUES(?,?,?,?)", (time.time(), due, text, source)
         ).lastrowid
 
+    def claim_reminder(self, rid: int) -> bool:
+        return self._exec("UPDATE reminders SET done=1 WHERE id=? AND done=0", (rid,)).rowcount == 1
+
+    def settle_task(self, task_id: int) -> str | None:
+        """After the last approval of a task is decided, move the task out of waiting_approval."""
+        rows = self._all("SELECT id,tool,status,result FROM approvals WHERE task_id=?", (task_id,))
+        task = self.task(task_id)
+        if not task or task["status"] != "waiting_approval" or any(r["status"] in ("pending", "running") for r in rows):
+            return None
+        status = "done" if all(r["status"] == "approved" for r in rows) else "partial"
+        note = "\n".join(f"#{r['id']} {r['tool']}: {r['status']}" + (f" ({(r['result'] or '')[:120]})" if r["result"] else "") for r in rows)
+        self._exec("UPDATE tasks SET status=?, result=COALESCE(result,'') || ? WHERE id=?", (status, "\n\nApprovals:\n" + note, task_id))
+        return status
+
     def reminders(self, include_done: bool = False) -> list[dict]:
         sql = "SELECT * FROM reminders" + ("" if include_done else " WHERE done=0") + " ORDER BY due"
         return self._all(sql)

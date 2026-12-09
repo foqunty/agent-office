@@ -618,3 +618,68 @@ def test_answer_to_a_question_continues_the_same_task(office):
     assert second.task_id == first.task_id and second.status != "needs_info"
     kinds = [s["kind"] for s in office.memory.steps(first.task_id)]
     assert "reply" in kinds and "Hangisi?" in office.memory.task(first.task_id)["text"]
+
+
+def test_bad_date_does_not_stop_later_jobs(office):
+    import datetime as dt
+    from office.panel import new_job
+    from office.scheduler import run_jobs
+    assert new_job(office, {"kind": "task", "at": "2026-02-30T10:00", "text": "x"})[0] == 400
+    bad = office.memory.add_job("task", "2026-02-30T10:00", "broken row from an old version")
+    past = (dt.datetime.now() - dt.timedelta(minutes=1)).isoformat(timespec="minutes")
+    good = office.memory.add_job("task", past, "Bu ay ne kadar harcadık?")
+    run_jobs(office)
+    jobs = {j["id"]: j for j in office.memory.jobs()}
+    assert jobs[bad]["status"] == "failed" and jobs[good]["status"] == "done"
+
+
+def test_due_reminder_is_delivered_once(office):
+    from office.scheduler import tick
+    rid = office.memory.add_reminder("2020-01-01T09:00", "Send the invoice", "test")
+    tick(office); tick(office)
+    shown = [s for s in office.memory.recent_steps(50) if s["kind"] == "reminder"]
+    assert len(shown) == 1 and "invoice" in shown[0]["detail"] and not office.memory.reminders()
+
+
+def test_task_leaves_waiting_approval_when_decided(office, monkeypatch):
+    from office.tools import REGISTRY
+    tool = next(iter(REGISTRY.values()))
+    monkeypatch.setattr(tool, "run", lambda ctx, args: "done")
+    tid = office.memory.new_task("send it", "test")
+    a1 = office.memory.request_approval(tid, "gmail", tool.name, {})
+    a2 = office.memory.request_approval(tid, "gmail", tool.name, {})
+    office.memory.finish_task(tid, "waiting_approval", "waiting")
+    office.approve(a1)
+    assert office.memory.task(tid)["status"] == "waiting_approval"  # one still pending
+    office.reject(a2)
+    t = office.memory.task(tid)
+    assert t["status"] == "partial" and "rejected" in t["result"]
+
+
+def test_disabled_or_unknown_agent_is_refused_before_a_task_exists(office):
+    import pytest
+    before = len(office.memory.tasks(100))
+    office.cfg.agents["github_scout"].enabled = False
+    for name in ("github_scout", "nobody"):
+        with pytest.raises(ValueError):
+            office.run_agent(name, "go")
+    assert len(office.memory.tasks(100)) == before
+
+
+def test_capacity_counts_overlapping_meetings_once(tmp_path, monkeypatch):
+    import datetime as dt
+    from office.tools import calendar as cal
+    from agents.time_manager import tools as tm
+    day = (dt.date.today() + dt.timedelta(days=2)).strftime("%Y%m%d")
+    ics = tmp_path / "c.ics"
+    ics.write_text(f"BEGIN:VEVENT\nDTSTART:{day}T100000\nDTEND:{day}T120000\nEND:VEVENT\n"
+                   f"BEGIN:VEVENT\nDTSTART:{day}T110000\nDTEND:{day}T130000\nEND:VEVENT\n")
+    monkeypatch.setenv("CALENDAR_ICS", str(ics)); monkeypatch.setattr(cal, "ADDITIONS", tmp_path / "none.ics")
+    real = dt.datetime
+    start = real.strptime(day + "0900", "%Y%m%d%H%M")
+    class Fake(real):
+        @classmethod
+        def now(cls, tz=None): return start
+    monkeypatch.setattr(tm.dt, "datetime", Fake)
+    out = tm.deadline_countdown(None, start.replace(hour=14).isoformat())
+    assert out["free_calendar_hours"] == 2.0

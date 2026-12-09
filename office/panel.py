@@ -1,6 +1,7 @@
 """Local web panel (stdlib only), bound to 127.0.0.1. Task flow, agent traces, approvals, cost."""
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 import re
@@ -41,6 +42,10 @@ def new_job(office, body: dict) -> tuple[int, dict]:
     attendees = body.get("attendees") or []
     if kind not in ("task", "meeting") or not AT.match(at) or not text or len(text) > 1000 or repeat not in ("", "daily"):
         return 400, {"error": "need kind task|meeting, at YYYY-MM-DDTHH:MM, text (1-1000 chars), repeat ''|daily"}
+    try:
+        dt.datetime.fromisoformat(at)  # the regex lets 2026-02-30 through
+    except ValueError:
+        return 400, {"error": f"{at} is not a real date and time"}
     if kind == "meeting":
         if not isinstance(attendees, list) or not attendees or not set(attendees) <= set(office.cfg.agents):
             return 400, {"error": "attendees must be a non-empty list of known agents"}

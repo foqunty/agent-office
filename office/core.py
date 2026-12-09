@@ -32,8 +32,11 @@ class Office:
 
     def run_agent(self, name: str, task: str, source: str = "trigger") -> str:
         """Run one agent directly (used by proactive triggers)."""
+        spec = self.cfg.agents.get(name)
+        if not spec or not spec.enabled:  # checked before a task row exists, so nothing is left 'running'
+            raise ValueError(f"agent {name!r} is unknown or disabled")
         task_id = self.memory.new_task(f"[{name}] {task}", source)
-        result = Agent(self.cfg.agents[name], self).run(task, task_id)
+        result = Agent(spec, self).run(task, task_id)
         status = "waiting_approval" if result.approvals else ("done" if result.ok else "partial")
         self.memory.finish_task(task_id, status, result.text, {"steps": [{"agent": name, "task": task}]})
         return result.text
@@ -55,11 +58,16 @@ class Office:
             out, status = f"error: {exc}", "failed"
         self.memory.decide_approval(approval_id, status, out)
         self.memory.step(row["task_id"], row["agent"], "approval", f"#{approval_id} {status} by user → {out[:300]}")
+        if row["task_id"]:
+            self.memory.settle_task(row["task_id"])
         return out
 
     def reject(self, approval_id: int) -> str:
         if not self.memory.claim_approval(approval_id, "rejected"):
             return f"approval #{approval_id} not found or already decided"
+        row = self.memory.approval(approval_id)
+        if row and row["task_id"]:
+            self.memory.settle_task(row["task_id"])
         return f"approval #{approval_id} rejected"
 
     # ---- health ----------------------------------------------------------------

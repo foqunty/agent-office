@@ -16,8 +16,13 @@ def deadline_countdown(ctx, deadline: str, hours_needed: float = 0):
         start = max(day.replace(hour=9), now) if day.date() == now.date() else day.replace(hour=9)
         stop = min(day.replace(hour=22), end)
         if stop > start:
-            busy = sum((min(e.get("dtend", e["dtstart"]), stop) - max(e["dtstart"], start)).total_seconds()
-                       for e in events() if e["dtstart"] < stop and e.get("dtend", e["dtstart"]) > start)
+            spans = sorted((max(e["dtstart"], start), min(e.get("dtend", e["dtstart"]), stop)) for e in events()
+                           if e["dtstart"] < stop and e.get("dtend", e["dtstart"]) > start)
+            busy, cur = 0.0, start  # merge overlapping meetings so shared time is counted once
+            for s, e in spans:
+                if e > cur:
+                    busy += (e - max(s, cur)).total_seconds()
+                    cur = e
             free += max(0, (stop - start).total_seconds() - busy) / 3600
         day = (day + dt.timedelta(days=1)).replace(hour=0)
     left = (end - now).total_seconds() / 3600
