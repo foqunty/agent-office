@@ -25,7 +25,7 @@ header h1 b{color:var(--accent);font-weight:650}
 .s-done{color:var(--accent)}.s-running{color:var(--info)}.s-waiting_approval,.s-needs_confirmation,.s-needs_info,.s-partial{color:var(--warn)}.s-error,.s-failed{color:var(--bad)}
 main{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(360px,1fr);gap:12px;padding:12px 18px 14px;min-height:0}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);min-height:0;display:flex;flex-direction:column;overflow:hidden}
-.panel h2{font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0;padding:11px 14px 8px;display:flex;align-items:center;gap:8px}
+.panel h2{font-size:13px;font-weight:600;color:var(--ink);margin:0;padding:11px 14px 8px;display:flex;align-items:center;gap:8px}
 .panel h2 svg{width:14px;height:14px;stroke:var(--muted)}
 #officeWrap{position:relative;flex:1;min-height:0;border-top:1px solid var(--line)}
 #office{width:100%;height:100%;display:block;cursor:grab}
@@ -328,7 +328,7 @@ function renderLinks() {
 }
 function renderSide() {
   const a = selected && byName(selected), st = L.steps.filter(s => s.agent === selected).slice(0, 4);
-  const card = a ? `<div style="display:flex;gap:10px;align-items:center;padding:6px 0"><img src="${avatarURL(a)}" width="40"><div><b>${esc(a.title)}</b> <span class="muted">· ${esc(a.department)}</span><br><span class="muted">${esc(a.active || "no model")}</span></div></div><div class="muted">${esc(a.role)}</div>`
+  const card = a ? `<div style="display:flex;gap:10px;align-items:center;padding:6px 0"><img src="${avatarURL(a)}" width="40" alt=""><div><b>${esc(a.title)}</b> <span class="muted">· ${esc(a.department)}</span><br><span class="muted">${esc(a.active || "no model")}</span></div></div><div class="muted">${esc(a.role)}</div>`
     + (st.length ? st.map(s => `<div class="muted" style="margin-top:4px">${new Date(s.ts * 1000).toLocaleTimeString()} · ${esc(s.kind)} · ${esc((s.detail || "").slice(0, 90))}</div>`).join("") : `<div class="muted" style="margin-top:4px">Idle.</div>`)
     : `<div class="muted">Click someone on the map or in the graph.</div>`;
   const appr = L.approvals.length ? L.approvals.map(p => `<div class="appr"><div><b>#${p.id}</b> ${esc(label(p.agent))} → <code>${esc(p.tool)}</code><br><span class="muted">${esc(String(p.args).slice(0, 120))}</span></div><div><button onclick="decide('approve',${p.id})">Approve</button> <button onclick="decide('reject',${p.id})">Reject</button></div></div>`).join("")
@@ -346,7 +346,7 @@ const hist = JSON.parse(localStorage.getItem("chat") || "[]");
 function renderChat() {
   $("#msgs").innerHTML = hist.slice(-40).map(m => {
     const a = byName(m.from);
-    return `<div class="msg ${m.from === "me" ? "me" : ""}">${a ? `<img src="${avatarURL(a)}">` : ""}<div class="b">${esc(m.text)}</div></div>`;
+    return `<div class="msg ${m.from === "me" ? "me" : ""}">${a ? `<img src="${avatarURL(a)}" alt="">` : ""}<div class="b">${esc(m.text)}</div></div>`;
   }).join("");
   $("#msgs").scrollTop = 1e9;
 }
@@ -363,7 +363,7 @@ $("#chatForm").onsubmit = async (e) => {
 };
 const pick = new Set(["secretary", "general_manager"]);
 function renderWho() {
-  $("#who").innerHTML = L.agents.map(a => `<label class="${pick.has(a.name) ? "sel" : ""}"><input type="checkbox" value="${a.name}" ${pick.has(a.name) ? "checked" : ""}><img src="${avatarURL(a)}">${esc(a.title)}</label>`).join("");
+  $("#who").innerHTML = L.agents.map(a => `<label class="${pick.has(a.name) ? "sel" : ""}"><input type="checkbox" value="${a.name}" ${pick.has(a.name) ? "checked" : ""}><img src="${avatarURL(a)}" alt="">${esc(a.title)}</label>`).join("");
   $("#who").querySelectorAll("input").forEach(i => i.onchange = () => { i.checked ? pick.add(i.value) : pick.delete(i.value); renderWho(); });
 }
 $("#all").onclick = () => { L.agents.forEach(a => pick.add(a.name)); renderWho(); };
