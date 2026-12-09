@@ -84,7 +84,7 @@ textarea{resize:vertical;min-height:58px;width:100%}
 <body>
 <header>
   <h1><span class="dot" aria-hidden="true"></span>Agent <b>Office</b></h1>
-  <span class="chip" id="clock">…</span>
+  <span class="chip" id="clock">…</span><span class="chip" id="conn" role="status" aria-live="polite">Connecting…</span>
   <span class="grow"></span>
   <span class="chip" id="budget">…</span>
 </header>
@@ -199,6 +199,7 @@ function liveMeeting() {
 const cv = $("#office"), ctx = cv.getContext("2d");
 let view = {x: 0, y: 0, z: 1}, layout = null, pos = {};
 const TW = 44, TH = 22;
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
 function iso(x, y, z = 0) { return [(x - y) * TW / 2 * view.z + view.x, ((x + y) * TH / 2 - z) * view.z + view.y]; }
 function buildLayout() {
   const depts = [...new Set(L.agents.filter(a => !["secretary", "general_manager"].includes(a.name)).map(a => a.department))].sort();
@@ -385,7 +386,7 @@ function draw() {
   const r = cv.getBoundingClientRect(), hour = new Date().getHours(), night = hour < 7 || hour >= 20;
   ctx.clearRect(0, 0, r.width, r.height);
   ctx.fillStyle = "#0E1628"; ctx.fillRect(0, 0, r.width, r.height);
-  const W = working(), meeting = liveMeeting(), t = performance.now() / 1000;
+  const W = working(), meeting = liveMeeting(), t = REDUCE.matches ? 0 : performance.now() / 1000;
   // floors: corridor first, then each room
   const B = [iso(0, 0), iso(layout.W, 0), iso(layout.W, layout.H), iso(0, layout.H)];
   poly(B.map(([x, y]) => [x, y + 10 * view.z]), "#070B14");                                   // building shadow
@@ -476,7 +477,7 @@ function draw() {
   ctx.textAlign = "left";
   const b = $("#banner");
   if (meeting) { b.style.display = "block"; b.textContent = `Meeting · ${meeting.attendees.length === L.agents.length ? "everyone" : meeting.attendees.map(label).join(", ")} · ${meeting.text}`.slice(0, 140); } else b.style.display = "none";
-  requestAnimationFrame(draw);
+  if (REDUCE.matches) setTimeout(() => requestAnimationFrame(draw), 2000); else requestAnimationFrame(draw);  // still picture, refreshed with the data
 }
 let hover = null;
 cv.addEventListener("mousemove", (e) => {
@@ -487,8 +488,26 @@ cv.addEventListener("mousemove", (e) => {
 cv.addEventListener("click", (e) => {
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   const hit = L.agents.find(a => a._xy && Math.abs(a._xy[0] - x) < a._xy[2] * 0.3 && Math.abs(a._xy[1] - y) < a._xy[2] * 0.6);
-  selected = hit ? hit.name : null; renderSide(); renderLinks();
+  if (hit) { selected = hit.name; renderSide(); renderLinks(); return; }
+  const a = (x - view.x) / (TW / 2 * view.z), b = (y - view.y) / (TH / 2 * view.z), gx = (a + b) / 2, gy = (b - a) / 2;  // inverse of iso() on the floor
+  const room = layout && layout.rooms.find(r => gx >= r.x && gx <= r.x + r.w && gy >= r.y && gy <= r.y + r.h);
+  if (room) openRoom(room.id);
 });
+function roomAgents(id) {
+  return L.agents.filter(a => id === "lobby" ? a.name === "secretary" : id === "gm" ? a.name === "general_manager" : id.startsWith("d:") && a.department === id.slice(2) && !["secretary", "general_manager"].includes(a.name));
+}
+function openRoom(id) {
+  const room = layout.rooms.find(r => r.id === id); if (!room) return;
+  const ags = roomAgents(id), names = new Set(ags.map(a => a.name)), W = working();
+  const rows = ags.map(a => { const w = W[a.name], wait = L.approvals.filter(p => p.agent === a.name).length;
+    const state = wait ? "waiting for approval" : w ? "working: " + (w.detail || "").slice(0, 70) : a.enabled === false ? "disabled" : "idle";
+    return `<div class="card"><div><b>${esc(a.title)}</b><br><span class="muted">${esc(state)}</span></div>${w && w.task_id ? `<button onclick="openTask(${w.task_id})">Open task</button>` : ""}</div>`; }).join("");
+  const outs = L.steps.filter(s => s.kind === "output" && names.has(s.agent)).map(s => { let o = {}; try { o = JSON.parse(s.detail); } catch (e) {} return `<div class="card"><div><b>${esc(o.type || "output")}</b> ${esc(o.subject || o.path || "")}</div>${s.task_id ? `<button onclick="openTask(${s.task_id})">Open</button>` : ""}</div>`; }).join("");
+  const ids = [...new Set(L.steps.filter(s => names.has(s.agent) && s.task_id).map(s => s.task_id))];
+  const tasks = L.tasks.filter(x => ids.includes(x.id)).map(x => `<div class="card"><div>#${x.id} ${esc(x.text)}<br><span class="badge s-${esc(x.status)}">${esc(x.status.replace("_", " "))}</span></div><button onclick="openTask(${x.id})">Open</button></div>`).join("");
+  $("#taskBox").innerHTML = `<b>${esc(room.name)}</b>${rows ? `<h3>People</h3>${rows}` : ""}<h3>Recent tasks</h3>${tasks || '<div class="muted">No recent tasks here.</div>'}${outs ? `<h3>Outputs</h3>${outs}` : ""}<div class="row"><button onclick="closeTask()">Close</button></div>`;
+  $("#taskModal").style.display = "flex";
+}
 let drag = null;
 cv.addEventListener("mousedown", (e) => { drag = [e.clientX - view.x, e.clientY - view.y]; });
 addEventListener("mouseup", () => { drag = null; });
@@ -526,12 +545,13 @@ function renderLinks() {
 }
 function renderSide() {
   const a = selected && byName(selected), st = L.steps.filter(s => s.agent === selected).slice(0, 4);
+  const cur = selected && working()[selected];  // the task this agent is on right now, from its start/end steps
   const card = a ? `<div style="display:flex;gap:10px;align-items:center;padding:6px 0"><img src="${avatarURL(a)}" width="40" alt=""><div><b>${esc(a.title)}</b> <span class="muted">· ${esc(a.department)}</span><br><span class="muted">${esc(a.active || "no model")}</span></div></div><div class="muted">${esc(a.role)}</div>`
     + (st.length ? st.map(s => `<div class="muted" style="margin-top:4px">${new Date(s.ts * 1000).toLocaleTimeString()} · ${esc(s.kind)} · ${esc((s.detail || "").slice(0, 90))}</div>`).join("") : `<div class="muted" style="margin-top:4px">Idle.</div>`)
     : `<div class="muted">Click someone on the map or in the graph.</div>`;
-  const appr = L.approvals.length ? L.approvals.map(p => `<div class="appr"><div><b>#${p.id}</b> ${esc(label(p.agent))} → <code>${esc(p.tool)}</code><br><span class="muted">${esc(String(p.args).slice(0, 120))}</span></div><div><button onclick="decide('approve',${p.id})">Approve</button> <button onclick="decide('reject',${p.id})">Reject</button></div></div>`).join("") + (L.decided || []).map(p => `<div class="appr"><div><b>#${p.id}</b> ${esc(label(p.agent))} → <code>${esc(p.tool)}</code><br><span class="muted">${esc(String(p.result || "").slice(0, 100))}</span></div><span class="badge s-${p.status === "approved" ? "done" : p.status === "running" ? "running" : "failed"}">${esc(p.status)}</span></div>`).join("")
+  const appr = L.approvals.length ? L.approvals.map(p => `<div class="appr"><div><b>#${p.id}</b> ${esc(label(p.agent))} → <code>${esc(p.tool)}</code><pre style="white-space:pre-wrap;max-height:120px;overflow:auto;margin:4px 0;font-size:12px">${esc(String(p.args))}</pre></div><div><button onclick="decide('approve',${p.id})">Approve</button> <button onclick="decide('reject',${p.id})">Reject</button></div></div>`).join("") + (L.decided || []).map(p => `<div class="appr"><div><b>#${p.id}</b> ${esc(label(p.agent))} → <code>${esc(p.tool)}</code><br><span class="muted">${esc(String(p.result || "").slice(0, 100))}</span></div><span class="badge s-${p.status === "approved" ? "done" : p.status === "running" ? "running" : "failed"}">${esc(p.status)}</span></div>`).join("")
     : `<div class="muted">No approvals waiting.</div>`;
-  $("#side").innerHTML = card + `<h2 style="padding:10px 0 4px">Waiting for your approval</h2>` + appr;
+  $("#side").innerHTML = card + (cur && cur.task_id ? `<button style="margin-top:6px" onclick="openTask(${cur.task_id})">Open current task #${cur.task_id}</button>` : "") + `<h2 style="padding:10px 0 4px">Waiting for your approval</h2>` + appr;
 }
 async function decide(kind, id) { await fetch(`/api/${kind}/${id}`, {method: "POST"}); load(); }
 
@@ -636,12 +656,15 @@ function closeTask() { $("#taskModal").style.display = "none"; }
 $("#taskModal").addEventListener("click", (e) => { if (e.target.id === "taskModal") closeTask(); });
 addEventListener("keydown", (e) => { if (e.key === "Escape") closeTask(); });
 
+let lastOk = 0;
 async function load() {
-  try { L = await fetch("/api/live").then(r => r.json()); } catch (e) { return; }
+  try { L = await fetch("/api/live").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  catch (e) { $("#conn").textContent = `Offline · last update ${lastOk ? new Date(lastOk).toLocaleTimeString() : "never"} · retrying`; $("#conn").style.color = "var(--bad, #f87171)"; return; }
+  lastOk = Date.now(); $("#conn").textContent = "Live"; $("#conn").style.color = "";
   const sig = L.agents.map(a => a.name + a.department).join();
   if (!layout || layout.sig !== sig) { buildLayout(); fit(); renderWho(); }
   const b = L.budget; $("#budget").textContent = `This month $${b.spent_this_month_usd.toFixed(4)} / $${b.monthly_budget_usd} · ${b.mode}`;
-  $("#legend").innerHTML = [...new Set(L.agents.map(a => a.department))].map(d => `<span class="chip"><i style="background:${deptColor(d)}"></i>${esc(d)}</span>`).join("");
+  $("#legend").innerHTML = layout.rooms.filter(r => r.dept || r.id === "lobby" || r.id === "gm").map(r => `<button class="chip" onclick="openRoom('${esc(r.id)}')" aria-label="Open ${esc(r.name)}"><i style="background:${deptColor(r.dept || "Front desk")}"></i>${esc(r.dept || r.name.split(" ·")[0])}</button>`).join("");
   const seen = JSON.parse(localStorage.getItem("seenReminders") || "[]");  // each reminder pops up once
   for (const s of L.steps.filter(s => s.kind === "reminder" && !seen.includes(s.id) && now() - s.ts < 3600)) {
     seen.push(s.id); const d = document.createElement("div"); d.textContent = "Reminder: " + s.detail;

@@ -802,7 +802,7 @@ def test_today_lists_put_each_item_where_it_needs_you(office, tmp_path, monkeypa
 def test_change_impact_finds_old_value_and_proposes_new_line():
     from office.tools import REGISTRY
     import json
-    out = json.loads(REGISTRY["impact_scan"].run(None, {"old": "3 days", "new": "5 days"}))
+    out = REGISTRY["impact_scan"].fn(None, "3 days", "5 days")
     files = {h["file"] for h in out["hits"]}
     assert any("shipping.md" in f for f in files) and any("reply_templates.md" in f for f in files)
     assert all("13 days" not in h["now"] or "5 days" not in h["proposed"] for h in out["hits"])
