@@ -5,62 +5,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agent Office · live</title>
 <style>
-:root{--bg:#f4efe6;--ink:#2b2a33;--muted:#7a7686;--card:#fffdf8;--line:#e6dfd2;--accent:#e2725b;--accent2:#3f8f7f;--r:14px}
+:root{--bg:#0B1220;--card:#111A2E;--card2:#162036;--ink:#F8FAFC;--muted:#94A3B8;--line:#24324A;--accent:#22C55E;--on-accent:#0B1220;--warn:#F59E0B;--bad:#EF4444;--info:#38BDF8;--r:12px;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:grid;grid-template-rows:auto auto 1fr;overflow:hidden}
-header{display:flex;align-items:center;gap:16px;padding:10px 18px}
-header h1{font-size:18px;margin:0;letter-spacing:.2px}
-header h1 b{color:var(--accent)}
-.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted);white-space:nowrap}
+body{margin:0;font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:grid;grid-template-rows:auto auto 1fr;overflow:hidden;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}
+header h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.1px;display:flex;align-items:center;gap:8px}
+header h1 b{color:var(--accent);font-weight:650}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px #22C55E22;animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px #22C55E00}}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--muted);white-space:nowrap}
 .grow{flex:1}
-#flow{display:flex;gap:8px;overflow-x:auto;padding:0 18px 10px;scrollbar-width:thin}
-.task{flex:0 0 auto;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;cursor:pointer}
-.task.live{border-color:var(--accent);box-shadow:0 0 0 3px #e2725b22}
+#flow{display:flex;gap:8px;overflow-x:auto;padding:10px 18px;scrollbar-width:thin;border-bottom:1px solid var(--line)}
+.task{flex:0 0 auto;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;cursor:pointer;transition:border-color .2s var(--ease),transform .2s var(--ease)}
+.task:hover{border-color:#3A4A66;transform:translateY(-1px)}
+.task.live{border-color:var(--accent)}
 .task .t{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.task .p{font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-main{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(340px,1fr);gap:12px;padding:0 18px 14px;min-height:0}
+.task .p{font-size:11.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:6px;align-items:center}
+.badge{font-size:10.5px;font-weight:600;border-radius:6px;padding:1px 6px;border:1px solid currentColor;text-transform:uppercase;letter-spacing:.4px}
+.s-done{color:var(--accent)}.s-running{color:var(--info)}.s-waiting_approval,.s-needs_confirmation,.s-needs_info,.s-partial{color:var(--warn)}.s-error,.s-failed{color:var(--bad)}
+main{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(360px,1fr);gap:12px;padding:12px 18px 14px;min-height:0}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);min-height:0;display:flex;flex-direction:column;overflow:hidden}
-.panel h2{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin:0;padding:10px 14px 6px}
-#officeWrap{position:relative;flex:1;min-height:0}
+.panel h2{font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0;padding:11px 14px 8px;display:flex;align-items:center;gap:8px}
+.panel h2 svg{width:14px;height:14px;stroke:var(--muted)}
+#officeWrap{position:relative;flex:1;min-height:0;border-top:1px solid var(--line)}
 #office{width:100%;height:100%;display:block;cursor:grab}
-#legend{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:70%}
-#banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:none;background:#2b2a33;color:#fff;border-radius:999px;padding:6px 14px;font-size:12px}
+#office:active{cursor:grabbing}
+#legend{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:75%}
+#legend .chip{display:flex;align-items:center;gap:6px;background:#111A2Ecc;backdrop-filter:blur(4px)}
+#legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+#banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:none;background:#0B1220e6;border:1px solid var(--accent);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:12px;max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .right{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1.15fr);gap:12px;min-height:0}
-#links{flex:1;min-height:0}
-#side{padding:0 14px 10px;font-size:12px;overflow:auto;max-height:42%}
-.appr{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px dashed var(--line)}
-button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer}
-button.main{background:var(--accent);border-color:var(--accent);color:#fff}
-button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.tabs{display:flex;gap:4px;padding:8px 10px 0}
-.tabs button{border-radius:10px 10px 0 0;border-bottom:none;font-size:12px}
-.pane{display:none;flex:1;min-height:0;flex-direction:column;padding:10px 12px;gap:8px;overflow:auto;border-top:1px solid var(--line)}
+#links{flex:1;min-height:0;border-top:1px solid var(--line)}
+#side{padding:4px 14px 10px;font-size:12.5px;overflow:auto;max-height:44%;border-top:1px solid var(--line)}
+.appr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+button{font:inherit;font-size:13px;color:var(--ink);border:1px solid var(--line);background:var(--card2);border-radius:9px;padding:7px 12px;cursor:pointer;min-height:36px;transition:background .15s var(--ease),border-color .15s var(--ease),transform .1s}
+button:hover{border-color:#3A4A66;background:#1B2742}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.task:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+button.main:hover{background:#2FD46A}
+button.on{background:#22C55E1f;border-color:var(--accent);color:var(--accent)}
+.tabs{display:flex;gap:2px;padding:8px 10px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:none;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--muted);font-size:12.5px;min-height:34px}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent);background:none}
+.pane{display:none;flex:1;min-height:0;flex-direction:column;padding:10px 12px;gap:10px;overflow:auto}
 .pane.on{display:flex}
-#msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:60px}
+#msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:60px}
 .msg{display:flex;gap:8px;align-items:flex-start}
 .msg img{width:28px;height:28px;flex:0 0 28px}
-.msg .b{background:#f3eee4;border-radius:12px;padding:7px 10px;white-space:pre-wrap;max-width:85%}
-.msg.me{flex-direction:row-reverse}.msg.me .b{background:var(--ink);color:#fff}
+.msg .b{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 11px;white-space:pre-wrap;max-width:85%;font-size:13px}
+.msg.me{flex-direction:row-reverse}.msg.me .b{background:#22C55E1a;border-color:#22C55E55}
 .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-input,textarea,select{font:inherit;border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:#fff;color:var(--ink)}
-textarea{resize:vertical;min-height:54px;width:100%}
+label.f{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+input,textarea,select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--bg);color:var(--ink);min-height:36px;color-scheme:dark}
+textarea{resize:vertical;min-height:58px;width:100%}
 .who{display:flex;flex-wrap:wrap;gap:6px}
-.who label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:2px 8px 2px 2px;font-size:12px;cursor:pointer}
-.who label.sel{background:#2b2a33;color:#fff}
-.who img{width:20px;height:20px}
-.who input{display:none}
-.job{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 0;border-top:1px dashed var(--line)}
+.who label{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:2px 9px 2px 2px;font-size:12px;cursor:pointer;transition:border-color .15s,background .15s}
+.who label.sel{background:#22C55E1f;border-color:var(--accent)}
+.who img{width:22px;height:22px}
+.who input{position:absolute;opacity:0;width:1px;height:1px}
+.job{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:8px 0;border-top:1px solid var(--line)}
 .muted{color:var(--muted)}
 #wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
-#poster{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:9}
-#poster .card{background:var(--card);border-radius:20px;padding:18px;text-align:center}
+#poster{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}
+#poster .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}
 #poster svg .draw{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 2.4s ease forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:900px){body{overflow:auto;height:auto}main{grid-template-columns:1fr}#officeWrap{height:60vh}.right{grid-template-rows:auto auto}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Agent <b>Office</b> · live</h1>
+  <h1><span class="dot" aria-hidden="true"></span>Agent <b>Office</b></h1>
   <span class="chip" id="clock">…</span>
   <span class="grow"></span>
   <span class="chip" id="budget">…</span>
@@ -68,37 +85,37 @@ textarea{resize:vertical;min-height:54px;width:100%}
 <div id="flow"><span class="muted">No tasks yet. Ask the secretary in the chat.</span></div>
 <main>
   <section class="panel">
-    <h2>Office · live</h2>
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>Office · live</h2>
     <div id="officeWrap"><canvas id="office"></canvas><div id="banner"></div><div id="legend"></div></div>
   </section>
   <div class="right">
     <section class="panel">
-      <h2>Connections</h2>
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M8.6 7.4l6.8 9.2M9 6h6"/></svg>Connections</h2>
       <svg id="links" viewBox="0 0 400 260"></svg>
       <div id="side"></div>
     </section>
     <section class="panel">
       <div class="tabs">
-        <button data-tab="chat" class="on">Chat</button><button data-tab="meet">Meeting</button>
+        <button data-tab="chat" class="on" aria-label="Chat">Chat</button><button data-tab="meet">Meeting</button>
         <button data-tab="auto">Auto task</button><button data-tab="wallp">Welcome wall</button>
       </div>
       <div class="pane on" id="chat">
         <div class="row"><button data-to="secretary" class="on">Secretary</button><button data-to="general_manager">General manager</button>
           <span class="muted" id="chatHint">plans the work and hands it to the agents</span></div>
         <div id="msgs"></div>
-        <form id="chatForm" class="row"><input id="chatText" class="grow" maxlength="2000" placeholder="e.g. Before Thursday's meeting, summarize Emma's last 3 mails and tell the team if it moves" autocomplete="off"><button class="main">Send</button></form>
+        <form id="chatForm" class="row"><input id="chatText" class="grow" aria-label="Message" maxlength="2000" placeholder="e.g. Before Thursday's meeting, summarize Emma's last 3 mails and tell the team if it moves" autocomplete="off"><button class="main">Send</button></form>
       </div>
       <div class="pane" id="meet">
-        <div class="row"><input type="datetime-local" id="meetAt"><span class="muted">everyone walks to the meeting room</span></div>
-        <textarea id="meetText" maxlength="1000" placeholder="What should we do better? e.g. Keep replies under 5 sentences and flag deadlines first."></textarea>
+        <div class="row"><input type="datetime-local" id="meetAt" aria-label="Meeting time"><span class="muted">everyone walks to the meeting room</span></div>
+        <textarea id="meetText" aria-label="Meeting note" maxlength="1000" placeholder="What should we do better? e.g. Keep replies under 5 sentences and flag deadlines first."></textarea>
         <div class="row"><button type="button" id="all">Everyone</button><button type="button" id="leads">GM + Secretary</button><button type="button" id="none">Clear</button></div>
         <div class="who" id="who"></div>
         <div class="row"><button class="main" id="meetBtn">Schedule meeting</button><span id="meetMsg" class="muted"></span></div>
         <div id="meetList"></div>
       </div>
       <div class="pane" id="auto">
-        <div class="row"><input type="datetime-local" id="autoAt"><select id="autoRepeat"><option value="">once</option><option value="daily">every day</option></select></div>
-        <textarea id="autoText" maxlength="1000" placeholder="e.g. Summarize today's mails and list tomorrow's meetings."></textarea>
+        <div class="row"><input type="datetime-local" id="autoAt" aria-label="Run at"><select id="autoRepeat" aria-label="Repeat"><option value="">once</option><option value="daily">every day</option></select></div>
+        <textarea id="autoText" aria-label="Auto task" maxlength="1000" placeholder="e.g. Summarize today's mails and list tomorrow's meetings."></textarea>
         <div class="row"><button class="main" id="autoBtn">Add auto task</button><span id="autoMsg" class="muted">runs through the secretary, approvals still apply</span></div>
         <div id="autoList"></div>
       </div>
@@ -118,7 +135,7 @@ let selected = null, chatTo = "secretary";
 
 // ---- avatars: one deterministic SVG per agent (no external service) ----------------------------
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-const PAL = ["#e2725b", "#3f8f7f", "#5b7be2", "#d9a441", "#9b6fd1", "#d36b9a", "#5aa0c8", "#7aa35a"];
+const PAL = ["#22C55E", "#38BDF8", "#F59E0B", "#F472B6", "#A3E635", "#FB7185", "#2DD4BF", "#FACC15"];
 const deptColor = (d) => PAL[hash(d || "x") % PAL.length];
 const SKIN = ["#f5d2b8", "#e8b896", "#c98e64", "#9a643f", "#6e4529"], HAIR = ["#2b2a33", "#6b4226", "#c9a35b", "#a8432f", "#8c8c96", "#3d5a80"];
 const avCache = {};
@@ -129,12 +146,12 @@ function avatarSVG(a) {
     `<circle cx="32" cy="14" r="9" fill="${hair}"/><path d="M15 23c1-8 7-11 17-11s16 3 17 11c-5-4-10-5-17-5s-12 1-17 5z" fill="${hair}"/>`,
     `<path d="M16 21c2-9 8-12 16-12s14 3 16 12z" fill="${hair}"/>`][st];
   const glasses = (h >> 9) % 3 === 0 ? `<g fill="none" stroke="#2b2a33" stroke-width="1.6"><circle cx="26" cy="27" r="4"/><circle cx="38" cy="27" r="4"/><path d="M30 27h4"/></g>` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#fffdf8" stroke="${shirt}" stroke-width="2"/>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#1B2742" stroke="${shirt}" stroke-width="2.5"/>`
     + `<path d="M12 60c2-12 10-17 20-17s18 5 20 17z" fill="${shirt}"/><rect x="28" y="38" width="8" height="7" fill="${skin}"/>`
     + `<ellipse cx="32" cy="27" rx="15" ry="16" fill="${skin}"/>${hairs}`
     + `<circle cx="26" cy="28" r="1.8" fill="#2b2a33"/><circle cx="38" cy="28" r="1.8" fill="#2b2a33"/>${glasses}`
     + `<path d="M27 35c3 3 7 3 10 0" stroke="#2b2a33" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
-    + `<circle cx="51" cy="51" r="9" fill="#2b2a33"/><text x="51" y="55" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#fff">${esc((a.title || a.name)[0].toUpperCase())}</text></svg>`;
+    + `<circle cx="51" cy="51" r="9" fill="#0B1220" stroke="${shirt}" stroke-width="1.5"/><text x="51" y="55" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#fff">${esc((a.title || a.name)[0].toUpperCase())}</text></svg>`;
 }
 const avatarURL = (a) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(avatarSVG(a));
 function avatarImg(a) {
@@ -172,11 +189,11 @@ const TW = 44, TH = 22;
 function iso(x, y, z = 0) { return [(x - y) * TW / 2 * view.z + view.x, ((x + y) * TH / 2 - z) * view.z + view.y]; }
 function buildLayout() {
   const depts = [...new Set(L.agents.filter(a => !["secretary", "general_manager"].includes(a.name)).map(a => a.department))].sort();
-  const rooms = [{id: "lobby", name: "Lobby · welcome wall", x: 0, y: 0, w: 7, h: 6, c: "#f0d9b5"},
-    {id: "gm", name: "General manager", x: 7, y: 0, w: 6, h: 6, c: "#d8cfe8"},
-    {id: "meet", name: "Meeting room", x: 13, y: 0, w: 8, h: 6, c: "#cfe3dc"}];
+  const rooms = [{id: "lobby", name: "Lobby · welcome wall", x: 0, y: 0, w: 7, h: 6, c: "#1C2740"},
+    {id: "gm", name: "General manager", x: 7, y: 0, w: 6, h: 6, c: "#1A2A3A"},
+    {id: "meet", name: "Meeting room", x: 13, y: 0, w: 8, h: 6, c: "#14302A"}];
   const cols = 3, RW = 7, RH = 5;
-  depts.forEach((d, i) => rooms.push({id: "d:" + d, name: d, x: (i % cols) * RW, y: 6.6 + Math.floor(i / cols) * (RH + 0.6), w: RW, h: RH, c: deptColor(d) + "33", dept: d}));
+  depts.forEach((d, i) => rooms.push({id: "d:" + d, name: d, x: (i % cols) * RW, y: 6.6 + Math.floor(i / cols) * (RH + 0.6), w: RW, h: RH, c: deptColor(d) + "1f", dept: d}));
   const seats = {secretary: [3.4, 3.8], general_manager: [10, 3.4]};
   for (const r of rooms.filter(r => r.dept)) {
     L.agents.filter(a => a.department === r.dept && !seats[a.name]).forEach((a, k) => { seats[a.name] = [r.x + 1.4 + (k % 3) * 2.2, r.y + 1.6 + Math.floor(k / 3) * 2.2]; });
@@ -213,51 +230,55 @@ function draw() {
   const r = cv.getBoundingClientRect(), hour = new Date().getHours(), night = hour < 7 || hour >= 20;
   ctx.clearRect(0, 0, r.width, r.height);
   const g = ctx.createLinearGradient(0, 0, 0, r.height);
-  g.addColorStop(0, night ? "#2e3350" : "#fbf6ec"); g.addColorStop(1, night ? "#1d2033" : "#efe6d6");
+  g.addColorStop(0, night ? "#070C17" : "#0E1628"); g.addColorStop(1, night ? "#0B1220" : "#111A2E");
   ctx.fillStyle = g; ctx.fillRect(0, 0, r.width, r.height);
   const W = working(), meeting = liveMeeting(), t = performance.now() / 1000;
   for (const rm of layout.rooms) {
-    poly([iso(rm.x, rm.y), iso(rm.x + rm.w, rm.y), iso(rm.x + rm.w, rm.y + rm.h), iso(rm.x, rm.y + rm.h)], rm.c.length > 7 ? rm.c : rm.c, "#00000014");
-    poly([iso(rm.x, rm.y, 0), iso(rm.x + rm.w, rm.y, 0), iso(rm.x + rm.w, rm.y, 26), iso(rm.x, rm.y, 26)], night ? "#3b4063" : "#fffaf0", "#0000001a");
-    poly([iso(rm.x, rm.y, 0), iso(rm.x, rm.y + rm.h, 0), iso(rm.x, rm.y + rm.h, 26), iso(rm.x, rm.y, 26)], night ? "#33385a" : "#f6eedd", "#0000001a");
-    const [lx, ly] = iso(rm.x + 0.3, rm.y + rm.h - 0.3);
-    ctx.fillStyle = night ? "#cfd3ef" : "#7a7686"; ctx.font = `${Math.max(9, 11 * view.z)}px system-ui`; ctx.fillText(rm.name, lx, ly);
+    poly([iso(rm.x, rm.y), iso(rm.x + rm.w, rm.y), iso(rm.x + rm.w, rm.y + rm.h), iso(rm.x, rm.y + rm.h)], "#121B30", "#2A3A57");
+    poly([iso(rm.x, rm.y), iso(rm.x + rm.w, rm.y), iso(rm.x + rm.w, rm.y + rm.h), iso(rm.x, rm.y + rm.h)], rm.c);
+    poly([iso(rm.x, rm.y, 0), iso(rm.x + rm.w, rm.y, 0), iso(rm.x + rm.w, rm.y, 26), iso(rm.x, rm.y, 26)], "#1E2A44", "#2A3A57");
+    poly([iso(rm.x, rm.y, 0), iso(rm.x, rm.y + rm.h, 0), iso(rm.x, rm.y + rm.h, 26), iso(rm.x, rm.y, 26)], "#18233A", "#2A3A57");
+    if (rm.dept) { ctx.strokeStyle = deptColor(rm.dept) + "aa"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(...iso(rm.x, rm.y + rm.h)); ctx.lineTo(...iso(rm.x + rm.w, rm.y + rm.h)); ctx.stroke(); ctx.lineWidth = 1; }
   }
-  box(15.4, 2.2, 3.2, 1.6, 10, "#b98b5e", "#9c7048");       // meeting table
-  box(2.6, 2.8, 1.8, 0.8, 9, "#e9d6b4", "#c9b08a");         // reception desk
-  box(9.2, 2.4, 1.8, 0.8, 9, "#cdb9e6", "#a993c9");         // GM desk
+  for (const rm of layout.rooms) {  // labels after every wall, so no wall hides them
+    const [lx, ly] = iso(rm.x + 0.4, rm.y + rm.h - 0.2);
+    ctx.fillStyle = rm.dept ? deptColor(rm.dept) : "#94A3B8"; ctx.font = `600 ${Math.max(9, 11 * view.z)}px system-ui`; ctx.fillText(rm.name.toUpperCase(), lx, ly);
+  }
+  box(15.4, 2.2, 3.2, 1.6, 10, "#2D4A43", "#22382F");       // meeting table
+  box(2.6, 2.8, 1.8, 0.8, 9, "#2B3A57", "#1F2B44");         // reception desk
+  box(9.2, 2.4, 1.8, 0.8, 9, "#2B3A57", "#1F2B44");         // GM desk
   L.wall.forEach((p, i) => {                                  // posters on the lobby wall
     const [px, py] = iso(0.6 + i * 1.1, 0, 20), s = 18 * view.z, a = byName(p.name);
-    ctx.fillStyle = "#fff"; ctx.fillRect(px - s / 2, py - s, s, s * 1.2); ctx.strokeStyle = "#e2725b"; ctx.strokeRect(px - s / 2, py - s, s, s * 1.2);
+    ctx.fillStyle = "#1B2742"; ctx.fillRect(px - s / 2, py - s, s, s * 1.2); ctx.strokeStyle = "#22C55E"; ctx.strokeRect(px - s / 2, py - s, s, s * 1.2);
     if (a) ctx.drawImage(avatarImg(a), px - s * 0.4, py - s * 0.9, s * 0.8, s * 0.8);
   });
   for (const a of L.agents) {
     const target = seatOf(a.name, meeting); pos[a.name] = pos[a.name] || target.slice();
     const p = pos[a.name]; p[0] += (target[0] - p[0]) * 0.04; p[1] += (target[1] - p[1]) * 0.04;
     if (layout.seats[a.name] && !meeting?.attendees.includes(a.name) && !["secretary", "general_manager"].includes(a.name))
-      box(target[0] - 0.4, target[1] + 0.25, 0.9, 0.5, 7, W[a.name] ? "#fff3c4" : "#efe7d8", "#cfc4b0");
+      box(target[0] - 0.4, target[1] + 0.25, 0.9, 0.5, 7, W[a.name] ? "#22C55E" : "#2B3A57", "#1F2B44");
   }
   const sprites = L.agents.map(a => ({a, xy: iso(pos[a.name][0], pos[a.name][1], 0)})).sort((u, v) => u.xy[1] - v.xy[1]);
   for (const e of edges(FRESH)) {                             // envelopes travel along live delegations
     const f = pos[e.from], to = pos[e.to]; if (!f || !to) continue;
     const A = iso(f[0], f[1], 30), B = iso(to[0], to[1], 30), k = (t * 0.6 + e.ts) % 1;
-    ctx.strokeStyle = "#e2725b55"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = "#22C55E66"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.stroke(); ctx.setLineDash([]);
     const x = A[0] + (B[0] - A[0]) * k, y = A[1] + (B[1] - A[1]) * k - Math.sin(k * Math.PI) * 18 * view.z;
-    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#e2725b"; ctx.fillRect(x - 6, y - 4, 12, 8); ctx.strokeRect(x - 6, y - 4, 12, 8);
+    ctx.fillStyle = "#0B1220"; ctx.strokeStyle = "#22C55E"; ctx.fillRect(x - 6, y - 4, 12, 8); ctx.strokeRect(x - 6, y - 4, 12, 8);
     ctx.beginPath(); ctx.moveTo(x - 6, y - 4); ctx.lineTo(x, y + 1); ctx.lineTo(x + 6, y - 4); ctx.stroke();
   }
   for (const {a, xy} of sprites) {
     const s = 30 * Math.max(view.z, 0.7), bob = W[a.name] ? Math.sin(t * 6) * 1.5 : 0, [x, y] = [xy[0], xy[1] - s * 0.9 + bob];
-    if (W[a.name]) { ctx.beginPath(); ctx.ellipse(xy[0], xy[1], s * 0.6 + Math.sin(t * 4) * 2, s * 0.25, 0, 0, 7); ctx.fillStyle = "#e2725b44"; ctx.fill(); }
+    if (W[a.name]) { ctx.beginPath(); ctx.ellipse(xy[0], xy[1], s * 0.6 + Math.sin(t * 4) * 2, s * 0.25, 0, 0, 7); ctx.fillStyle = "#22C55E33"; ctx.fill(); }
     ctx.drawImage(avatarImg(a), x - s / 2, y - s / 2, s, s);
-    if (selected === a.name) { ctx.strokeStyle = "#2b2a33"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, s / 2 + 3, 0, 7); ctx.stroke(); ctx.lineWidth = 1; }
+    if (selected === a.name) { ctx.strokeStyle = "#F8FAFC"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, s / 2 + 3, 0, 7); ctx.stroke(); ctx.lineWidth = 1; }
     ctx.font = `600 ${Math.max(9, 10 * view.z)}px system-ui`; ctx.textAlign = "center";
-    if (!meeting?.attendees.includes(a.name)) { ctx.fillStyle = night ? "#e8e9f7" : "#2b2a33"; ctx.fillText(a.title, x, y + s / 2 + 11); }
+    if (!meeting?.attendees.includes(a.name)) { ctx.fillStyle = "#E2E8F0"; ctx.fillText(a.title, x, y + s / 2 + 11); }
     if (W[a.name]) {
       const txt = (W[a.name].kind + ": " + (W[a.name].detail || "")).replace(/\s+/g, " ").slice(0, 38) + "…";
       const tw = ctx.measureText(txt).width + 14, bx = x - tw / 2, by = y - s / 2 - 26;
-      ctx.fillStyle = "#2b2a33"; ctx.beginPath(); ctx.roundRect(bx, by, tw, 18, 9); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.fillText(txt, x, by + 13);
+      ctx.fillStyle = "#0B1220"; ctx.strokeStyle = "#22C55E"; ctx.beginPath(); ctx.roundRect(bx, by, tw, 18, 9); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#E2E8F0"; ctx.fillText(txt, x, by + 13);
     }
     ctx.textAlign = "left"; a._xy = [x, y, s];
   }
@@ -288,7 +309,7 @@ function renderFlow() {
   $("#flow").innerHTML = L.tasks.map(t => {
     const live = !t.status || t.status === "running";
     return `<div class="task ${live ? "live" : ""}" title="${esc(t.text)}"><div class="t">#${t.id} ${esc(t.text)}</div>`
-      + `<div class="p">${esc((path[t.id] || []).map(label).join(" → ") || t.source)} · ${esc(t.status || "running")}</div></div>`;
+      + `<div class="p"><span class="badge s-${esc(t.status || "running")}">${esc((t.status || "running").replace("_", " "))}</span>${esc((path[t.id] || []).map(label).join(" → ") || t.source)}</div></div>`;
   }).join("");
 }
 
@@ -299,10 +320,10 @@ function renderLinks() {
   P.secretary = [140, 130]; P.general_manager = [260, 130];
   ring.forEach((a, i) => { const ang = (i / ring.length) * Math.PI * 2 - Math.PI / 2; P[a.name] = [200 + Math.cos(ang) * 175, 130 + Math.sin(ang) * 105]; });
   const live = edges(120), lines = [];
-  for (const a of A) if (a.reports_to && P[a.reports_to] && a.name !== a.reports_to) lines.push(`<line x1="${P[a.name][0]}" y1="${P[a.name][1]}" x2="${P[a.reports_to][0]}" y2="${P[a.reports_to][1]}" stroke="#e6dfd2"/>`);
-  for (const e of live) if (P[e.from] && P[e.to]) lines.push(`<line x1="${P[e.from][0]}" y1="${P[e.from][1]}" x2="${P[e.to][0]}" y2="${P[e.to][1]}" stroke="#e2725b" stroke-width="2.5" stroke-dasharray="6 4"><animate attributeName="stroke-dashoffset" from="20" to="0" dur="0.8s" repeatCount="indefinite"/></line>`);
+  for (const a of A) if (a.reports_to && P[a.reports_to] && a.name !== a.reports_to) lines.push(`<line x1="${P[a.name][0]}" y1="${P[a.name][1]}" x2="${P[a.reports_to][0]}" y2="${P[a.reports_to][1]}" stroke="#2A3A57"/>`);
+  for (const e of live) if (P[e.from] && P[e.to]) lines.push(`<line x1="${P[e.from][0]}" y1="${P[e.from][1]}" x2="${P[e.to][0]}" y2="${P[e.to][1]}" stroke="#22C55E" stroke-width="2.5" stroke-dasharray="6 4"><animate attributeName="stroke-dashoffset" from="20" to="0" dur="0.8s" repeatCount="indefinite"/></line>`);
   const nodes = A.map(a => { const [x, y] = P[a.name], s = ["secretary", "general_manager"].includes(a.name) ? 34 : 24, hl = selected === a.name;
-    return `<g style="cursor:pointer" onclick="selected='${a.name}';renderSide();renderLinks()"><image href="${avatarURL(a)}" x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}"/>${hl ? `<circle cx="${x}" cy="${y}" r="${s / 2 + 3}" fill="none" stroke="#2b2a33" stroke-width="2"/>` : ""}<title>${esc(a.title)} · ${esc(a.active || "no model")}</title></g>`; });
+    return `<g style="cursor:pointer" onclick="selected='${a.name}';renderSide();renderLinks()"><image href="${avatarURL(a)}" x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}"/>${hl ? `<circle cx="${x}" cy="${y}" r="${s / 2 + 3}" fill="none" stroke="#F8FAFC" stroke-width="2"/>` : ""}<title>${esc(a.title)} · ${esc(a.active || "no model")}</title></g>`; });
   $("#links").innerHTML = lines.join("") + nodes.join("");
 }
 function renderSide() {
@@ -366,11 +387,11 @@ function renderJobs() {
 }
 function posterSVG(a, ts) {
   const c = deptColor(a.department), dots = Array.from({length: 22}, (_, i) => { const h = hash(a.name + i); return `<circle cx="${20 + h % 220}" cy="${18 + (h >> 8) % 60}" r="${2 + h % 3}" fill="${PAL[h % 8]}"/>`; }).join("");
-  return `<svg viewBox="0 0 260 300" width="240"><rect x="6" y="6" width="248" height="288" rx="16" fill="#fffdf8" stroke="${c}" stroke-width="4" class="draw"/>${dots}`
+  return `<svg viewBox="0 0 260 300" width="240"><rect x="6" y="6" width="248" height="288" rx="16" fill="#111A2E" stroke="${c}" stroke-width="4" class="draw"/>${dots}`
     + `<image href="${avatarURL(a)}" x="70" y="70" width="120" height="120"/>`
-    + `<text x="130" y="225" font-size="22" font-family="system-ui" text-anchor="middle" fill="#2b2a33">Welcome,</text>`
+    + `<text x="130" y="225" font-size="22" font-family="system-ui" text-anchor="middle" fill="#F8FAFC">Welcome,</text>`
     + `<text x="130" y="254" font-size="20" font-weight="700" font-family="system-ui" text-anchor="middle" fill="${c}">${esc(a.title)}</text>`
-    + `<text x="130" y="278" font-size="11" font-family="system-ui" text-anchor="middle" fill="#7a7686">${esc(a.department)} · ${new Date(ts * 1000).toLocaleDateString()}</text></svg>`;
+    + `<text x="130" y="278" font-size="11" font-family="system-ui" text-anchor="middle" fill="#94A3B8">${esc(a.department)} · ${new Date(ts * 1000).toLocaleDateString()}</text></svg>`;
 }
 function renderWall() {
   $("#wall").innerHTML = L.wall.map(p => byName(p.name) ? posterSVG(byName(p.name), p.ts).replace('width="240"', 'width="100%"') : "").join("") || "";
@@ -387,7 +408,7 @@ async function load() {
   const sig = L.agents.map(a => a.name + a.department).join();
   if (!layout || layout.sig !== sig) { buildLayout(); fit(); renderWho(); }
   const b = L.budget; $("#budget").textContent = `This month $${b.spent_this_month_usd.toFixed(4)} / $${b.monthly_budget_usd} · ${b.mode}`;
-  $("#legend").innerHTML = [...new Set(L.agents.map(a => a.department))].map(d => `<span class="chip" style="border-color:${deptColor(d)}">${esc(d)}</span>`).join("");
+  $("#legend").innerHTML = [...new Set(L.agents.map(a => a.department))].map(d => `<span class="chip"><i style="background:${deptColor(d)}"></i>${esc(d)}</span>`).join("");
   renderFlow(); renderLinks(); renderSide(); renderJobs(); renderWall(); if (!$("#msgs").children.length) renderChat();
 }
 setInterval(() => { $("#clock").textContent = new Date().toLocaleString([], {weekday: "short", hour: "2-digit", minute: "2-digit"}); }, 1000);
