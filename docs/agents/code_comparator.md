@@ -30,9 +30,9 @@ Compares our code with the best repos the scouts found and writes a 'what we are
 ## Example tasks
 | Input | Output |
 |---|---|
-| Ofis repomu iyi repolarla karşılaştır | Eksikler tablosu + öncelik |
-| README'm neden zayıf? | Referans README bölümleriyle kıyas |
-| (Cuma cron) | Haftalık karşılaştırma raporu |
+| Compare my office repo with good repos | Table of gaps + priority |
+| Why is my README weak? | Comparison with reference README sections |
+| (Friday cron) | Weekly comparison report |
 
 ## Known issues
 - Compares structure and docs well; deep runtime behaviour is not tested.

@@ -39,11 +39,11 @@ keywords:
 model_reason: Claude Opus 5.5 via Claude Code CLI edits files directly in the sandbox; Codex (GPT-5.5) is the fallback
   coder.
 examples:
-- in: Login sayfası yap
+- in: Build a login page
   out: write_code → index.html, style.css
-- in: Butonları mobilde düzelt
-  out: CSS değişikliği + dosya listesi
-- in: (Pazartesi cron)
-  out: UI inceleme raporu
+- in: Fix the buttons on mobile
+  out: CSS change + file list
+- in: (Monday cron)
+  out: UI review report
 known_issues:
 - If Codex is unavailable an API model answers with code in text; files are not written automatically.

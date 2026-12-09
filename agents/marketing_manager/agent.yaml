@@ -39,11 +39,11 @@ keywords:
 model_reason: 'Cohere Command A: strong business/strategy writing from a different model family (diversity), free
   trial key. Gemini 4 Neon on the subscription and OpenRouter free are the fallbacks.'
 examples:
-- in: Bu haftanın içerik planı
-  out: 3 post planı
-- in: Portföy projemi tanıtalım
-  out: Kampanya akışı
-- in: (Pazartesi cron)
-  out: Haftalık plan raporu
+- in: This week's content plan
+  out: Plan for 3 posts
+- in: Let's promote my portfolio project
+  out: Campaign flow
+- in: (Monday cron)
+  out: Weekly plan report
 known_issues:
 - No real Instagram analytics or publishing yet (no Instagram API connection).

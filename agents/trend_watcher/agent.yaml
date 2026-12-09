@@ -39,11 +39,11 @@ keywords:
 model_reason: Gemini 4 Neon on the Google AI subscription (Antigravity CLI) scored 98% on the model benchmark at
   about 8 s and costs nothing extra; the free Gemini Flash-Lite API is the fallback when the CLI is off.
 examples:
-- in: Şu an ne viral?
-  out: 3 format + hook + süre
-- in: Bu linkleri analiz et
-  out: Format çıkarımı
-- in: (6 saatte bir)
-  out: Editöre rapor
+- in: What is viral right now?
+  out: 3 formats + hook + length
+- in: Analyze these links
+  out: Format breakdown
+- in: (every 6 hours)
+  out: Report to the editor
 known_issues:
 - Instagram has no public trending API; uses user links or demo data.

@@ -1,4 +1,4 @@
-"""Command line: `office "görev"`, `office serve`, `office approvals`, `office approve 3`, `office models` ..."""
+"""Command line: `office "task"`, `office serve`, `office approvals`, `office approve 3`, `office models` ..."""
 from __future__ import annotations
 
 import argparse

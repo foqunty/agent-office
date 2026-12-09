@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,14 +35,14 @@
 <header><h1>Agent <span>Office</span></h1><div id="budget">…</div></header>
 <main>
   <section class="full">
-    <h2>Sekretere görev ver</h2>
-    <form id="ask"><input id="text" placeholder="ör. Perşembeki toplantıdan önce Emma'nın son 3 mailini özetle, toplantı kayarsa ekibe haber ver" autocomplete="off"><button>Gönder</button></form>
+    <h2>Give the secretary a task</h2>
+    <form id="ask"><input id="text" placeholder="e.g. Before Thursday's meeting, summarize Emma's last 3 mails and tell the team if the meeting moves" autocomplete="off"><button>Send</button></form>
     <div id="answer" class="muted"></div>
   </section>
-  <section><h2>Ofis · departmanlar</h2><div id="agents"></div></section>
-  <section><h2>Onay bekleyenler</h2><div id="approvals" class="muted">yok</div><h2 style="margin-top:16px">Son raporlar</h2><div id="reports" class="muted"></div></section>
-  <section class="full"><h2>Görev akışı</h2><table><thead><tr><th>#</th><th>Görev</th><th>Durum</th><th>Token</th><th>$</th><th>Süre</th></tr></thead><tbody id="tasks"></tbody></table></section>
-  <section class="full"><h2>Trace</h2><table><thead><tr><th>Ajan</th><th>Tür</th><th>Model</th><th>Token</th><th>$</th><th>sn</th><th>Detay</th></tr></thead><tbody id="trace"><tr><td colspan="7" class="muted">Bir göreve tıkla</td></tr></tbody></table></section>
+  <section><h2>Office · departments</h2><div id="agents"></div></section>
+  <section><h2>Pending approvals</h2><div id="approvals" class="muted">none</div><h2 style="margin-top:16px">Latest reports</h2><div id="reports" class="muted"></div></section>
+  <section class="full"><h2>Task flow</h2><table><thead><tr><th>#</th><th>Task</th><th>Status</th><th>Tokens</th><th>$</th><th>Time</th></tr></thead><tbody id="tasks"></tbody></table></section>
+  <section class="full"><h2>Trace</h2><table><thead><tr><th>Agent</th><th>Kind</th><th>Model</th><th>Tokens</th><th>$</th><th>s</th><th>Detail</th></tr></thead><tbody id="trace"><tr><td colspan="7" class="muted">Click a task</td></tr></tbody></table></section>
 </main>
 <script>
 const $ = (s) => document.querySelector(s);
@@ -51,14 +51,14 @@ const get = (u) => fetch(u).then(r => r.json());
 async function load() {
   const [agents, tasks, approvals, budget, reports] = await Promise.all(
     ["/api/agents", "/api/tasks", "/api/approvals", "/api/budget", "/api/reports"].map(get));
-  $("#budget").textContent = `Bu ay $${budget.spent_this_month_usd.toFixed(4)} / $${budget.monthly_budget_usd} · kalan $${budget.remaining_usd.toFixed(4)} · ${budget.tokens_this_month.in + budget.tokens_this_month.out} token · ${budget.mode}`;
+  $("#budget").textContent = `This month $${budget.spent_this_month_usd.toFixed(4)} / $${budget.monthly_budget_usd} · left $${budget.remaining_usd.toFixed(4)} · ${budget.tokens_this_month.in + budget.tokens_this_month.out} tokens · ${budget.mode}`;
   const depts = {};
   agents.forEach(a => (depts[a.department] ??= []).push(a));
   $("#agents").innerHTML = Object.entries(depts).map(([d, list]) => `<div class="dept"><b>${esc(d)}</b><div class="agents">${
-    list.map(a => `<div class="agent" title="${esc(a.role)}"><span class="dot ${a.active ? "" : "off"}"></span>${esc(a.title)}<small>${esc(a.active || "model yok")}</small></div>`).join("")}</div></div>`).join("");
+    list.map(a => `<div class="agent" title="${esc(a.role)}"><span class="dot ${a.active ? "" : "off"}"></span>${esc(a.title)}<small>${esc(a.active || "no model")}</small></div>`).join("")}</div></div>`).join("");
   $("#tasks").innerHTML = tasks.map(t => `<tr class="task" onclick="trace(${t.id})"><td>${t.id}</td><td>${esc(t.text.slice(0, 110))}</td><td>${esc(t.status)}</td><td>${(t.tokens_in || 0) + (t.tokens_out || 0)}</td><td>${(t.cost || 0).toFixed(5)}</td><td>${(t.latency || 0).toFixed(1)}s</td></tr>`).join("");
-  $("#approvals").innerHTML = approvals.length ? approvals.map(a => `<div class="approval"><div><b>#${a.id}</b> ${esc(a.agent)} → <code>${esc(a.tool)}</code><br><code>${esc(a.args.slice(0, 160))}</code></div><div><button onclick="decide('approve',${a.id})">Onayla</button> <button class="ghost" onclick="decide('reject',${a.id})">Reddet</button></div></div>`).join("") : "yok";
-  $("#reports").innerHTML = reports.slice(0, 4).map(r => `<div style="margin-bottom:8px"><b>${esc(r.agent)}</b> · ${esc(r.title)}<div class="muted">${esc(r.body.slice(0, 220))}</div></div>`).join("") || "henüz yok";
+  $("#approvals").innerHTML = approvals.length ? approvals.map(a => `<div class="approval"><div><b>#${a.id}</b> ${esc(a.agent)} → <code>${esc(a.tool)}</code><br><code>${esc(a.args.slice(0, 160))}</code></div><div><button onclick="decide('approve',${a.id})">Approve</button> <button class="ghost" onclick="decide('reject',${a.id})">Reject</button></div></div>`).join("") : "none";
+  $("#reports").innerHTML = reports.slice(0, 4).map(r => `<div style="margin-bottom:8px"><b>${esc(r.agent)}</b> · ${esc(r.title)}<div class="muted">${esc(r.body.slice(0, 220))}</div></div>`).join("") || "none yet";
 }
 async function trace(id) {
   const d = await get(`/api/task/${id}`);
@@ -68,7 +68,7 @@ async function decide(kind, id) { await fetch(`/api/${kind}/${id}`, {method: "PO
 $("#ask").addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = $("#text").value.trim(); if (!text) return;
-  $("#answer").textContent = "Sekreter çalışıyor…";
+  $("#answer").textContent = "Secretary is working…";
   const r = await fetch("/api/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text})}).then(r => r.json());
   $("#answer").textContent = `[${r.status}] ${r.agents.join(" → ")}\n\n${r.text}`;
   load(); trace(r.task_id);

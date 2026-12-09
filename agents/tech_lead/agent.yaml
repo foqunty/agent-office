@@ -46,11 +46,11 @@ keywords:
 model_reason: Claude Opus 5.5 leads all code work (architecture, API contracts, reviews) on the Claude subscription;
   Codex is the fallback.
 examples:
-- in: Pomodoro uygulamasına istatistik sayfası ekle
-  out: API sözleşmesi + frontend/backend alt görevleri
-- in: Commit kurallarına uyuyor muyum?
-  out: commit_rules sonucu
-- in: Repoda anahtar sızmış mı?
+- in: Add a stats page to the Pomodoro app
+  out: API contract + frontend/backend subtasks
+- in: Am I following the commit rules?
+  out: commit_rules result
+- in: Has a key leaked in the repo?
   out: repo_scan possible_leaked_keys_in
 known_issues:
 - Cannot run the app; relies on scans and coder reports.

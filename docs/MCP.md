@@ -24,12 +24,12 @@ A server that is missing or broken never stops the office: the agent simply runs
 Requirements: Node.js (`npx`) for the three official Node servers, `make mcp-extras` for time and git, `GITHUB_TOKEN` for GitHub.
 
 The office's own MCP tools carry MCP tool annotations: the three status tools are `readOnlyHint: true`,
-`sekretere_gorev_ver` is not read-only but is not destructive either, because anything irreversible waits for approval.
+`ask_secretary` is not read-only but is not destructive either, because anything irreversible waits for approval.
 
 ## 2. The office as an MCP server
 
-Tools exposed: `sekretere_gorev_ver` (give the secretary a task), `onay_bekleyenler` (pending approvals),
-`butce_durumu` (budget), `son_raporlar` (latest agent reports).
+Tools exposed: `ask_secretary` (give the secretary a task), `pending_approvals` (pending approvals),
+`office_budget` (budget), `recent_reports` (latest agent reports).
 
 **Claude Code**
 ```bash
@@ -48,4 +48,4 @@ claude mcp add agent-office -- "$(pwd)/.venv/bin/python" -m office mcp
   }
 }
 ```
-Then ask Claude: *"sekretere_gorev_ver: Perşembeki toplantıdan önce Emma'nın son 3 mailini özetle"*.
+Then ask Claude: *"ask_secretary: before Thursday's meeting, summarize Emma's last 3 mails"*.

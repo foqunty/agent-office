@@ -39,11 +39,11 @@ keywords:
 - python
 model_reason: Claude Opus 5.5 via Claude Code CLI edits files directly in the sandbox; Codex and NVIDIA Nemotron are fallbacks.
 examples:
-- in: Görevler için REST API yaz
+- in: Write a REST API for tasks
   out: write_code → app.py + test
-- in: SQLite şeması öner
-  out: Tablolar + migration
-- in: (Pazartesi cron)
-  out: Güvenlik/test eksikleri raporu
+- in: Suggest a SQLite schema
+  out: Tables + migration
+- in: (Monday cron)
+  out: Report of missing security checks and tests
 known_issues:
 - Sandbox only; never touches the user's real projects unless they are copied into data/workspace.

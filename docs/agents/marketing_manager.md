@@ -27,9 +27,9 @@ Owns the Instagram strategy: weekly content plan, coordinates trend watcher, and
 ## Example tasks
 | Input | Output |
 |---|---|
-| Bu haftanın içerik planı | 3 post planı |
-| Portföy projemi tanıtalım | Kampanya akışı |
-| (Pazartesi cron) | Haftalık plan raporu |
+| This week's content plan | Plan for 3 posts |
+| Let's promote my portfolio project | Campaign flow |
+| (Monday cron) | Weekly plan report |
 
 ## Known issues
 - No real Instagram analytics or publishing yet (no Instagram API connection).

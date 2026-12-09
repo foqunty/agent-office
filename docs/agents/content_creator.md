@@ -27,9 +27,9 @@ Produces Instagram post ideas, captions, hooks, hashtags and shot lists based on
 ## Example tasks
 | Input | Output |
 |---|---|
-| Agent office için tanıtım postu | ig_draft_post taslağı |
-| Bu trende uygun 2 fikir | 2 taslak |
-| (Salı/Perşembe cron) | Otomatik taslaklar |
+| Launch post for the agent office | ig_draft_post draft |
+| 2 ideas that fit this trend | 2 drafts |
+| (Tuesday/Thursday cron) | Automatic drafts |
 
 ## Known issues
 - Does not generate images itself; writes shot lists / visual notes.

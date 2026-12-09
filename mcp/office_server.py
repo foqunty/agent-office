@@ -1,4 +1,4 @@
-"""The office's own MCP server (stdio). Exposes sekretere_gorev_ver, onay_bekleyenler, butce_durumu, son_raporlar.
+"""The office's own MCP server (stdio). Exposes ask_secretary, pending_approvals, office_budget, recent_reports.
 
 Run:  .venv/bin/python mcp/office_server.py     (same as: python -m office mcp)
 Claude Code:  claude mcp add agent-office -- "$(pwd)/.venv/bin/python" "$(pwd)/mcp/office_server.py"

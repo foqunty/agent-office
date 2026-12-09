@@ -92,11 +92,11 @@ def test_irreversible_tool_needs_approval(office):
     """A model that tries to send mail only creates an approval; approving executes it."""
     office.router.mock_responder = lambda msgs, js: (
         '```tool\n{"name": "mail_send", "arguments": {"to": "murat@example.com", "subject": "Test", "body": "Merhaba"}}\n```'
-        if not msgs[-1]["content"].startswith("[tool result") else "Onaya gönderildi.")
+        if not msgs[-1]["content"].startswith("[tool result") else "Sent for approval.")
     text = office.run_agent("gmail", "Murat'a test maili gönder")
     pending = office.memory.approvals("pending")
     assert len(pending) == 1 and pending[0]["tool"] == "mail_send"
-    assert "Onaya" in text
+    assert "for approval" in text
     out = office.approve(pending[0]["id"])
     assert "demo mode" in out or "sent" in out
     assert office.memory.approvals("pending") == []
@@ -192,9 +192,9 @@ def test_mcp_server(office):
     init = handle(office, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init["result"]["serverInfo"]["name"] == "agent-office"
     tools = handle(office, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]
-    assert "sekretere_gorev_ver" in [t["name"] for t in tools]
+    assert "ask_secretary" in [t["name"] for t in tools]
     res = handle(office, {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
-                          "params": {"name": "sekretere_gorev_ver", "arguments": {"gorev": "bütçe durumu ne?"}}})
+                          "params": {"name": "ask_secretary", "arguments": {"task": "bütçe durumu ne?"}}})
     assert "accountant" in res["result"]["content"][0]["text"]
 
 
@@ -230,8 +230,8 @@ def test_mcp_client_roundtrip_with_our_own_server():
                              "env": {"OFFICE_MOCK": "1", "OFFICE_DB": ":memory:"}, "timeout": 30})
     try:
         srv.start()
-        assert "sekretere_gorev_ver" in [t["name"] for t in srv.tools]
-        out = srv.call("sekretere_gorev_ver", {"gorev": "Bu ay ne kadar bütçe harcadık?"})
+        assert "ask_secretary" in [t["name"] for t in srv.tools]
+        out = srv.call("ask_secretary", {"task": "Bu ay ne kadar bütçe harcadık?"})
         assert "accountant" in out
     finally:
         srv.close()
@@ -365,7 +365,7 @@ def test_mcp_server_tools_carry_annotations():
     for t in TOOLS:
         assert t["title"] and "readOnlyHint" in t["annotations"], t["name"]
     reads = {t["name"] for t in TOOLS if t["annotations"]["readOnlyHint"]}
-    assert reads == {"onay_bekleyenler", "butce_durumu", "son_raporlar"}
+    assert reads == {"pending_approvals", "office_budget", "recent_reports"}
 
 
 def test_price_check_compares_against_litellm_table():

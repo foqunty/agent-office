@@ -28,9 +28,9 @@ Splits software work between frontend and backend, defines the API contract, rev
 ## Example tasks
 | Input | Output |
 |---|---|
-| Pomodoro uygulamasına istatistik sayfası ekle | API sözleşmesi + frontend/backend alt görevleri |
-| Commit kurallarına uyuyor muyum? | commit_rules sonucu |
-| Repoda anahtar sızmış mı? | repo_scan possible_leaked_keys_in |
+| Add a stats page to the Pomodoro app | API contract + frontend/backend subtasks |
+| Am I following the commit rules? | commit_rules result |
+| Has a key leaked in the repo? | repo_scan possible_leaked_keys_in |
 
 ## Known issues
 - Cannot run the app; relies on scans and coder reports.

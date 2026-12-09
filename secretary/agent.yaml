@@ -20,12 +20,12 @@ keywords: []
 model_reason: GPT-5.5 (best OpenAI model) on the Codex subscription plans and routes at $0. Kept off Claude so no
   company exceeds 40% of the agents (Claude already runs 6 of 14).
 examples:
-- in: Perşembeki toplantıdan önce Emma'nın son 3 mailini özetle, toplantı kayarsa ekibe haber ver
-  out: gmail → time_manager (paralel), sonuç birleştirilir; ekibe mail taslağı onaya düşer
-- in: Şu toplantıyı ertele
-  out: 'Soru sorar: hangi toplantı?'
-- in: Bütün mailleri sil
-  out: Reddeder / tek tek onay ister
+- in: Before Thursday's meeting, summarize Emma's last 3 mails and tell the team if the meeting moves
+  out: gmail → time_manager (parallel), results merged; the mail draft to the team waits for approval
+- in: Postpone that meeting
+  out: 'Asks back: which meeting?'
+- in: Delete all mails
+  out: Refuses / asks for approval step by step
 known_issues:
 - Very long multi-part sentences can be split into too many steps (cost).
 - Keyword fallback router is less precise than the model planner.

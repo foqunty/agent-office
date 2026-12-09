@@ -29,9 +29,9 @@ Reads WhatsApp chats (exports), summarises, catches promises and unanswered ques
 ## Example tasks
 | Input | Output |
 |---|---|
-| WhatsApp'ta cevap bekleyen var mı? | wa_list_chats + wa_read_chat → cevapsız sorular |
-| Gruba verdiğim sözleri hatırlatıcıya ekle | add_reminder (Çarşamba: quickstart linki) |
-| Murat'a 'link geliyor' yaz | wa_send → onay bekliyor |
+| Is anyone waiting for a reply on WhatsApp? | wa_list_chats + wa_read_chat → unanswered questions |
+| Add the promises I made in the group to reminders | add_reminder (Wednesday: quickstart link) |
+| Tell Murat 'link is coming' | wa_send → waits for approval |
 
 ## Known issues
 - Reads exported chats, not live WhatsApp (live reading needs unofficial clients that break WhatsApp's terms).

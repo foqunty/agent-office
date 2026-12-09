@@ -43,11 +43,11 @@ keywords:
 - kod kalitesi
 model_reason: Deep code analysis and judgement → Claude Opus 5.5 on the subscription.
 examples:
-- in: Ofis repomu iyi repolarla karşılaştır
-  out: Eksikler tablosu + öncelik
-- in: README'm neden zayıf?
-  out: Referans README bölümleriyle kıyas
-- in: (Cuma cron)
-  out: Haftalık karşılaştırma raporu
+- in: Compare my office repo with good repos
+  out: Table of gaps + priority
+- in: Why is my README weak?
+  out: Comparison with reference README sections
+- in: (Friday cron)
+  out: Weekly comparison report
 known_issues:
 - Compares structure and docs well; deep runtime behaviour is not tested.

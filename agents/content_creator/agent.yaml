@@ -36,11 +36,11 @@ keywords:
 - instagram için
 model_reason: GPT-5.5 on the Codex subscription writes strong Turkish copy at $0; Claude Sonnet (subscription) and Cohere are the fallbacks.
 examples:
-- in: Agent office için tanıtım postu
-  out: ig_draft_post taslağı
-- in: Bu trende uygun 2 fikir
-  out: 2 taslak
-- in: (Salı/Perşembe cron)
-  out: Otomatik taslaklar
+- in: Launch post for the agent office
+  out: ig_draft_post draft
+- in: 2 ideas that fit this trend
+  out: 2 drafts
+- in: (Tuesday/Thursday cron)
+  out: Automatic drafts
 known_issues:
 - Does not generate images itself; writes shot lists / visual notes.

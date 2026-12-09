@@ -27,9 +27,9 @@ Builds UI (HTML/CSS/JS, React) in sandbox projects under data/workspace via the 
 ## Example tasks
 | Input | Output |
 |---|---|
-| Login sayfası yap | write_code → index.html, style.css |
-| Butonları mobilde düzelt | CSS değişikliği + dosya listesi |
-| (Pazartesi cron) | UI inceleme raporu |
+| Build a login page | write_code → index.html, style.css |
+| Fix the buttons on mobile | CSS change + file list |
+| (Monday cron) | UI review report |
 
 ## Known issues
 - If Codex is unavailable an API model answers with code in text; files are not written automatically.

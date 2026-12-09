@@ -27,9 +27,9 @@ Finds the best models, datasets and Spaces on Hugging Face for our projects (e.g
 ## Example tasks
 | Input | Output |
 |---|---|
-| Türkçe küçük bir instruct model bul | 3-5 model, lisans, boyut, link |
-| Mail sınıflandırma için dataset | hf_search_datasets sonuçları |
-| (Pazartesi cron) | Haftalık HF özeti |
+| Find a small Turkish instruct model | 3-5 models, license, size, link |
+| Dataset for mail classification | hf_search_datasets results |
+| (Monday cron) | Weekly HF summary |
 
 ## Known issues
 - Download counts are a popularity signal, not quality.

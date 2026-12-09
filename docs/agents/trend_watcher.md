@@ -26,9 +26,9 @@ Follows viral Instagram reels/sounds/formats and reports to the content creator 
 ## Example tasks
 | Input | Output |
 |---|---|
-| Şu an ne viral? | 3 format + hook + süre |
-| Bu linkleri analiz et | Format çıkarımı |
-| (6 saatte bir) | Editöre rapor |
+| What is viral right now? | 3 formats + hook + length |
+| Analyze these links | Format breakdown |
+| (every 6 hours) | Report to the editor |
 
 ## Known issues
 - Instagram has no public trending API; uses user links or demo data.

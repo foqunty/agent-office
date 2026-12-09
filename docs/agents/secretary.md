@@ -23,9 +23,9 @@ Single entry point. Splits the user's sentence into sub-tasks, routes them to th
 ## Example tasks
 | Input | Output |
 |---|---|
-| Perşembeki toplantıdan önce Emma'nın son 3 mailini özetle, toplantı kayarsa ekibe haber ver | gmail → time_manager (paralel), sonuç birleştirilir; ekibe mail taslağı onaya düşer |
-| Şu toplantıyı ertele | Soru sorar: hangi toplantı? |
-| Bütün mailleri sil | Reddeder / tek tek onay ister |
+| Before Thursday's meeting, summarize Emma's last 3 mails and tell the team if the meeting moves | gmail → time_manager (parallel), results merged; the mail draft to the team waits for approval |
+| Postpone that meeting | Asks back: which meeting? |
+| Delete all mails | Refuses / asks for approval step by step |
 
 ## Known issues
 - Very long multi-part sentences can be split into too many steps (cost).

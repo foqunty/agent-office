@@ -39,11 +39,11 @@ keywords:
 - ft model
 model_reason: Many short API calls → fast free Qwen on Groq is ideal.
 examples:
-- in: Türkçe küçük bir instruct model bul
-  out: 3-5 model, lisans, boyut, link
-- in: Mail sınıflandırma için dataset
-  out: hf_search_datasets sonuçları
-- in: (Pazartesi cron)
-  out: Haftalık HF özeti
+- in: Find a small Turkish instruct model
+  out: 3-5 models, license, size, link
+- in: Dataset for mail classification
+  out: hf_search_datasets results
+- in: (Monday cron)
+  out: Weekly HF summary
 known_issues:
 - Download counts are a popularity signal, not quality.

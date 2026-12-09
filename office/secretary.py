@@ -99,7 +99,7 @@ class Secretary:
 
     def keyword_plan(self, text: str) -> Plan:
         if VAGUE.match(text):
-            return Plan(clarify="Hangisini kastediyorsun? Biraz daha detay verir misin (tarih, kişi, dosya)?",
+            return Plan(clarify="Which one do you mean? Can you add a detail (date, person, file)?",
                         source="keywords")
         low = text.lower()
         scored = []
@@ -109,7 +109,7 @@ class Secretary:
                 scored.append((score, a.name))
         scored.sort(key=lambda x: -x[0])
         if not scored:
-            return Plan(clarify="Bunu hangi ekip yapsın, biraz açar mısın? (yazılım, pazarlama, mail, takvim, bütçe...)",
+            return Plan(clarify="Which team should handle this? Can you say a bit more (software, marketing, mail, calendar, budget...)?",
                         source="keywords")
         steps = [{"id": i, "agent": name, "task": text, "after": []} for i, (_, name) in enumerate(scored[:4], 1)]
         return Plan(steps=steps, source="keywords")
@@ -174,8 +174,8 @@ class Secretary:
             {"source": plan.source, "steps": plan.steps, "clarify": plan.clarify, "refuse": plan.refuse},
             ensure_ascii=False))
         if plan.refuse:
-            msg = ("Bu istek geri alınamaz ya da hassas bir işlem (toplu silme, ödeme, şifre). Ofis bunu kendiliğinden "
-                   "yapmaz. Gerçekten istiyorsan tam olarak neyin yapılacağını yaz; her adım ayrıca onayına sunulur.")
+            msg = ("This request is irreversible or sensitive (bulk delete, payment, password). The office does not do it on "
+                   "its own. If you really want it, write exactly what should happen; every step will ask for your approval.")
             mem.finish_task(task_id, "needs_confirmation", msg, plan.__dict__)
             return OfficeAnswer(task_id, msg, "needs_confirmation", plan)
         if plan.clarify:

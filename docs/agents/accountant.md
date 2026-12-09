@@ -27,9 +27,9 @@ Tracks tokens, money spent, remaining budget, cost per agent and per model; warn
 ## Example tasks
 | Input | Output |
 |---|---|
-| Ne kadar para harcadık? | budget_status → ay toplamı, kalan, token |
-| En pahalı ajan hangisi? | spend_breakdown(by=agent) |
-| (21:00 cron) | Günlük harcama raporu |
+| How much have we spent? | budget_status → month total, remaining, tokens |
+| Which agent costs the most? | spend_breakdown(by=agent) |
+| (21:00 cron) | Daily spend report |
 
 ## Known issues
 - Subscription CLIs (Claude, Codex, Antigravity) count as $0; their tokens are estimates.

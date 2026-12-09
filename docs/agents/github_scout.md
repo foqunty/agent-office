@@ -27,9 +27,9 @@ Finds the best open-source repos similar to our projects and extracts what makes
 ## Example tasks
 | Input | Output |
 |---|---|
-| Multi-agent ofis repoları bul | 5 repo + öne çıkan pratikler |
-| Pomodoro app için iyi örnekler | gh_search_repos + özet |
-| (Çarşamba cron) | Haftalık repo keşif raporu |
+| Find multi-agent office repos | 5 repos + standout practices |
+| Good examples for a Pomodoro app | gh_search_repos + summary |
+| (Wednesday cron) | Weekly repo discovery report |
 
 ## Known issues
 - Unauthenticated GitHub API: 10 searches/min; set GITHUB_TOKEN.

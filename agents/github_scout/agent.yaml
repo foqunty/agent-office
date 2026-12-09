@@ -37,11 +37,11 @@ keywords:
 - örnek proje
 model_reason: Free, fast, good at tool calls; GitHub searches are many small steps.
 examples:
-- in: Multi-agent ofis repoları bul
-  out: 5 repo + öne çıkan pratikler
-- in: Pomodoro app için iyi örnekler
-  out: gh_search_repos + özet
-- in: (Çarşamba cron)
-  out: Haftalık repo keşif raporu
+- in: Find multi-agent office repos
+  out: 5 repos + standout practices
+- in: Good examples for a Pomodoro app
+  out: gh_search_repos + summary
+- in: (Wednesday cron)
+  out: Weekly repo discovery report
 known_issues:
 - 'Unauthenticated GitHub API: 10 searches/min; set GITHUB_TOKEN.'

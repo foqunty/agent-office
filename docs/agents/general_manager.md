@@ -30,9 +30,9 @@ Gets a status report every 3 hours from all departments: what's done, what's blo
 ## Example tasks
 | Input | Output |
 |---|---|
-| Durum nedir? | Departman bazlı durum raporu + harcama + 3 öncelik |
-| (cron 3 saatte bir) | write_report ile 'Durum raporu 15:00' kaydı |
-| Bu hafta neler kaçtı? | Açık hatırlatmalar ve başarısız görevler listesi |
+| What is the status? | Status report per department + spend + 3 priorities |
+| (cron every 3 hours) | Saves 'Status report 15:00' with write_report |
+| What did we miss this week? | List of open reminders and failed tasks |
 
 ## Known issues
 - Only knows what is in the trace/reports; work done outside the office is invisible.

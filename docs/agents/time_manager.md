@@ -33,9 +33,9 @@ Deadlines, weekly plans from task PDFs, focus blocks in free calendar slots, est
 ## Example tasks
 | Input | Output |
 |---|---|
-| Bu haftayı planla | Gün gün blok önerisi + teslim uyarıları |
-| Yarın çakışma var mı? | cal_conflicts sonucu + hangisinin kayacağı önerisi |
-| Cuma 9'a hatırlatıcı kur | add_reminder |
+| Plan this week | Day-by-day time blocks + deadline warnings |
+| Any conflicts tomorrow? | cal_conflicts result + which one to move |
+| Set a reminder for Friday 9:00 | add_reminder |
 
 ## Known issues
 - Reads an .ics export; live Google Calendar sync needs the calendar MCP.

@@ -14,34 +14,34 @@ import sys
 PROTOCOL = "2025-06-18"
 
 TOOLS = [
-    {"name": "sekretere_gorev_ver", "title": "Give the secretary a task", "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True},
+    {"name": "ask_secretary", "title": "Give the secretary a task", "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True},
      "description": "Give a task to the office secretary in one sentence. "
      "The secretary routes it to the right agents and returns the merged answer.",
-     "inputSchema": {"type": "object", "properties": {"gorev": {"type": "string", "description": "the task"}},
-                     "required": ["gorev"]}},
-    {"name": "onay_bekleyenler", "title": "Pending approvals", "annotations": {"readOnlyHint": True, "openWorldHint": False},
+     "inputSchema": {"type": "object", "properties": {"task": {"type": "string", "description": "the task"}},
+                     "required": ["task"]}},
+    {"name": "pending_approvals", "title": "Pending approvals", "annotations": {"readOnlyHint": True, "openWorldHint": False},
      "description": "List actions waiting for human approval.",
      "inputSchema": {"type": "object", "properties": {}}},
-    {"name": "butce_durumu", "title": "Budget status", "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    {"name": "office_budget", "title": "Budget status", "annotations": {"readOnlyHint": True, "openWorldHint": False},
      "description": "Office budget, spend and tokens.",
      "inputSchema": {"type": "object", "properties": {}}},
-    {"name": "son_raporlar", "title": "Latest reports", "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    {"name": "recent_reports", "title": "Latest reports", "annotations": {"readOnlyHint": True, "openWorldHint": False},
      "description": "Latest reports written by agents (e.g. general manager status).",
      "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer"}}}},
 ]
 
 
 def _call(office, name: str, args: dict) -> str:
-    if name == "sekretere_gorev_ver":
-        ans = office.ask(args["gorev"], source="mcp")
+    if name == "ask_secretary":
+        ans = office.ask(args["task"], source="mcp")
         return f"[{ans.status}] task #{ans.task_id} · agents: {', '.join(ans.agents) or '-'}\n\n{ans.text}"
-    if name == "onay_bekleyenler":
+    if name == "pending_approvals":
         rows = office.memory.approvals("pending")
         return "\n".join(f"#{a['id']} {a['agent']} → {a['tool']} {a['args']}" for a in rows) or "none"
-    if name == "butce_durumu":
+    if name == "office_budget":
         from .tools.ledger import budget_snapshot
         return json.dumps(budget_snapshot(office.memory, office.cfg), ensure_ascii=False, indent=1)
-    if name == "son_raporlar":
+    if name == "recent_reports":
         rows = office.memory.reports(int(args.get("limit") or 5))
         return "\n\n".join(f"## {r['agent']} · {r['title']}\n{r['body']}" for r in rows) or "no reports"
     raise KeyError(name)

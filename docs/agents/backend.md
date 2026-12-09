@@ -28,9 +28,9 @@ Builds APIs, databases and scripts in sandbox projects via the Codex CLI.
 ## Example tasks
 | Input | Output |
 |---|---|
-| Görevler için REST API yaz | write_code → app.py + test |
-| SQLite şeması öner | Tablolar + migration |
-| (Pazartesi cron) | Güvenlik/test eksikleri raporu |
+| Write a REST API for tasks | write_code → app.py + test |
+| Suggest a SQLite schema | Tables + migration |
+| (Monday cron) | Report of missing security checks and tests |
 
 ## Known issues
 - Sandbox only; never touches the user's real projects unless they are copied into data/workspace.

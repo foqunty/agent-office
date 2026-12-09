@@ -48,11 +48,11 @@ keywords:
 model_reason: 'Claude Opus 5.5: best judgement for reading every department''s report and choosing priorities. Runs
   on the Claude subscription (CLI), so the 3-hourly report costs $0; API Opus is the fallback.'
 examples:
-- in: Durum nedir?
-  out: Departman bazlı durum raporu + harcama + 3 öncelik
-- in: (cron 3 saatte bir)
-  out: write_report ile 'Durum raporu 15:00' kaydı
-- in: Bu hafta neler kaçtı?
-  out: Açık hatırlatmalar ve başarısız görevler listesi
+- in: What is the status?
+  out: Status report per department + spend + 3 priorities
+- in: (cron every 3 hours)
+  out: Saves 'Status report 15:00' with write_report
+- in: What did we miss this week?
+  out: List of open reminders and failed tasks
 known_issues:
 - Only knows what is in the trace/reports; work done outside the office is invisible.

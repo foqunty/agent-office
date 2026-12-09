@@ -41,12 +41,12 @@ keywords:
 model_reason: 'Personal chats stay on the Mac: local Qwen3.5 9B first, the Claude subscription as fallback. No free
   cloud tiers (private: true).'
 examples:
-- in: WhatsApp'ta cevap bekleyen var mı?
-  out: wa_list_chats + wa_read_chat → cevapsız sorular
-- in: Gruba verdiğim sözleri hatırlatıcıya ekle
-  out: 'add_reminder (Çarşamba: quickstart linki)'
-- in: Murat'a 'link geliyor' yaz
-  out: wa_send → onay bekliyor
+- in: Is anyone waiting for a reply on WhatsApp?
+  out: wa_list_chats + wa_read_chat → unanswered questions
+- in: Add the promises I made in the group to reminders
+  out: 'add_reminder (Wednesday: quickstart link)'
+- in: Tell Murat 'link is coming'
+  out: wa_send → waits for approval
 known_issues:
 - Reads exported chats, not live WhatsApp (live reading needs unofficial clients that break WhatsApp's terms).
 - Sending needs a WhatsApp Business Cloud API number (test number can message up to 5 verified recipients).

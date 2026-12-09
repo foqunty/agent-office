@@ -11,8 +11,8 @@ def mock_responder(office, messages: list[dict], json_mode: bool) -> str:
         plan = office.secretary.keyword_plan(user)
         return json.dumps({"clarify": plan.clarify, "steps": plan.steps}, ensure_ascii=False)
     if system.startswith("SECRETARY_MERGE"):
-        return "Birleşik cevap:\n" + user.split("\n\n", 1)[-1]
+        return "Merged answer:\n" + user.split("\n\n", 1)[-1]
     # Agents: if the last message is a tool result, finish; otherwise answer directly.
     if user.startswith("[tool result"):
-        return "Tamamlandı (mock): araç sonucu işlendi."
+        return "Done (mock): tool result processed."
     return ""

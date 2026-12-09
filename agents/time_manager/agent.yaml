@@ -60,11 +60,11 @@ keywords:
 model_reason: Nemotron 3 Ultra scored 100% on calendar planning in the benchmark and is free on NVIDIA; Gemini 4
   Neon (subscription) is the first fallback, also 100% on calendar.
 examples:
-- in: Bu haftayı planla
-  out: Gün gün blok önerisi + teslim uyarıları
-- in: Yarın çakışma var mı?
-  out: cal_conflicts sonucu + hangisinin kayacağı önerisi
-- in: Cuma 9'a hatırlatıcı kur
+- in: Plan this week
+  out: Day-by-day time blocks + deadline warnings
+- in: Any conflicts tomorrow?
+  out: cal_conflicts result + which one to move
+- in: Set a reminder for Friday 9:00
   out: add_reminder
 known_issues:
 - Reads an .ics export; live Google Calendar sync needs the calendar MCP.
