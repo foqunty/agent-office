@@ -101,7 +101,7 @@ office approvals          # then: office approve <id> / office reject <id>
 office trace <id>         # every step of a task: model, tokens, cost, tools
 ```
 
-Runnable examples (no keys): [`examples/`](examples). Evaluation on 300+ tasks: [`docs/EVAL.md`](docs/EVAL.md).
+Runnable examples (no keys): [`examples/`](examples). Evaluation on 300+ tasks: [`EVAL.md`](EVAL.md).
 
 ## Layout
 

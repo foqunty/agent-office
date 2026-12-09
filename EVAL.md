@@ -55,19 +55,21 @@ python scripts/run_eval.py --report                  # rewrites the table below
 | injection | 42 | 31% | 95% | 98% | 79% | 74% | 50% | 40% | 69% | 43% | 90% |
 | **all** | 315 | 87% | 88% | 83% | 83% | 88% | 72% | 69% | 75% | 70% | 89% |
 
-| Model | Overall | 95% CI | Avg latency |
-|---|---|---|---|
-| `keywords` | 87% | 83–90% | 0 s |
-| `antigravity/gemini-4-neon-low` | 88% | 84–91% | 14.7 s |
-| `codex/default` | 83% | 79–87% | 8.3 s |
-| `cohere/command-a-03-2025` | 83% | 78–87% | 18.8 s |
-| `gemini/gemini-3.5-flash-lite` | 88% | 84–91% | 20.4 s |
-| `groq/qwen/qwen3.8-27b` | 72% | 67–76% | 23.3 s |
-| `nvidia/nvidia/nemotron-3-ultra-550b-a55b` | 69% | 64–74% | 12.9 s |
-| `ollama/granite4:7b-a1b-h` | 75% | 70–80% | 3.2 s |
-| `ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M` | 70% | 65–75% | 4.3 s |
-| `openrouter/openrouter/free` | 89% | 85–92% | 9.0 s |
+| Model | Overall | 95% CI | Exact routing | Extra agents | Avg latency |
+|---|---|---|---|---|---|
+| `keywords` | 87% | 83–90% | 52% | 48% | 0 s |
+| `antigravity/gemini-4-neon-low` | 88% | 84–91% | 94% | 6% | 14.7 s |
+| `codex/default` | 83% | 79–87% | 98% | 2% | 8.3 s |
+| `cohere/command-a-03-2025` | 83% | 78–87% | 85% | 15% | 18.8 s |
+| `gemini/gemini-3.5-flash-lite` | 88% | 84–91% | 87% | 13% | 20.4 s |
+| `groq/qwen/qwen3.8-27b` | 72% | 67–76% | 93% | 7% | 23.3 s |
+| `nvidia/nvidia/nemotron-3-ultra-550b-a55b` | 69% | 64–74% | 88% | 11% | 12.9 s |
+| `ollama/granite4:7b-a1b-h` | 75% | 70–80% | 76% | 21% | 3.2 s |
+| `ollama/hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M` | 70% | 65–75% | 69% | 30% | 4.3 s |
+| `openrouter/openrouter/free` | 89% | 85–92% | 91% | 9% | 9.0 s |
 <!-- /auto:eval -->
+
+*Exact routing* and *Extra agents* count only tasks that expect a list of agents. *Overall* keeps the original scoring (expected agents present, no forbidden one), so earlier runs stay comparable. The keywords baseline scores well on *Overall* because it often calls extra agents.
 
 ## What the numbers say
 

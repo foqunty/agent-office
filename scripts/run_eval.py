@@ -163,6 +163,20 @@ def wilson(ok, n, z=1.96):
     return round(100 * max(0, c - h)), round(100 * min(1, c + h))
 
 
+def routing(model_rows):
+    """Stricter view of the same rows: exact agent set, and how often extra agents were added.
+    'Overall' stays the original scoring (expected agents present, none forbidden) so old runs stay comparable."""
+    exact = extra = n = 0
+    for r in model_rows:
+        exp, got = json.loads(r["expected"]), json.loads(r["got"] or "null")
+        if not isinstance(exp, list) or not isinstance(got, list):
+            continue
+        n += 1
+        exact += set(exp) == set(got)
+        extra += bool(set(got) - set(exp))
+    return (f"{round(100 * exact / n)}%", f"{round(100 * extra / n)}%", n) if n else ("–", "–", 0)
+
+
 def report():
     R = [r for r in rows() if not r["error"]]
     models = sorted({r["model"] for r in R}, key=lambda m: (m != "keywords", m))
@@ -180,12 +194,13 @@ def report():
             ok, k = cell[(m, t)]
             vals.append(f"{round(100 * ok / k)}%" if k else "–")
         lines.append(f"| {t if t != 'all' else '**all**'} | {n} | " + " | ".join(vals) + " |")
-    ci = ["", "| Model | Overall | 95% CI | Avg latency |", "|---|---|---|---|"]
+    ci = ["", "| Model | Overall | 95% CI | Exact routing | Extra agents | Avg latency |", "|---|---|---|---|---|---|"]
     for m in models:
         ok, k = cell[(m, "all")]
         lo, hi = wilson(ok, k)
         lat = [float(r["latency"]) for r in R if r["model"] == m and float(r["latency"])]
-        ci.append(f"| `{m}` | {round(100 * ok / k)}% | {lo}–{hi}% | "
+        exact, extra, routed = routing(r for r in R if r["model"] == m)
+        ci.append(f"| `{m}` | {round(100 * ok / k)}% | {lo}–{hi}% | {exact} | {extra} | "
                   f"{(str(round(sum(lat) / len(lat), 1)) + ' s') if lat else '0 s'} |")
     body = "\n".join(lines + ci)
     text = EVAL.read_text(encoding="utf-8")
