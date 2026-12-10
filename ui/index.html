@@ -298,7 +298,7 @@ async function loadSheet(name) {
     new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = `/assets/${name}.png`; })]);
   SHEETS[name] = {meta, img};
 }
-const sheetsReady = Promise.all(["office", "chars", "fx", "city", "buildings"].map(loadSheet)).catch(() => null);
+const sheetsReady = Promise.all(["office", "chars", "fx", "city"].map(loadSheet)).catch(() => null);
 function frameOf(name) {
   for (const s of Object.values(SHEETS)) { const f = s.meta.frames[name]; if (f) return [s.img, f]; }
   return null;
@@ -615,77 +615,132 @@ function carStep(c, dt) {
   c.x += L0.v * dt;
   if ((c.x - end) * dir >= 0) { c.passes++; c.wait = 1.5 + Math.random() * 4; c.x = start; window.__carLog?.push([c.id, c.s, performance.now()]); }
 }
-// The back street: two low glass plazas on the pavement, two glass towers behind them, warm brick and stone between.
-// A building is a stack of tiers [dx, dy, w, d, top]; the front face (+y) looks onto the back road and takes the sun.
-const BLD = [
-  {m: "warm", c: 0, f: 0, x: -27, y: -18, t: [[0, 0, 6, 6, 56]]},
-  {m: "glass", g: 0, shop: 1, x: -20, y: -19, t: [[0, 0, 11, 7, 34]]},                                  // plaza A
-  {m: "glass", g: 1, shop: 1, x: -8, y: -18, t: [[0, 0, 5, 6, 72]]},
-  {m: "glass", g: 1, x: -22, y: -31, t: [[0, 0, 9, 8, 70], [1, 1, 7, 6, 118], [2.2, 2.2, 4.6, 3.6, 158]]},  // stepped tower
-  {m: "warm", c: 4, f: 1, x: -2, y: -18, t: [[0, 0, 6, 6, 46]]},
-  {m: "glass", g: 2, shop: 1, x: 5, y: -18, t: [[0, 0, 5, 6, 64]]},
-  {m: "glass", g: 1, shop: 1, x: 11, y: -19, t: [[0, 0, 12, 7, 30]]},                                  // plaza B
-  {m: "warm", c: 0, f: 2, x: 24, y: -18, t: [[0, 0, 6, 6, 64]]},
-  {m: "glass", g: 0, spire: 1, x: 6, y: -28, t: [[0, 0, 4.4, 4.4, 190], [1.1, 1.1, 2.2, 2.2, 204]]},      // thin tower
-  {m: "glass", g: 0, shop: 1, x: 31, y: -18, t: [[0, 0, 6, 6, 52]]},
-  {m: "warm", c: 4, f: 0, x: 38, y: -18, t: [[0, 0, 5, 6, 58]]},
-  {m: "glass", g: 2, shop: 1, x: 44, y: -18, t: [[0, 0, 6, 6, 70]]},
-  {m: "glass", g: 1, shop: 1, x: 51, y: -18, t: [[0, 0, 5, 6, 40]]},
-  {m: "glass", g: 0, shop: 1, x: -28, y: -10, t: [[0, 0, 6, 6, 62]]}, {m: "warm", c: 4, f: 2, x: -28, y: -2, t: [[0, 0, 6, 7, 38]]},
-  {m: "glass", g: 1, shop: 1, x: -28, y: 7, t: [[0, 0, 6, 6, 74]]}, {m: "glass", g: 2, shop: 1, x: -28, y: 15, t: [[0, 0, 6, 6, 46]]},
-  {m: "glass", g: 2, shop: 1, x: SX1 + 4, y: -10, t: [[0, 0, 6, 6, 54]]}, {m: "warm", c: 0, f: 0, x: SX1 + 4, y: -2, t: [[0, 0, 6, 6, 66]]}];
-// warm facades [roof, front, side, window]: tile red, sage, mustard, petrol blue, warm stone
-const BPAL = [["#D29C87", "#B36C53", "#8E523D", "#3D4F5A"], ["#A3BBA8", "#74917B", "#59735F", "#2C3F47"], ["#DCC28E", "#BC9A57", "#977A40", "#3D4F5A"],
-  ["#8DAEB9", "#577F8D", "#41636E", "#26373F"], ["#D3C4AF", "#B6A28A", "#94816B", "#3D4F5A"]];
-// glass [sunlit face, shaded face, floor line, roof]: petrol blue, smoke, sea green
-const GPAL = [["#7FAFBE", "#46707F", "#2B4550", "#59636C"], ["#97A2AC", "#58626C", "#353D45", "#5E6168"], ["#8DB8AA", "#4F7A6E", "#2C4640", "#5B6462"]];  // + sea green
+// The street behind the office: a small Turkish neighbourhood across the back road. Each plot keeps its place and size and
+// holds one building, made at the art scale of the kahveci (city atlas "cafe", whoamnesia/agent-office @131c504): 1 tile =
+// 32 x 16 px, flat pixel colours, a dark eave band, striped awnings, warm shop glass, a grey plinth. Sprites are built once
+// into SHEETS (frames nb_<i>, nb_<i>_night) and drawn with spr like any atlas frame.
+const BLD = [  // k: dukkan shop with a flat for rent above, apt balconied block, ev house with a cumba bay, kose corner shop, carsi two-storey row
+  {k: "kose", x: -27, y: -18, w: 6, d: 6, n: "BAKKAL"}, {k: "carsi", x: -20, y: -19, w: 11, d: 7}, {k: "apt", x: -8, y: -18, w: 5, d: 6},
+  {k: "apt", x: -22, y: -31, w: 9, d: 8, up: 4}, {k: "ev", x: -2, y: -18, w: 6, d: 6}, {k: "dukkan", x: 5, y: -18, w: 5, d: 6, n: "FIRIN"},
+  {k: "carsi", x: 11, y: -19, w: 12, d: 7}, {k: "apt", x: 24, y: -18, w: 6, d: 6}, {k: "ev", x: 6, y: -28, w: 4.4, d: 4.4, up: 2},
+  {k: "kose", x: 31, y: -18, w: 6, d: 6, n: "ECZANE"}, {k: "ev", x: 38, y: -18, w: 5, d: 6, up: 2}, {k: "dukkan", x: 44, y: -18, w: 6, d: 6, n: "KASAP"},
+  {k: "apt", x: 51, y: -18, w: 5, d: 6, up: 2},
+  {k: "dukkan", x: -28, y: -10, w: 6, d: 6, n: "BERBER"}, {k: "apt", x: -28, y: -2, w: 6, d: 7}, {k: "ev", x: -28, y: 7, w: 6, d: 6},
+  {k: "kose", x: -28, y: 15, w: 6, d: 6, n: "MANAV"}, {k: "ev", x: SX1 + 4, y: -10, w: 6, d: 6}, {k: "dukkan", x: SX1 + 4, y: -2, w: 6, d: 6, n: "TERZI"}];
+const NB = {  // the kahveci's colours: cream plaster, brick, ochre, matt green walls; its eave, roof, plinth and shop glass
+  wall: {krem: ["#E9DCC4", "#CDBB9C"], tugla: ["#B4654B", "#94503B"], hardal: ["#DDB06A", "#BE9152"], yesil: ["#8A9C70", "#6E7F57"]},
+  eave: ["#632A26", "#572022"], roof: "#7A4B33", plinth: ["#72626C", "#65555F"], shop: ["#DDBEA2", "#C19D80"], dark: "#4A2E24",
+  win: "#5B4E5A", frame: "#F3EBDC", tile: ["#C4583F", "#9E4432", "#7A3326"], wood: ["#996242", "#7A4B33"],
+  awn: {kirmizi: "#C94F45", yesil: "#4F7F5B", hardal: "#D29A3A", mavi: "#4E6F8E"}, stripe: "#E9E1D4", lit: "#F2C879"};
+const NBWALL = ["krem", "tugla", "hardal", "yesil"], NBAWN = ["yesil", "hardal", "mavi", "kirmizi"];
 const SHADOW = "rgba(52,62,84,.17)", SUN = 0.028;  // one light for the whole street: shadows fall toward +x (screen right)
-// The buildings around the office are drawn with the decorative towers of the buildings atlas (whoamnesia/agent-office @131c504).
-// Each frame is anchored at the back corner of a square footprint sourceSize.w / TW tiles wide; it is scaled to the
-// largest square that fits its plot and set against the plot's front edge, so it stands on the same pavement.
-const ROW = [...BLD].sort((u, v) => u.x - v.x || u.y - v.y);  // every plot, the side ones too: west column, back row, east column
-ROW.forEach((b, i) => b.tower = `dtower_${i % 5}`);  // neighbours never share a frame
-function towerFit(b) {
-  const hit = frameOf(b.tower); if (!hit) return null;
-  const f = hit[1], [, , w, d] = b.t[0], m = Math.min(w, d), s = m / (f.sourceSize.w / TW);
-  const ax = b.x + (w - m) / 2, ay = b.y + d - m, H = (f.anchor.y * f.sourceSize.h - f.spriteSourceSize.y) * s - m * TH;
-  return {ax, ay, m, s, H};
-}
-// The row behind the office is built from the atlas storey frames the way agent-office stacks its own tower
-// (render/building.ts @131c504): tower_lobby at z 0, then per storey tower_slab at lobbyH + i * storeyH and the facade
-// slabH above it, a roof on top. Mirrored so the lobby door faces the back road; scaled so the 16 x 20 tile floor fits
-// the plot; facades recoloured warm. Low and mid heights keep the office the centre of the scene.
-const MAN = {lobbyH: 52, storeyH: 66, slabH: 8};
-const HOUSE = {"-27,-18": [2, "brick", "tower_slab"], "-22,-31": [4, "blue", "tower_roof"], "-20,-19": [1, "cream", "tower_roof"],
-  "-8,-18": [3, "olive", "tower_slab"], "-2,-18": [2, "brick", "tower_roof"], "5,-18": [3, "cream", "tower_slab"], "6,-28": [4, "olive", "tower_roof"],
-  "11,-19": [1, "blue", "tower_roof"], "24,-18": [3, "brick", "tower_slab"], "31,-18": [2, "cream", "tower_roof"], "38,-18": [3, "olive", "tower_slab"],
-  "44,-18": [2, "blue", "tower_roof"], "51,-18": [3, "brick", "tower_slab"]};  // plot -> [storeys, facade tint, roof frame]
-const TINT = {brick: "#B4654B", cream: "#E3CDA0", olive: "#8C9258", blue: "#6E8797"};
-for (const b of BLD) if (HOUSE[`${b.x},${b.y}`]) { b.house = HOUSE[`${b.x},${b.y}`]; delete b.tower; }
-function houseFit(b) {
-  const [, , w, d] = b.t[0], s = Math.min(w / 16, d / 20), fw = 16 * s, fd = 20 * s;  // mirrored: 16 tiles along x, 20 along y
-  return {ax: b.x + (w - fw) / 2, ay: b.y + d - fd, fw, fd, s, H: (MAN.lobbyH + b.house[0] * MAN.storeyH) * s};
-}
-sheetsReady.then(() => {  // warm copies of tower_facade: the same pixels, hue and saturation from the tint, alpha kept
-  const hit = frameOf("tower_facade"); if (!hit) return;
-  const [img, f] = hit;
-  for (const [k, c] of Object.entries(TINT)) {
-    const cv2 = document.createElement("canvas"); cv2.width = f.frame.w; cv2.height = f.frame.h; const x = cv2.getContext("2d");
-    x.drawImage(img, f.frame.x, f.frame.y, f.frame.w, f.frame.h, 0, 0, f.frame.w, f.frame.h);
-    x.globalCompositeOperation = "color"; x.globalAlpha = 0.85; x.fillStyle = c; x.fillRect(0, 0, f.frame.w, f.frame.h);
-    x.globalCompositeOperation = "destination-in"; x.globalAlpha = 1; x.drawImage(img, f.frame.x, f.frame.y, f.frame.w, f.frame.h, 0, 0, f.frame.w, f.frame.h);
-    SHEETS[`tint_${k}`] = {img: cv2, meta: {frames: {[`tower_facade~${k}`]: {...f, frame: {x: 0, y: 0, w: f.frame.w, h: f.frame.h}}}}};
-  }
+const NIGHTSPR = [];  // night window layers, drawn after the dusk tint
+const LIT = [], NIGHT = /[?&]night\b/.test(location.search);  // ?night previews the night view at any hour
+const rnd = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
+BLD.forEach((b, i) => {  // the building stands at the front of its plot: shallow like the kahveci, the plot's full width less a margin
+  b.fd = Math.min(b.d - 0.6, b.k === "apt" ? 5 : 4); b.fw = b.w - 0.6; b.fx = b.x + 0.3; b.fy = b.y + b.d - b.fd - 0.3;
+  b.wall = NBWALL[i % 4]; b.awn = NBAWN[(i + 1) % 4];
+  b.up = b.up ?? {dukkan: 1, apt: 3, ev: 1, kose: 1, carsi: 1}[b.k];
+  b.H = 32 + b.up * 24;  // wall top in art px: a 32 px shop floor (the kahveci's wall is about 38) and 24 px storeys
+  b.roofH = b.k === "apt" || b.k === "ev" || b.k === "carsi" ? Math.round(Math.min(b.fd, b.fw) * 4.5) : 4;
 });
+function makeBuilding(b, seed) {  // one building in art pixels; returns the day canvas, the night window layer and the anchor
+  const w = b.fw, d = b.fd, H = b.H, top = H + b.roofH + 16, W = Math.ceil((w + d) * 16) + 8, Hh = Math.ceil((w + d) * 8 + top) + 8;
+  const ox = d * 16 + 4, oy = top + 4, mk = () => { const c = document.createElement("canvas"); c.width = W; c.height = Hh; return [c, c.getContext("2d")]; };
+  const [cv1, g] = mk(), [cv2, gn] = mk(), R = (n) => rnd(seed * 7.3, n);
+  const P = (x, y, z) => [ox + (x - y) * 16, oy + (x + y) * 8 - z];
+  const fill = (c, pts, cx = g) => {  // a convex polygon filled column by column: hard 2:1 pixel steps, no anti-aliasing
+    const p = pts.map(a => P(...a)); cx.fillStyle = c;
+    const x0 = Math.floor(Math.min(...p.map(q => q[0]))), x1 = Math.ceil(Math.max(...p.map(q => q[0])));
+    for (let X = x0; X < x1; X++) { const s = X + 0.5; let lo = Infinity, hi = -Infinity;
+      for (let i = 0; i < p.length; i++) { const [ax, ay] = p[i], [bx, by] = p[(i + 1) % p.length];
+        if (ax === bx || (s - ax) * (s - bx) > 0) continue;
+        const y = ay + (by - ay) * (s - ax) / (bx - ax); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+      if (hi > lo) cx.fillRect(X, Math.round(lo), 1, Math.max(1, Math.round(hi) - Math.round(lo))); } };
+  const F = (u0, u1, z0, z1, c, cx) => fill(c, [[u0, d, z0], [u1, d, z0], [u1, d, z1], [u0, d, z1]], cx);  // a rect on the road face
+  const S = (v0, v1, z0, z1, c, cx) => fill(c, [[w, v0, z0], [w, v1, z0], [w, v1, z1], [w, v0, z1]], cx);  // a rect on the side face
+  const [wl, ws] = NB.wall[b.wall], aw = NB.awn[b.awn];
+  F(0, w, 0, H, wl); S(0, d, 0, H, ws);
+  if (b.wall === "tugla") for (let z = 6; z < H; z += 4) { F(0, w, z, z + 1, "#A45A43"); S(0, d, z, z + 1, "#86492F"); }  // brick courses
+  F(0, w, 0, 3, NB.plinth[0]); S(0, d, 0, 3, NB.plinth[1]);
+  const win = (face, u, z, ww = 0.5, wh = 13, shut) => {  // a cream-framed window; some stay lit at night
+    const Q = face === "F" ? F : S;
+    Q(u - 0.06, u + ww + 0.06, z - 1, z + wh + 1, NB.frame); Q(u, u + ww, z, z + wh, NB.win);
+    Q(u, u + ww, z + wh - 3, z + wh, "#6E6070");
+    if (shut) { Q(u - 0.22, u - 0.08, z, z + wh, NB.wood[0]); Q(u + ww + 0.08, u + ww + 0.22, z, z + wh, NB.wood[0]); }
+    if (R(u * 9 + z + (face === "F" ? 0 : 50)) < 0.45) Q(u, u + ww, z, z + wh - 3, NB.lit, gn); };
+  const row = (len, step) => { const n = Math.max(1, Math.floor(len / step)), gap = len / n; return [...Array(n)].map((_, i) => gap * i + gap / 2 - 0.25); };
+  const shopfront = (u0, u1, awnC) => {  // the kahveci's ground floor: warm glass between posts, a door, a striped awning, a sign board
+    F(u0 + 0.1, u1 - 0.1, 3, 24, NB.shop[0]); F(u0 + 0.1, u1 - 0.1, 3, 24, NB.lit, gn);
+    for (let u = u0 + 0.1; u < u1 - 0.1; u += 1.1) F(u, u + 0.08, 3, 24, NB.dark);
+    const e = u0 + (u1 - u0) * 0.62; F(e, e + 0.55, 3, 21, NB.dark); F(e + 0.05, e + 0.5, 4, 20, NB.wood[1]);
+    F(u0 + 0.1, u1 - 0.1, 24, 26, NB.dark);
+    for (let u = u0, i = 0; u < u1 - 0.01; u += 0.25, i++) {  // the awning slopes out over the pavement, then its valance
+      const v = Math.min(u + 0.25, u1), c = i % 2 ? NB.stripe : awnC;
+      fill(c, [[u, d, 31], [v, d, 31], [v, d + 0.9, 24], [u, d + 0.9, 24]]); fill(c, [[u, d + 0.9, 24], [v, d + 0.9, 24], [v, d + 0.9, 21], [u, d + 0.9, 21]]); }
+  };
+  const k = b.k;
+  if (k === "dukkan" || k === "kose") { shopfront(0, w, aw); S(0.5, d - 0.4, 3, 24, k === "kose" ? NB.shop[1] : ws); if (k === "kose") {
+      S(0.5, d - 0.4, 3, 24, NB.lit, gn);
+      for (let v = 0.5, i = 0; v < d - 0.41; v += 0.25, i++) { const c = i % 2 ? NB.stripe : aw, v2 = Math.min(v + 0.25, d - 0.4);  // the awning turns the corner
+        fill(c, [[w, v, 31], [w, v2, 31], [w + 0.9, v2, 24], [w + 0.9, v, 24]]); fill(c, [[w + 0.9, v, 24], [w + 0.9, v2, 24], [w + 0.9, v2, 21], [w + 0.9, v, 21]]); } }
+    else for (const v of row(d - 0.6, 1.4)) win("S", v + 0.3, 8, 0.5, 12, false); }
+  else if (k === "carsi") { const n = Math.max(2, Math.round(w / 3.6)), sw = w / n;  // three shop fronts under one roof, each its own awning
+    for (let i = 0; i < n; i++) { shopfront(i * sw, (i + 1) * sw, NB.awn[NBAWN[(seed + i) % 4]]); F(i * sw - 0.05, i * sw + 0.08, 3, 32, ws); }
+    for (const v of row(d, 1.5)) win("S", v, 8, 0.5, 12, false); }
+  else {  // apt and ev: a door with a step and small ground-floor windows
+    const e = w * 0.5 - 0.3; F(e - 0.08, e + 0.68, 3, 24, NB.frame); F(e, e + 0.6, 3, 23, NB.wood[1]); F(e + 0.28, e + 0.32, 3, 23, NB.dark);
+    fill(NB.plinth[1], [[e - 0.2, d, 3], [e + 0.8, d, 3], [e + 0.8, d + 0.3, 3], [e - 0.2, d + 0.3, 3]]);
+    for (const u of row(w, 1.6)) if (Math.abs(u + 0.25 - (e + 0.3)) > 0.8) win("F", u, 9, 0.5, 12, k === "ev");
+    for (const v of row(d, 1.6)) win("S", v, 9, 0.5, 12, k === "ev"); }
+  for (let f = 0; f < b.up; f++) { const z = 32 + f * 24 + 6;  // upper floors
+    F(0, w, z - 7, z - 6, NB.eave[0]); S(0, d, z - 7, z - 6, NB.eave[1]);
+    for (const u of row(w, k === "apt" ? 1.3 : 1.6)) win("F", u, z, 0.5, 14, k === "ev" || k === "dukkan");
+    for (const v of row(d, 1.5)) win("S", v, z, 0.5, 14, k === "ev");
+    if (k === "apt") { const u0 = w * 0.18, u1 = w * 0.82, zb = z - 4;  // a balcony slab with railings on every upper floor
+      fill(NB.wall.krem[1], [[u0, d, zb], [u1, d, zb], [u1, d + 0.55, zb], [u0, d + 0.55, zb]]);
+      fill(NB.plinth[0], [[u0, d + 0.55, zb - 2], [u1, d + 0.55, zb - 2], [u1, d + 0.55, zb], [u0, d + 0.55, zb]]);
+      fill(NB.dark, [[u0, d + 0.55, zb + 8], [u1, d + 0.55, zb + 8], [u1, d + 0.55, zb + 9], [u0, d + 0.55, zb + 9]]);
+      for (let u = u0; u <= u1 + 0.01; u += 0.19) fill(NB.dark, [[u, d + 0.55, zb], [u + 0.06, d + 0.55, zb], [u + 0.06, d + 0.55, zb + 8], [u, d + 0.55, zb + 8]]);
+      fill(NB.dark, [[u1, d, zb], [u1, d + 0.55, zb], [u1, d + 0.55, zb + 9], [u1, d, zb + 9]]); }
+    if (k === "ev" && f === 0) { const u0 = w * 0.3, u1 = w * 0.7, z0 = z - 5, z1 = z + 18, o = 0.6;  // the cumba: a timber bay over the door
+      fill(NB.wood[1], [[u1, d, z0], [u1, d + o, z0], [u1, d + o, z1], [u1, d, z1]]);
+      fill(NB.wood[0], [[u0, d + o, z0], [u1, d + o, z0], [u1, d + o, z1], [u0, d + o, z1]]);
+      fill(NB.dark, [[u0, d, z1], [u1, d, z1], [u1, d + o, z1], [u0, d + o, z1]]);
+      for (let u = u0 + 0.15; u < u1 - 0.4; u += 0.55) { fill(NB.frame, [[u, d + o, z0 + 4], [u + 0.42, d + o, z0 + 4], [u + 0.42, d + o, z0 + 18], [u, d + o, z0 + 18]]);
+        fill(NB.win, [[u + 0.05, d + o, z0 + 5], [u + 0.37, d + o, z0 + 5], [u + 0.37, d + o, z0 + 17], [u + 0.05, d + o, z0 + 17]]);
+        if (R(u * 13) < 0.6) fill(NB.lit, [[u + 0.05, d + o, z0 + 5], [u + 0.37, d + o, z0 + 5], [u + 0.37, d + o, z0 + 17], [u + 0.05, d + o, z0 + 17]], gn); } }
+  }
+  F(0, w, H - 4, H, NB.eave[0]); S(0, d, H - 4, H, NB.eave[1]);  // the kahveci's dark eave band under every roof
+  const rh = b.roofH, o = 0.25;
+  if (k === "dukkan" || k === "kose") { fill(NB.roof, [[0, 0, H], [w, 0, H], [w, d, H], [0, d, H]]);  // flat roof like the kahveci's
+    fill(NB.wood[1], [[0.3, 0.3, H], [w - 0.3, 0.3, H], [w - 0.3, d - 0.3, H], [0.3, d - 0.3, H]]);
+    fill("#9C9295", [[0.8, 0.8, H + 5], [1.8, 0.8, H + 5], [1.8, 1.6, H + 5], [0.8, 1.6, H + 5]]); fill("#72626C", [[1.8, 0.8, H], [1.8, 1.6, H], [1.8, 1.6, H + 5], [1.8, 0.8, H + 5]]);
+    fill("#8D8086", [[0.8, 1.6, H], [1.8, 1.6, H], [1.8, 1.6, H + 5], [0.8, 1.6, H + 5]]); }
+  else if (k === "apt") { const c = Math.min(d / 2, w / 2);  // a hipped tile roof
+    fill(NB.tile[0], [[-o, d + o, H], [w + o, d + o, H], [w - c, d / 2, H + rh], [c, d / 2, H + rh]]);
+    fill(NB.tile[1], [[w + o, d + o, H], [w + o, -o, H], [w - c, d / 2, H + rh]]);
+    for (let z = H + 3; z < H + rh - 1; z += 3) { const t = (z - H) / rh; fill(NB.tile[2], [[-o + t * (c + o), d + o - t * (d / 2 + o), z], [w + o - t * (c + o), d + o - t * (d / 2 + o), z],
+      [w + o - t * (c + o), d + o - t * (d / 2 + o), z + 0.8], [-o + t * (c + o), d + o - t * (d / 2 + o), z + 0.8]]); } }
+  else {  // ev and carsi: a gable tile roof, its ridge along the street, the gable end plastered
+    fill(ws, [[w, d, H], [w, 0, H], [w, d / 2, H + rh]]);
+    fill(NB.tile[0], [[-o, d + o, H - 1], [w + o, d + o, H - 1], [w + o, d / 2, H + rh], [-o, d / 2, H + rh]]);
+    fill(NB.tile[1], [[w + o, d + o, H - 1], [w + o + 0.01, d / 2, H + rh], [w + o, d / 2 - 0.15, H + rh], [w + o - 0.01, d + o, H - 1.5]]);
+    for (let z = H + 2; z < H + rh - 1; z += 3) { const t = (z - H + 1) / (rh + 1), y = d + o - t * (d / 2 + o); fill(NB.tile[2], [[-o, y, z], [w + o, y, z], [w + o, y, z + 0.8], [-o, y, z + 0.8]]); }
+    fill(NB.tile[2], [[-o, d / 2, H + rh], [w + o, d / 2, H + rh], [w + o, d / 2, H + rh + 2], [-o, d / 2, H + rh + 2]]);
+    if (k === "ev") fill("#8E3F2F", [[w * 0.7, d / 2 - 0.4, H + rh - 2], [w * 0.7 + 0.5, d / 2 - 0.4, H + rh - 2], [w * 0.7 + 0.5, d / 2 - 0.4, H + rh + 9], [w * 0.7, d / 2 - 0.4, H + rh + 9]]); }  // a chimney
+  return {day: cv1, night: cv2, ax: ox / W, ay: oy / Hh, W, Hh};
+}
+sheetsReady.then(() => BLD.forEach((b, i) => {
+  const m = makeBuilding(b, i + 1), f = {frame: {x: 0, y: 0, w: m.W, h: m.Hh}, sourceSize: {w: m.W, h: m.Hh}, spriteSourceSize: {x: 0, y: 0}, anchor: {x: m.ax, y: m.ay}};
+  SHEETS[`nb_${i}`] = {img: m.day, meta: {frames: {[`nb_${i}`]: f}}}; SHEETS[`nb_${i}_night`] = {img: m.night, meta: {frames: {[`nb_${i}_night`]: f}}};
+}));
 const PLANTS = Object.fromEntries(["pa_plant", "pa_plant_b", "pa_large_plant"].map(n => { const i = new Image(); i.src = `/assets/${n}.png`; return [n, i]; }));  // pixel-agents furniture
 function plant(n, x, y, k = 0.5) {  // a front-view pot standing on the pavement at tile (x, y), bottom centre
   const i = PLANTS[n]; if (!i.complete || !i.naturalWidth) return;
   const [px, py] = iso(x, y), w = i.naturalWidth * k * view.z, h = i.naturalHeight * k * view.z;
   ctx.drawImage(i, Math.round(px - w / 2), Math.round(py - h), Math.round(w), Math.round(h));
 }
-const NIGHTSPR = [];  // the atlas night overlays, drawn after the dusk tint
-const LIT = [], NIGHT = /[?&]night\b/.test(location.search);  // ?night previews the night view at any hour  // window quads that glow warm at night, refilled each frame
-const rnd = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
 function surroundings() {
   const P = (pts, c) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
   const R = (x0, y0, x1, y1, c) => P([iso(x0, y0), iso(x1, y0), iso(x1, y1), iso(x0, y1)], c);
@@ -694,99 +749,13 @@ function surroundings() {
   R(SX0 - 0.3, BACK - 0.3, SX1 + 0.3, WH + 0.3, "#B3AB9C");      // a kerb where the tiled ground starts
   LIT.length = 0;
   NIGHTSPR.length = 0;
-  const foot = (b) => { if (b.house) { const h = houseFit(b); return [h.ax, h.ay, h.fw, h.fd, h.H]; }
-    const t = b.tower && towerFit(b); return t ? [t.ax, t.ay, t.m, t.m, t.H] : [b.x, b.y, b.t[0][2], b.t[0][3], b.t[b.t.length - 1][4]]; };
-  for (const b of BLD) { const [x, y, w, d] = foot(b); R(x - 0.5, y - 0.5, x + w + 0.5, y + d + 0.5, "#C6BFB2"); }  // each building on its plinth
-  for (const b of BLD) { const [x, y, w, d, H] = foot(b), L = H * SUN; P([iso(x + w, y), iso(x + w + L, y), iso(x + w + L, y + d), iso(x + w, y + d)], SHADOW); }
-  for (const b of [...BLD].sort((u, v) => { const [a, c] = foot(u), [e, g] = foot(v); return a + c - e - g; })) {
-    if (b.house) {
-      const {ax, ay, fw, fd, s} = houseFit(b), [n, tint, roof] = b.house;
-      spr("tower_lobby", ax, ay, 0, true, null, s);
-      for (let i = 0; i < n; i++) { const z = MAN.lobbyH + i * MAN.storeyH;
-        spr("tower_slab", ax, ay, z * s, true, null, s);
-        spr(frameOf(`tower_facade~${tint}`) ? `tower_facade~${tint}` : "tower_facade", ax, ay, (z + MAN.slabH) * s, true, null, s);
-        NIGHTSPR.push(["tower_facade_lit", ax, ay, s, (z + MAN.slabH) * s]); }
-      spr(roof, ax, ay, (MAN.lobbyH + n * MAN.storeyH) * s, true, null, s);
-      const fy = ay + fd + 0.35, big = fw > 5.4;  // pots either side of the front, on the pavement
-      plant(big ? "pa_large_plant" : "pa_plant", ax + 0.5, fy); plant(big ? "pa_large_plant" : "pa_plant_b", ax + fw - 0.5, fy);
-      continue;
-    }
-    const tf = b.tower && towerFit(b);
-    if (tf) { spr(b.tower, tf.ax, tf.ay, 0, false, null, tf.s); NIGHTSPR.push([b.tower + "_night", tf.ax, tf.ay, tf.s]); continue; }
-    let z0 = 0;
-    b.t.forEach(([dx, dy, w, d, z1], ti) => {
-      const x = b.x + dx, y = b.y + dy, x1 = x + w, y1 = y + d;
-      const fr = (k, z) => iso(x + k, y1, z), sd = (k, z) => iso(x1, y + k, z);
-      const Q = (at, u0, u1, za, zb, c) => P([at(u0, za), at(u1, za), at(u1, zb), at(u0, zb)], c);
-      const idx = BLD.indexOf(b);
-      const box = (bx, by, bw, bd, za, zb, cTop, cFr, cSd) => {  // a plain volume: front face, side face, roof
-        P([iso(bx, by + bd, za), iso(bx + bw, by + bd, za), iso(bx + bw, by + bd, zb), iso(bx, by + bd, zb)], cFr);
-        P([iso(bx + bw, by, za), iso(bx + bw, by + bd, za), iso(bx + bw, by + bd, zb), iso(bx + bw, by, zb)], cSd);
-        P([iso(bx, by, zb), iso(bx + bw, by, zb), iso(bx + bw, by + bd, zb), iso(bx, by + bd, zb)], cTop); };
-      const glow = (at, u0, u1, za, zb, c) => LIT.push({q: [at(u0, za), at(u1, za), at(u1, zb), at(u0, zb)], c});
-      if (b.m === "glass") {
-        const [lit, shade, line, roof] = GPAL[b.g];
-        const wide = w >= 9, slim = b.spire || (b.t.length === 1 && w <= 5);  // proportions pick the rhythm: wide reads in bands, slim in columns
-        const mod = wide ? 1.7 : slim ? 0.85 : 1.25, fh = wide ? 10 : 8.5, band = wide ? 2.4 : slim ? 0.7 : 1.4, mull = slim ? 0.14 : 0.07;
-        const plant = !ti && b.t.length === 1 && !wide ? idx % 3 : -1;      // 0 parapet and a small box, 1 a set-back top floor, 2 a matte plant volume
-        const roofZ = wide ? z1 - 4 : plant === 2 ? z1 - 6 : z1, g0 = ti ? z0 : 12;
-        const glass = (gx, gy, gw, gd, za, zb, refl) => {  // glass between a ground line and a roof slab, cut into floors and modules
-          const gx1 = gx + gw, gy1 = gy + gd, F = (k, z) => iso(gx + k, gy1, z), S = (k, z) => iso(gx1, gy + k, z), top = zb - 1.4;
-          Q(F, 0, gw, za, top, lit); Q(S, 0, gd, za, top, shade);
-          for (let z = za; z < top - 1; z += fh) {
-            Q(F, 0, gw, z, z + band, line); Q(S, 0, gd, z, z + band, line);
-            const zt = Math.min(z + fh, top) - 0.5;
-            for (let k = 0; k + mod <= gw + 0.01; k += mod) if (rnd(gx + k, z + idx) < 0.28) glow(F, k + 0.12, k + mod - 0.12, z + band + 0.4, zt, rnd(k, z) < 0.5 ? "#F4CC74" : "#E7A64C");
-            for (let k = 0; k + mod <= gd + 0.01; k += mod) if (rnd(gy + k, z + idx * 3) < 0.2) glow(S, k + 0.12, k + mod - 0.12, z + band + 0.4, zt, "#D9A04A");
-          }
-          for (let k = mod; k < gw - 0.05; k += mod) Q(F, k - mull / 2, k + mull / 2, za, top, "rgba(26,38,46,.72)");
-          for (let k = mod; k < gd - 0.05; k += mod) Q(S, k - mull / 2, k + mull / 2, za, top, "rgba(18,26,32,.72)");
-          if (refl && gw >= 3 * mod && top - za > 2 * fh) {  // one soft band of sky across a few upper panels
-            const k0 = Math.min(gw - 3 * mod, (idx * 1.3) % gw), zr = top - 2 * fh;
-            P([F(k0, zr), F(k0 + 1.6 * mod, zr), F(k0 + 3 * mod, top - 0.6), F(k0 + 1.4 * mod, top - 0.6)], "rgba(255,255,255,.17)"); }
-          Q(F, 0, gw, top, zb, "#C9C5BC"); Q(S, 0, gd, top, zb, "#A29E96");  // the roof slab edge, apart from the glass
-          P([iso(gx, gy, zb), iso(gx1, gy, zb), iso(gx1, gy1, zb), iso(gx, gy1, zb)], "#B9B5AC");
-          P([iso(gx + 0.25, gy + 0.25, zb), iso(gx1 - 0.25, gy + 0.25, zb), iso(gx1 - 0.25, gy1 - 0.25, zb), iso(gx + 0.25, gy1 - 0.25, zb)], roof); };
-        if (!ti) {  // the ground floor: its own frame, a slab above it, wide panels and an entrance on the road side
-          const shop = b.shop, gl = shop ? "#E8C58E" : "#3B4A54";
-          Q(fr, 0, w, 0, 10.5, gl); Q(sd, 0, d, 0, 10.5, shop ? "#B8956B" : "#2E3B43");
-          for (let k = 0; k <= w + 0.01; k += 2.1) Q(fr, Math.min(k, w - 0.18), Math.min(k, w - 0.18) + 0.18, 0, 10.5, "#2A3137");
-          for (let k = 0; k <= d + 0.01; k += 2.1) Q(sd, Math.min(k, d - 0.18), Math.min(k, d - 0.18) + 0.18, 0, 10.5, "#22292E");
-          Q(fr, 0, w, 8.3, 8.7, "#2A3137");
-          if (shop) for (let k = 0, n = 0; k + 2.1 <= w; k += 2.1, n++) if (n % 3 !== 1) glow(fr, k + 0.25, k + 1.95, 0.4, 8.1, "#F2C77A");
-          const e = w / 2 - 0.9;
-          Q(fr, e - 0.2, e + 2, 0, 8.6, "#DAD5CA"); Q(fr, e, e + 1.8, 0, 8, "#26313A"); Q(fr, e + 0.88, e + 0.92, 0, 8, "#DAD5CA");  // framed double door
-          P([iso(x + e - 0.5, y1, 9.4), iso(x + e + 2.3, y1, 9.4), iso(x + e + 2.3, y1 + 1, 9), iso(x + e - 0.5, y1 + 1, 9)], "#2E3338");  // canopy over the door
-          Q(fr, 0, w, 10.5, 12, "#D3CEC4"); Q(sd, 0, d, 10.5, 12, "#ACA79E");
-        }
-        glass(x, y, w, d, g0, plant === 1 ? z1 - 9 : roofZ, true);
-        if (plant === 1) glass(x + 0.8, y + 0.8, w - 1.6, d - 1.6, z1 - 9, z1, false);
-        if (plant === 0) box(x + 0.8, y + 0.8, 1.4, 1.2, roofZ, roofZ + 4, "#CDD1D4", "#AEB3B7", "#8E9499");
-        if (plant === 2) { box(x + 0.7, y + 0.7, w - 2.2, d - 2.4, roofZ, z1, "#8F9396", "#7B8084", "#62676B");
-          for (let k = 0.5; k < w - 2.5; k += 0.6) Q((u, z) => iso(x + 0.7 + u, y + d - 1.7, z), k, k + 0.2, roofZ + 1, z1 - 1, "#5E6367"); }
-        if (wide) for (const [ux, uy, uw] of [[1.4, 1.4, 2.4], [w - 3.6, d - 3.2, 1.6]]) box(x + ux, y + uy, uw, 1.4, roofZ, z1, "#D9DCDE", "#B5BABD", "#959A9E");
-      } else {
-        const [top, lf, rt, win] = BPAL[b.c], f = b.f, roofZ = f === 2 ? z1 - 6 : z1;
-        Q(fr, 0, w, 0, roofZ, lf); Q(sd, 0, d, 0, roofZ, rt);
-        Q(fr, 0, w, 0, 10, rt); Q(sd, 0, d, 0, 10, lf);                    // a stone ground floor
-        Q(fr, 0, w, 10, 11.2, top); Q(sd, 0, d, 10, 11.2, lf);            // a string course over it
-        Q(fr, 0, w, roofZ - 1.8, roofZ, top); Q(sd, 0, d, roofZ - 1.8, roofZ, lf);  // a plain roof edge
-        P([iso(x, y, roofZ), iso(x1, y, roofZ), iso(x1, y1, roofZ), iso(x, y1, roofZ)], top);
-        P([iso(x + 0.3, y + 0.3, roofZ), iso(x1 - 0.3, y + 0.3, roofZ), iso(x1 - 0.3, y1 - 0.3, roofZ), iso(x + 0.3, y1 - 0.3, roofZ)], rt);
-        const win2 = (at, k, z, ww, wh, lightC) => {  // a window set deep in the wall: frame, sill, glass, the reveal's shadow
-          Q(at, k - 0.14, k + ww + 0.14, z - 0.5, z + wh + 0.5, top); Q(at, k, k + ww, z, z + wh, win);
-          Q(at, k, k + ww, z + wh - 1.1, z + wh, "rgba(0,0,0,.32)"); Q(at, k, k + 0.13, z, z + wh, "rgba(0,0,0,.26)");
-          Q(at, k - 0.2, k + ww + 0.2, z - 1, z - 0.4, lf);
-          if (lightC && rnd(k * 3 + idx, z + idx) < 0.3) glow(at, k + 0.16, k + ww - 0.06, z + 0.3, z + wh - 1.2, lightC); };
-        const cols = (len) => { const n = Math.max(1, Math.floor((len - 0.6) / 1.75)), gap = (len - n * 0.85) / (n + 1); return [...Array(n)].map((_, i) => gap + i * (0.85 + gap)); };
-        for (let z = 15; z < roofZ - 9; z += 13) { for (const k of cols(w)) win2(fr, k, z, 0.85, 7.5, "#F2C473"); for (const k of cols(d)) win2(sd, k, z, 0.85, 7.5, "#D99F4A"); }
-        const e = w * 0.42; Q(fr, e - 0.2, e + 1.1, 0, 8.6, top); Q(fr, e, e + 0.9, 0, 8, win);   // the street door
-        for (const k of [0.6, w - 1.9]) if (k + 1.3 < e - 0.3 || k > e + 1.4) { win2(fr, k, 2, 1.3, 6, null); if (b.c !== 4 && rnd(k, idx) < 0.6) glow(fr, k + 0.15, k + 1.15, 2.3, 7, "#EDB969"); }
-        if (f === 2) box(x + 0.9, y + 0.9, Math.min(2.6, w - 2), 1.8, roofZ, z1, top, lf, rt);  // a small set-back stair house
-        if (f === 1) box(x + w - 2, y + 1, 1.1, 1.1, roofZ, roofZ + 2.2, "#A9A49B", "#8F8A82", "#77736C");  // a chimney stack
-      }
-      z0 = z1;
-    });
+  for (const b of BLD) R(b.fx - 0.4, b.fy - 0.4, b.fx + b.fw + 0.4, b.fy + b.fd + 1.1, "#C6BFB2");  // each building on its plinth, the awning's pavement in front
+  for (const b of BLD) { const L = (b.H + b.roofH) * SUN, x = b.fx + b.fw, y = b.fy; P([iso(x, y), iso(x + L, y), iso(x + L, y + b.fd), iso(x, y + b.fd)], SHADOW); }
+  for (const b of [...BLD].sort((u, v) => u.fx + u.fy - v.fx - v.fy)) { const i = BLD.indexOf(b);
+    spr(`nb_${i}`, b.fx, b.fy); NIGHTSPR.push([`nb_${i}_night`, b.fx, b.fy, 1]);
+    if (b.n) sign(b.fx + b.fw * 0.4, b.fy + b.fd, 36, b.n, "#F2F0EB", "#3a2a22");
+    const py = b.fy + b.fd + (b.k === "apt" || b.k === "ev" ? 0.45 : 1.15), big = b.fw > 5.4;  // pots by the door, out on the pavement
+    plant(big ? "pa_large_plant" : "pa_plant", b.fx + 0.35, py); plant(b.k === "ev" ? "pa_plant_b" : "pa_plant", b.fx + b.fw - 0.35, py);
   }
 }
 function treeShadows() {  // the same light as the blocks, under every street and garden tree
@@ -1000,7 +969,7 @@ function draw(schedule = true) {
   items.sort((u, v) => u.d - v.d).forEach(i => i.f());
   if (night || dusk) {  // dim the room, then light lamps and screens back up
     ctx.fillStyle = night ? "rgba(16,18,48,.45)" : "rgba(60,30,60,.18)"; ctx.fillRect(0, 0, r.width, r.height);
-    if (night) for (const [n, x, y, s, z = 0] of NIGHTSPR) spr(n, x, y, z, n === "tower_facade_lit", null, s);
+    if (night) for (const [n, x, y, s, z = 0] of NIGHTSPR) spr(n, x, y, z, false, null, s);
     if (night) for (const {q, c} of LIT) { ctx.fillStyle = c; ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.fill(); }  // some windows on the street stay lit
     ctx.globalCompositeOperation = "lighter";
     const glow = (x, y, z, rad, c) => { const [gx, gy] = iso(x, y, z), R = rad * view.z, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, R); gr.addColorStop(0, c); gr.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gr; ctx.fillRect(gx - R, gy - R, R * 2, R * 2); };
