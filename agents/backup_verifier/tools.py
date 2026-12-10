@@ -10,6 +10,7 @@ from office.memory import SCHEMA
 from office.tools import S, tool
 
 TABLES = ("tasks", "approvals", "prefs")
+BACKUPS = ROOT / "memory" / "backups"
 
 
 def _expected() -> dict:
@@ -19,12 +20,12 @@ def _expected() -> dict:
 
 
 @tool("backup_verify", "Restore a SQLite backup into a temp folder and check integrity, schema and record readability. Read-only for the live DB.",
-      {"path": S("backup file; empty = newest in memory/backups")}, [])
+      {"path": S("backup file name in memory/backups; empty = newest")}, [])
 def backup_verify(ctx, path: str = ""):
-    folder = ROOT / "memory" / "backups"
-    src = Path(path).expanduser() if path else max(folder.glob("*.db"), key=lambda p: p.stat().st_mtime, default=None)
-    if not src or not src.is_file():
-        return "error: no backup file found"
+    folder = BACKUPS.resolve()
+    src = (folder / Path(path).name).resolve() if path else max(folder.glob("*.db"), key=lambda p: p.stat().st_mtime, default=None)
+    if not src or not src.is_file() or src.parent != folder:  # only files in memory/backups, never an arbitrary path
+        return "error: no such backup in memory/backups"
     report = {"backup": src.name, "backup_date": dt.datetime.fromtimestamp(src.stat().st_mtime).isoformat(timespec="minutes"), "checks": {}, "counts": {}}
     with tempfile.TemporaryDirectory(prefix="restore-") as tmp:
         copy = Path(tmp) / "restored.db"

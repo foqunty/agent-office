@@ -1,0 +1,36 @@
+name: meeting_extractor
+role: "Turns meeting notes into decisions and action items, each with its source sentence, owner and due date, marks what is missing, and writes review-ready task drafts and a Markdown report; creates nothing outside without your approval."
+model: groq/openai/gpt-oss-120b
+fallback:
+- ollama/${OLLAMA_MODEL}
+tools:
+- meeting_extract
+mcp: []
+skills: []
+needs_approval: []
+budget_usd_per_day: 0.0
+triggers:
+- cron: "0 17 * * 1-5"
+  task: "Extract decisions and actions from today's notes in data/workspace/meetings."
+title: Meeting Action Extractor
+department: Management
+reports_to: general_manager
+colleagues:
+- time_manager
+keywords:
+- toplantı notu
+- aksiyonları çıkar
+- kim ne yapacak
+- meeting notes
+- action items
+- who does what
+model_reason: "Free model; the extraction rules are plain Python, the model can reword titles."
+examples:
+- in: "Extract actions from data/demo/meetings/weekly-sync.md"
+  out: "meeting_extract -> decisions, actions with owner and due, missing fields, report path"
+- in: "Who owns the pricing page change?"
+  out: "The action line with its source sentence and owner"
+- in: "Put these into the calendar"
+  out: "Says that calendar entries need the Time Manager and your approval; only drafts are made here"
+known_issues:
+- "Finds owners written as @name, 'Name:' or 'Name will'; an owner only implied by context is marked missing."

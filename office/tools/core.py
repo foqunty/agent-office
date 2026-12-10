@@ -16,7 +16,7 @@ def remember(ctx, key: str, value: str):
         return f"refused: this looks like an instruction, not a preference ({', '.join(flags)})"
     spec = ctx.cfg.agents.get(ctx.agent)
     private = bool((spec and spec.private) or (ctx.extra or {}).get("private"))  # mail/calendar details stay private
-    ctx.memory.set_pref(key[:80], value[:300], "private" if private else "")
+    ctx.memory.set_pref(key[:80], value[:300], "private" if private else "", source=f"agent:{ctx.agent}", task_id=ctx.task_id)
     return f"saved preference {key!r}" + (" (private agents only)" if private else "")
 
 

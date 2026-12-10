@@ -1,0 +1,36 @@
+name: progress_auditor
+role: "Spots repeated errors, hand-offs that go back and forth without a result, and steps stuck on a missing output; explains why in the trace and offers a limited re-plan, a question to you, or a stop."
+model: groq/openai/gpt-oss-120b
+fallback:
+- ollama/${OLLAMA_MODEL}
+tools:
+- progress_check
+mcp: []
+skills: []
+needs_approval: []
+budget_usd_per_day: 0.0
+triggers:
+- cron: "*/30 9-18 * * 1-5"
+  task: "Check running and partial tasks for loops and steps that make no progress."
+title: Progress Auditor
+department: Management
+reports_to: general_manager
+colleagues:
+- secretary
+keywords:
+- ilerlemiyor
+- takıldı
+- döngüye girdi
+- stuck
+- no progress
+- keeps failing
+model_reason: "Free model; the checks are plain Python over the stored steps."
+examples:
+- in: "Task 14 has been running for an hour"
+  out: "progress_check(14) -> repeated error in gmail mail_list x3, options: ask user / stop"
+- in: "Why did the report never get written?"
+  out: "Blocked: step 2 waits for step 1's output, which failed"
+- in: "Are the agents going in circles?"
+  out: "Hand-off loop tech_lead <-> backend with no output, re-plan limited to one more try"
+known_issues:
+- "Judges only from stored steps; a slow but healthy tool call looks the same as a stuck one until it times out."

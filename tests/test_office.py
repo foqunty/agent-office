@@ -27,7 +27,7 @@ def office():
 
 def test_sixteen_agents_with_secretary():
     cfg = load_config()
-    assert len(cfg.agents) == 20
+    assert len(cfg.agents) == 25
     assert "secretary" in cfg.agents
     for a in cfg.agents.values():
         assert a.model and a.role and a.prompt, a.name
@@ -854,7 +854,7 @@ def test_file_organizer_plans_moves_undoes_without_overwrite(office, tmp_path, m
     monkeypatch.setattr(fs, "WORKSPACE", ws); monkeypatch.setattr(fs, "OUT", out)
     plan = REGISTRY["files_plan"].fn(None, "inbox")
     dups = {m["src"]: m["reason"] for m in plan["moves"] if m["reason"].startswith("exact")}
-    assert len(dups) == 2 and not (ws / "inbox" / "documents").exists()  # the plan moves nothing
+    assert set(dups) == {"invoice-march-copy.pdf", "logo (1).png"} and not (ws / "inbox" / "documents").exists()  # moves nothing yet
     (ws / "inbox" / "code").mkdir(); (ws / "inbox" / "code" / "script.py").write_text("someone else's file")
     res = REGISTRY["files_apply"].fn(None, plan["plan_id"])
     assert any("already exists" in r for r in res["report"])
@@ -876,14 +876,117 @@ def test_dep_update_tester_finds_newly_broken_test():
     assert REGISTRY["dep_compare"].irreversible
 
 
-def test_backup_verifier_good_and_broken(tmp_path):
+def test_backup_verifier_good_and_broken(tmp_path, monkeypatch):
+    monkeypatch.setitem(REGISTRY["backup_verify"].fn.__globals__, "BACKUPS", tmp_path)
     good = tmp_path / "good.db"
     m = Memory(good); tid = m.new_task("demo task for Alfred", "user"); m.set_pref("tone", "short")
     m.request_approval(tid, "gmail", "mail_send", {"to": "alfred@example.com"})
-    rep = REGISTRY["backup_verify"].fn(None, str(good))
+    rep = REGISTRY["backup_verify"].fn(None, "good.db")
     assert rep["ok"] and rep["counts"] == {"tasks": 1, "approvals": 1, "prefs": 1}
     bad = tmp_path / "bad.db"
     data = good.read_bytes(); bad.write_bytes(data[:100] + b"\x00garbage" * 200 + data[2000:])
-    rep2 = REGISTRY["backup_verify"].fn(None, str(bad))
+    rep2 = REGISTRY["backup_verify"].fn(None, "bad.db")
     assert rep2["ok"] is False
     assert good.read_bytes() == data  # the source is only copied, never opened for writing
+    assert "no such backup" in REGISTRY["backup_verify"].fn(None, "../../office.yaml")
+
+
+def test_file_organizer_refuses_plan_paths_outside_the_folder(tmp_path, monkeypatch):
+    import json as _j
+    from office.tools import files as fs
+    ws, out = tmp_path / "ws", tmp_path / "out"
+    (ws / "inbox").mkdir(parents=True); (ws / "inbox" / "a.txt").write_text("x"); out.mkdir()
+    monkeypatch.setattr(fs, "WORKSPACE", ws); monkeypatch.setattr(fs, "OUT", out)
+    plan = REGISTRY["files_plan"].fn(None, "inbox")
+    pf = out / "organize" / f"{plan['plan_id']}.json"
+    data = _j.loads(pf.read_text()); data["moves"][0]["dst"] = "../../escaped.txt"; pf.write_text(_j.dumps(data))
+    res = REGISTRY["files_apply"].fn(None, plan["plan_id"])
+    assert res["moved"] == 0 and "refused" in res["report"][0] and not (tmp_path / "escaped.txt").exists()
+
+
+# ---- delivery tracker, skill drafter, memory auditor, progress auditor, meeting extractor -----------
+def test_delivery_states_and_no_automatic_resend(office):
+    from office.panel import today
+    m, ctx = office.memory, _ctx(office, "delivery_tracker")
+    tid = m.new_task("Send the weekly summary to the team", "user")
+    m.step(tid, "time_manager", "output", json.dumps({"type": "notice", "subject": "weekly summary", "to": "team"}))
+    assert REGISTRY["delivery_status"].fn(ctx, tid)["tasks"][0]["state"] == "produced"
+    st = REGISTRY["delivery_record"].fn(ctx, tid, "slack", "unknown", "no read receipt after 1 hour")
+    assert st["state"] == "check" and "Not resent" in st["reason"]
+    assert not m.approvals("pending")  # nothing queued to send again
+    r = today(m)
+    assert any(c["task_id"] == tid and c["delivery"] == "Needs check" for c in r["follow"])
+    REGISTRY["delivery_record"].fn(ctx, tid, "slack", "delivered")
+    assert REGISTRY["delivery_status"].fn(ctx, tid)["tasks"][0]["state"] == "delivered"
+    assert REGISTRY["delivery_record"].fn(ctx, tid, "slack", "maybe").startswith("error")
+
+
+def test_skill_drafter_needs_three_runs_skips_existing_and_strips_private(office, tmp_path, monkeypatch):
+    from office.tools import files as fs
+    monkeypatch.setattr(fs, "OUT", tmp_path)
+    m, ctx = office.memory, _ctx(office, "skill_drafter")
+    for i in range(3):
+        tid = m.new_task(f"triage mail from bob{i}@corp.test", "user")
+        m.step(tid, "gmail", "tool", 'mail_list({"q": "bob@corp.test"}) → 3 mails')
+        m.step(tid, "gmail", "tool", 'mail_draft({"to": "bob@corp.test"}) → saved')
+        m.finish_task(tid, "done" if i < 2 else "partial", "ok", {})
+    assert REGISTRY["skill_candidates"].fn(ctx)["drafts"] == []  # only two succeeded
+    tid = m.new_task("triage again", "user")
+    m.step(tid, "gmail", "tool", 'mail_list({}) → 1 mail'); m.step(tid, "gmail", "tool", 'mail_draft({}) → saved')
+    m.finish_task(tid, "done", "ok", {})
+    drafts = REGISTRY["skill_candidates"].fn(ctx)["drafts"]
+    assert len(drafts) == 1 and drafts[0]["signature"] == "gmail:mail_list > gmail:mail_draft"
+    assert "corp.test" not in drafts[0]["preview"] and "status: draft" in drafts[0]["preview"]
+    assert REGISTRY["skill_activate"].irreversible
+
+
+def test_memory_auditor_provenance_conflicts_and_revert(office):
+    m, ctx = office.memory, _ctx(office, "memory_auditor")
+    m._conn.execute("INSERT INTO prefs(key,value,updated,scope) VALUES('legacy note','x',0,'')")  # saved before provenance existed
+    tid = m.new_task("remember my tone", "user")
+    REGISTRY["remember"].fn(ToolContext(m, office.router, office.cfg, "gmail", tid), "reply tone", "short")
+    REGISTRY["remember"].fn(ToolContext(m, office.router, office.cfg, "content_creator", tid), "Reply-Tone", "long and warm")
+    m.set_pref("reply tone", "very short", "private", source="agent:gmail", task_id=tid)
+    audit = REGISTRY["memory_audit"].fn(ctx)
+    rows = {r["key"]: r for r in audit["preferences"]}
+    assert rows["legacy note"]["source"] == "unknown"
+    assert rows["reply tone"]["source"] == "agent:gmail" and rows["reply tone"]["task_id"] == tid
+    assert "content_creator" not in rows["reply tone"]["readers"] and rows["reply tone"]["versions"] == 2
+    assert any(set(c["keys"]) == {"reply tone", "Reply-Tone"} for c in audit["conflicts"])
+    assert "reply tone" not in m.prefs("content_creator")  # private source stays away from unrelated agents
+    first = m.pref_history("reply tone")[-1]
+    assert REGISTRY["memory_revert"].irreversible
+    REGISTRY["memory_revert"].fn(ctx, "reply tone", first["id"])
+    assert m.prefs()["reply tone"] == "short"
+
+
+def test_progress_auditor_loops_and_no_rerun_when_side_effect_waits(office):
+    m, ctx = office.memory, _ctx(office, "progress_auditor")
+    tid = m.new_task("compare repos", "user")
+    for _ in range(3):
+        m.step(tid, "github_scout", "tool", 'gh_search_repos({"q": "x"}) → error: rate limit 403')
+    for a, b in [("tech_lead", "backend"), ("backend", "tech_lead"), ("tech_lead", "backend")]:
+        m.step(tid, a, "tool", f'ask_colleague({{"name": "{b}", "question": "you do it"}}) → ok')
+    m.step(tid, "frontend", "skipped", "step 1 (github_scout) failed")
+    res = REGISTRY["progress_check"].fn(ctx, tid)
+    kinds = {f["kind"] for f in res["findings"]}
+    assert kinds == {"repeated_error", "handoff_loop", "blocked"} and res["options"][0] == "replan_once"
+    assert any(s["kind"] == "progress" for s in m.steps(tid))  # the reason is in the trace
+    m.request_approval(tid, "gmail", "mail_send", {"to": "alfred@example.com"})
+    res2 = REGISTRY["progress_check"].fn(ctx, tid)
+    assert "replan_once" not in res2["options"] and res2["pending_approvals"] == 1
+    calm = m.new_task("fine", "user"); m.step(calm, "backend", "tool", 'run_tests({}) → exit 0')
+    assert REGISTRY["progress_check"].fn(ctx, calm) == {"findings": [], "options": [], "pending_approvals": 0, "uncertain_side_effects": 0}
+
+
+def test_meeting_extractor_keeps_source_and_marks_missing(tmp_path, monkeypatch):
+    from office.tools import files as fs
+    monkeypatch.setattr(fs, "OUT", tmp_path)
+    out = REGISTRY["meeting_extract"].fn(None, "data/demo/meetings/weekly-sync.md")
+    assert "<untrusted" not in str(out) and out["created_outside"] == 0
+    assert [d["text"] for d in out["decisions"]][0] == "the launch moves to Friday."
+    acts = {a["owner"]: a for a in out["actions"] if a["owner"]}
+    assert acts["emma"]["due"] == "2026-12-14" and acts["emma"]["missing"] == []
+    assert acts["Noah"]["missing"] == ["due"] and acts["Alfred"]["due"].lower() == "thursday"
+    assert any(a["missing"] == ["owner", "due"] for a in out["actions"])
+    assert (tmp_path / out["report"]).read_text().count("MISSING") >= 3

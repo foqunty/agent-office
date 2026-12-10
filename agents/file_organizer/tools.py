@@ -33,6 +33,14 @@ def _folder(folder: str) -> Path:
     return root
 
 
+def _inside(root: Path, rel: str) -> Path:
+    """A plan file lives where fs_write can reach, so every path in it is checked again here."""
+    p = (root / rel).resolve()
+    if Path(rel).is_absolute() or ".." in Path(rel).parts or root.resolve() not in p.parents:
+        raise ValueError(f"{rel} leaves the folder")
+    return p
+
+
 def _plan_file(plan_id: str) -> Path:
     if not plan_id.replace("-", "").isalnum():
         raise ValueError("bad plan id")
@@ -46,7 +54,8 @@ def files_plan(ctx, folder: str):
         root = _folder(folder)
     except (PermissionError, ValueError) as exc:
         return f"error: {exc}"
-    files = sorted(p for p in root.iterdir() if p.is_file() and not p.name.startswith("."))
+    # shortest name first, so "report.pdf" stays the original and "report (1).pdf" / "report-copy.pdf" count as copies
+    files = sorted((p for p in root.iterdir() if p.is_file() and not p.name.startswith(".")), key=lambda p: (len(p.stem), p.name))
     seen, moves, groups = {}, [], {}
     for p in files:
         digest = _sha(p)
@@ -78,7 +87,10 @@ def files_apply(ctx, plan_id: str):
         return f"error: {exc}"
     journal, report = [], []
     for m in plan["moves"]:
-        src, dst = root / m["src"], root / m["dst"]
+        try:
+            src, dst = _inside(root, m["src"]), _inside(root, m["dst"])
+        except ValueError as exc:
+            report.append(f"refused: {exc}"); continue
         if not src.is_file() or _sha(src) != m["sha256"]:
             report.append(f"skipped {m['src']}: changed or gone since the plan"); continue
         if dst.exists():
@@ -102,7 +114,10 @@ def files_undo(ctx, plan_id: str):
         return f"error: {exc}"
     back, report = 0, []
     for j in reversed(journal):
-        src, dst = root / j["src"], root / j["dst"]
+        try:
+            src, dst = _inside(root, j["src"]), _inside(root, j["dst"])
+        except ValueError as exc:
+            report.append(f"refused: {exc}"); continue
         if not dst.is_file() or _sha(dst) != j["sha256"]:
             report.append(f"kept {j['dst']}: it changed after the move"); continue
         if src.exists():

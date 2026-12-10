@@ -8,7 +8,8 @@ import os
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from .config import ROOT
+from . import delivery
+from .config import OUT_DIR, ROOT
 from .tools.ledger import budget_snapshot
 
 UI = ROOT / "ui" / "index.html"
@@ -63,12 +64,12 @@ def today(m) -> dict:
     tasks = {t["id"]: t for t in m.tasks(200)}
     out, used = {"decide": [], "follow": [], "ready": []}, set()
 
-    def add(lst, task_id, title, why, action, ref=None):
+    def add(lst, task_id, title, why, action, ref=None, **extra):
         if task_id and task_id in used:
             return
         if task_id:
             used.add(task_id)
-        out[lst].append({"task_id": task_id, "title": title[:120], "why": why, "action": action, "ref": ref})
+        out[lst].append({"task_id": task_id, "title": title[:120], "why": why, "action": action, "ref": ref, **extra})
 
     for a in m.approvals("pending"):
         add("decide", a["task_id"], f"{a['tool']} by {a['agent']}",
@@ -86,14 +87,24 @@ def today(m) -> dict:
     for s in steps:
         if s["kind"] == "reminder" and now - s["ts"] < day:
             add("follow", None, s["detail"], "A reminder is due.", "Mark as seen", s["id"])
-    for s in steps:
-        if s["kind"] == "output" and now - s["ts"] < 3 * day:
-            try:
-                o = json.loads(s["detail"])
-            except ValueError:
-                continue
-            add("ready", s["task_id"], f"{o.get('type', 'output')}: {o.get('subject') or o.get('path')}",
-                f"{s['agent']} produced it" + (f" for {o['to']}" if o.get("to") else "") + ".", "Open")
+    outs = [s for s in steps if s["kind"] == "output" and now - s["ts"] < 3 * day]
+    deliv = {s["task_id"]: delivery.state(m.steps(s["task_id"])) for s in outs if s["task_id"]}
+    for s in outs:  # a delivery that failed or is unknown needs a person, before anything counts as ready
+        if (d := deliv.get(s["task_id"])) and d["state"] == "check":
+            add("follow", s["task_id"], m.task(s["task_id"])["text"], d["reason"], "Check delivery", delivery=d["label"])
+    for s in outs:
+        try:
+            o = json.loads(s["detail"])
+        except ValueError:
+            continue
+        d = deliv.get(s["task_id"]) or {}
+        add("ready", s["task_id"], f"{o.get('type', 'output')}: {o.get('subject') or o.get('path')}",
+            f"{s['agent']} produced it" + (f" for {o['to']}" if o.get("to") else "") + "." + (f" {d['reason']}" if d else ""),
+            "Open", delivery=d.get("label"))
+    for f in sorted((OUT_DIR / "skill-drafts").glob("*.md"))[:5]:
+        if not (ROOT / "skills" / f.stem / "SKILL.md").exists():
+            add("ready", None, f"Skill draft: {f.stem}", "Seen three successful runs of the same workflow. Not active; "
+                "ask the Skill Drafter to activate it if it looks right.", "Preview", f.stem, preview=f.read_text(encoding="utf-8")[:1500])
     return out
 
 
@@ -188,6 +199,19 @@ def make_handler(office):
             if mt := re.fullmatch(r"/api/jobs/(\d+)/cancel", path):
                 office.memory.update_job(int(mt[1]), status="cancelled")
                 return self._send(200, {"ok": True})
+            if mt := re.fullmatch(r"/api/task/(\d+)/scenario", path):  # draft only; nothing is written
+                from .scenario import from_task
+                try:
+                    return self._send(200, from_task(office.memory, int(mt[1])))
+                except ValueError as exc:
+                    return self._send(404, {"error": str(exc)})
+            if path in ("/api/scenarios", "/api/scenarios/run"):  # replay uses mock models and its own memory DB
+                from .scenario import replay, save
+                try:
+                    saved = save(body) if path == "/api/scenarios" else None
+                    return self._send(200, {"saved": saved, **replay(body)})
+                except (ValueError, KeyError, FileExistsError) as exc:
+                    return self._send(400, {"error": str(exc) or "a scenario with this name exists"})
             if mt := re.fullmatch(r"/api/(approve|reject)/(\d+)", path):
                 fn = office.approve if mt[1] == "approve" else office.reject
                 return self._send(200, {"result": fn(int(mt[2]))})

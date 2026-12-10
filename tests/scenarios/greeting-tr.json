@@ -1,0 +1,7 @@
+{
+  "name": "greeting-tr",
+  "input": "merhaba",
+  "expect": {"status": "done", "agents": [], "language": "tr", "text_startswith": "Merhaba"},
+  "tool_results": [],
+  "note": "Saved from a task where the keyless fallback answered a Turkish greeting in English and asked which team should handle it."
+}

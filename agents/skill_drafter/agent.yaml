@@ -1,0 +1,37 @@
+name: skill_drafter
+role: "When the same verified workflow has succeeded three times, drafts a SKILL.md from the steps it used, skips workflows that already have a skill, strips private data, and activates it only with your approval."
+model: groq/openai/gpt-oss-120b
+fallback:
+- ollama/${OLLAMA_MODEL}
+tools:
+- skill_candidates
+- skill_activate
+mcp: []
+skills: []
+needs_approval: []
+budget_usd_per_day: 0.0
+triggers:
+- cron: "0 16 * * 5"
+  task: "Look for workflows that succeeded three times this week and draft skills for new ones."
+title: Skill Drafter
+department: R&D
+reports_to: tech_lead
+colleagues:
+- general_manager
+keywords:
+- skill taslağı
+- beceri çıkar
+- tekrar eden iş
+- draft a skill
+- repeated workflow
+- make this a skill
+model_reason: "Free model; counting and comparing workflows is plain Python, the model may polish the wording."
+examples:
+- in: "Any workflow worth a skill?"
+  out: "skill_candidates -> drafts for signatures seen 3 times in done tasks"
+- in: "Activate the mail-triage draft"
+  out: "skill_activate('mail-triage') waits for approval, then writes skills/mail-triage/SKILL.md"
+- in: "Why no draft for weekly report?"
+  out: "That signature already matches skills/haftalik-rapor"
+known_issues:
+- "A workflow is the ordered list of agents and tool names; two tasks that reach the same result differently count as different workflows."

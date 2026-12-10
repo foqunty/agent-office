@@ -1,6 +1,6 @@
 # Agent Office
 
-**One sentence in. A secretary splits it, 16 specialist agents on 9 model providers do the work, and nothing irreversible happens without your approval.**
+**One sentence in. A secretary splits it, 24 specialist agents on 9 model providers do the work, and nothing irreversible happens without your approval.**
 
 [![CI](https://github.com/foqunty/agents-workflow/actions/workflows/ci.yml/badge.svg)](https://github.com/foqunty/agents-workflow/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
@@ -61,6 +61,17 @@ The secretary plans steps with dependencies, runs independent steps in parallel,
 | Content Creator | Post ideas, captions, hashtags, shot lists | Codex | Tue/Thu 12:00 |
 | Gmail (private) | Inbox priorities, reply drafts in your style | Claude Haiku 5.5 | 08:00 + new mail |
 | WhatsApp (private) | Chat summaries, promises, reply drafts | Qwen (local) | 20:00 + new export |
+| Change Impact Analyst | Files that still carry an old fact, with the fixed line | GPT-OSS on Groq | Mon 09:00 |
+| File Organizer | Groups by type, finds exact duplicates; moves and undoes only after approval | GPT-OSS on Groq | Fri 18:00 (plan only) |
+| Dependency Update Tester | Same tests before and after one pinned update, in throwaway copies | GPT-OSS on Groq | Tue 10:00 |
+| Backup Restore Verifier (private) | Restores a SQLite backup in a temp folder; integrity, schema, counts | local model | Mon 08:00 |
+| Delivery Tracker | Produced, delivered or needs check, with the reason; never resends | GPT-OSS on Groq | weekdays 17:00 |
+| Skill Drafter | SKILL.md draft after three successful runs of one workflow | GPT-OSS on Groq | Fri 16:00 |
+| Memory Auditor (private) | Where each preference came from, who can read it, conflicts, revert | local model | Fri 09:00 |
+| Progress Auditor | Repeated errors, hand-off loops, blocked steps; re-plan, ask or stop | GPT-OSS on Groq | every 30 min, work hours |
+| Meeting Action Extractor | Decisions and actions with source line, owner, due; drafts only | GPT-OSS on Groq | weekdays 17:00 |
+
+In the panel, any task can be saved as a test (private data removed) that replays with mock models and its own database: `tests/scenarios/`.
 
 Each agent has a fallback chain, then a shared free chain. Full cards: [`docs/agents/`](docs/agents). Model comparison: [`docs/MODEL_GUIDE.md`](docs/MODEL_GUIDE.md).
 
@@ -107,7 +118,7 @@ Runnable examples (no keys): [`examples/`](examples). Evaluation on 300+ tasks: 
 
 ```
 office.yaml   providers, pricing, budget, free chain
-secretary/    front desk          agents/<name>/  the 16 specialists
+secretary/    front desk          agents/<name>/  the 24 specialists
 office/       core: router, agent loop, memory, scheduler, MCP, panel, CLI
 mcp/ skills/  MCP servers we use, on-demand skills
 data/demo/    synthetic inbox, calendar, chats (no real data)

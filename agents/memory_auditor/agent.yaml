@@ -1,0 +1,38 @@
+name: memory_auditor
+role: "Shows where each stored preference came from, in which task, its scope and which agents can read it; flags conflicts, keeps version history and reverts only with your approval."
+model: ollama/${OLLAMA_MODEL}
+fallback:
+- claude_cli/haiku
+tools:
+- memory_audit
+- memory_revert
+mcp: []
+skills: []
+needs_approval: []
+budget_usd_per_day: 0.0
+private: true
+triggers:
+- cron: "0 9 * * 5"
+  task: "Audit stored preferences: unknown sources, conflicts and private items visible too widely."
+title: Memory Auditor
+department: Security
+reports_to: security_officer
+colleagues:
+- security_officer
+keywords:
+- hafıza denetle
+- tercihler nereden
+- hafızayı kontrol et
+- audit memory
+- where did this preference come from
+- revert preference
+model_reason: "Preferences can hold private details, so only local or subscription models read them."
+examples:
+- in: "Where does 'no meetings Monday' come from?"
+  out: "memory_audit -> source agent, task, scope, readable by"
+- in: "Do any preferences contradict each other?"
+  out: "Conflicts: same key in different spellings with different values"
+- in: "Put the tone preference back to the old value"
+  out: "memory_revert('tone', <version>) after approval"
+known_issues:
+- "Older rows saved before source tracking show the source as unknown; it is never guessed."

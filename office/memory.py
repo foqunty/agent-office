@@ -21,7 +21,11 @@ CREATE TABLE IF NOT EXISTS steps (
   model TEXT, detail TEXT, tokens_in INTEGER DEFAULT 0, tokens_out INTEGER DEFAULT 0,
   cost REAL DEFAULT 0, latency REAL DEFAULT 0
 );
-CREATE TABLE IF NOT EXISTS prefs (key TEXT PRIMARY KEY, value TEXT, updated REAL, scope TEXT DEFAULT '');
+CREATE TABLE IF NOT EXISTS prefs (key TEXT PRIMARY KEY, value TEXT, updated REAL, scope TEXT DEFAULT '',
+  source TEXT, task_id INTEGER);
+CREATE TABLE IF NOT EXISTS pref_history (
+  id INTEGER PRIMARY KEY, key TEXT, value TEXT, scope TEXT, source TEXT, task_id INTEGER, ts REAL
+);
 CREATE TABLE IF NOT EXISTS reminders (
   id INTEGER PRIMARY KEY, created REAL, due TEXT, text TEXT, source TEXT, done INTEGER DEFAULT 0
 );
@@ -56,6 +60,10 @@ class Memory:
                 self._conn.execute("ALTER TABLE prefs ADD COLUMN scope TEXT DEFAULT ''")
                 self._conn.execute("UPDATE prefs SET scope='private'")
                 self._conn.commit()
+            pcols = {r[1] for r in self._conn.execute("PRAGMA table_info(prefs)")}
+            for col, typ in (("source", "TEXT"), ("task_id", "INTEGER")):  # older rows keep NULL: shown as unknown, never guessed
+                if col not in pcols:
+                    self._conn.execute(f"ALTER TABLE prefs ADD COLUMN {col} {typ}")
             cols = {r[1] for r in self._conn.execute("PRAGMA table_info(jobs)")}
             for col in ("last_status", "result"):  # databases made before run results were kept
                 if col not in cols:
@@ -141,9 +149,22 @@ class Memory:
         )
 
     # ---- preferences (long-term memory) ----------------------------------
-    def set_pref(self, key: str, value: str, scope: str = "") -> None:
-        """scope '' = every agent; 'private' = only private agents (Gmail, WhatsApp, ...); 'agents:a,b' = only those."""
-        self._exec("INSERT OR REPLACE INTO prefs(key,value,updated,scope) VALUES(?,?,?,?)", (key, value, time.time(), scope))
+    def set_pref(self, key: str, value: str, scope: str = "", source: str | None = None, task_id: int | None = None) -> None:
+        """scope '' = every agent; 'private' = only private agents (Gmail, WhatsApp, ...); 'agents:a,b' = only those.
+        Every write is also kept in pref_history, so an older value can be restored."""
+        now = time.time()
+        with self._lock:
+            self._conn.execute("INSERT OR REPLACE INTO prefs(key,value,updated,scope,source,task_id) VALUES(?,?,?,?,?,?)",
+                               (key, value, now, scope, source, task_id))
+            self._conn.execute("INSERT INTO pref_history(key,value,scope,source,task_id,ts) VALUES(?,?,?,?,?,?)",
+                               (key, value, scope, source, task_id, now))
+            self._conn.commit()
+
+    def pref_rows(self) -> list[dict]:
+        return self._all("SELECT key,value,scope,source,task_id,updated FROM prefs ORDER BY key")
+
+    def pref_history(self, key: str) -> list[dict]:
+        return self._all("SELECT * FROM pref_history WHERE key=? ORDER BY id DESC", (key,))
 
     def prefs(self, agent: str | None = None, private: bool = False) -> dict[str, str]:
         """All preferences (agent=None, for the user) or only those this agent may see."""

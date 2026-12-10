@@ -840,7 +840,7 @@ function renderWall() {
 async function renderToday() {
   const r = await fetch("/api/today").then(x => x.json()).catch(() => null); if (!r) return;
   const sec = (k, name, empty) => `<h3>${name} · ${r[k].length}</h3>` + (r[k].length ? r[k].map(c =>
-    `<div class="card"><div><b>${esc(c.title)}</b><br><span class="muted">${esc(c.why)}</span></div>${c.task_id ? `<button onclick="openTask(${c.task_id})">${esc(c.action)}</button>` : ""}</div>`).join("") : `<div class="muted">${empty}</div>`);
+    `<div class="card"><div><b>${esc(c.title)}</b>${c.delivery ? ` <span class="badge s-${c.delivery === "Delivered" ? "done" : c.delivery === "Needs check" ? "partial" : "running"}">${esc(c.delivery)}</span>` : ""}<br><span class="muted">${esc(c.why)}</span>${c.preview ? `<details><summary>Preview</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(c.preview)}</pre></details>` : ""}</div>${c.task_id ? `<button onclick="openTask(${c.task_id})">${esc(c.action)}</button>` : ""}</div>`).join("") : `<div class="muted">${empty}</div>`);
   $("#today").innerHTML = `<div class="tl">${sec("decide", "Needs your decision", "Nothing waits for you.")}${sec("follow", "Follow up", "No failed or due items.")}${sec("ready", "Ready to open", "No new drafts or outputs.")}</div>`;
 }
 const apprBadge = (s) => s === "approved" ? "done" : s === "pending" ? "waiting_approval" : s === "running" ? "running" : "failed";
@@ -853,7 +853,19 @@ async function openTask(id) {
     <p>${esc(t.text)}</p>${t.result ? `<pre>${esc(t.result)}</pre>` : ""}
     ${t.status === "needs_info" ? `<div class="row"><input id="taskReply" class="grow" aria-label="Your answer" placeholder="Answer the question"><button class="main" onclick="sendChat($('#taskReply').value.trim(),'secretary',${t.id});closeTask()">Answer</button></div>` : ""}
     ${appr ? `<h3>Approvals</h3>${appr}` : ""}${outs ? `<h3>Outputs</h3>${outs}` : ""}
-    <h3>Trace</h3><pre>${esc(steps) || "no steps"}</pre><div class="row"><button onclick="closeTask()">Close</button></div>`);
+    <h3>Trace</h3><pre>${esc(steps) || "no steps"}</pre><div class="row"><button onclick="draftScenario(${t.id})">Save as test</button><button onclick="closeTask()">Close</button></div><div id="scn"></div>`);
+}
+// a task becomes an editable synthetic test: private data removed, replayed with mock models and a separate database
+async function draftScenario(id) {
+  const r = await post(`/api/task/${id}/scenario`, {});
+  if (!r.ok) { const d = document.createElement("div"); d.textContent = r.data.error || "Could not build a test from this task."; $("#toast").append(d); setTimeout(() => d.remove(), 8000); return; }
+  document.querySelectorAll("#scn").forEach(el => el.innerHTML = `<h3>Test scenario</h3><textarea id="scnText" rows="12" aria-label="Test scenario JSON" style="font:12px ui-monospace,monospace">${esc(JSON.stringify(r.data, null, 2))}</textarea>
+    <div class="row"><button onclick="runScenario(false)">Run with mock tools</button><button class="main" onclick="runScenario(true)">Save test</button><span id="scnMsg" class="muted" role="status"></span></div>`);
+}
+async function runScenario(saveIt) {
+  let scn; try { scn = JSON.parse($("#scnText").value); } catch (e) { $("#scnMsg").textContent = "Not valid JSON."; return; }
+  const r = await post(saveIt ? "/api/scenarios" : "/api/scenarios/run", scn);
+  $("#scnMsg").textContent = !r.ok ? r.data.error : `${r.data.ok ? "Passes" : "Fails: " + r.data.diffs.join("; ")}${r.data.saved ? ` · saved to ${r.data.saved}` : ""}`;
 }
 // wide screens: detail opens in the right column; phones: as a dialog
 function showDetail(html) {
