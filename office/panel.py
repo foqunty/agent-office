@@ -194,6 +194,8 @@ def make_handler(office):
                     not (PUBLIC_HOST and origin == f"https://{PUBLIC_HOST}"):
                 return self._send(403, {"error": "forbidden origin"})
             length = int(self.headers.get("Content-Length") or 0)
+            if PUBLIC_HOST and length > 20_000:  # the public demo takes short tasks, not uploads
+                return self._send(413, {"error": "request too large"})
             body = json.loads(self.rfile.read(length) or b"{}") if length else {}
             path = self.path.split("?")[0]
             if path == "/api/ask":
@@ -240,6 +242,8 @@ def make_handler(office):
             if path in ("/api/scenarios", "/api/scenarios/run"):  # replay uses mock models and its own memory DB
                 from .scenario import replay, save
                 try:
+                    if path == "/api/scenarios" and PUBLIC_HOST:  # visitors replay; they never write files into the repo
+                        return self._send(403, {"error": "saving scenarios is off in the public demo"})
                     saved = save(body) if path == "/api/scenarios" else None
                     return self._send(200, {"saved": saved, **replay(body)})
                 except (ValueError, KeyError, FileExistsError) as exc:
