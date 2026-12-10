@@ -41,6 +41,7 @@ main{display:grid;grid-template-columns:minmax(230px,.62fr) minmax(0,2.4fr) minm
 @media (max-width:1180px){#legend{flex-wrap:nowrap;overflow-x:auto;max-width:calc(100% - 24px);scrollbar-width:none}}
 #legend .chip{display:flex;align-items:center;gap:6px;background:#111A2Ecc;backdrop-filter:blur(4px)}
 #legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+#roomPicker{display:none}
 #banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:none;background:#0B1220e6;border:1px solid var(--accent);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:12px;max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .right{display:flex;flex-direction:column;gap:12px;min-height:0}#rightPanel{flex:1}
 #detail.panel{flex:1;border-top:1px solid var(--line)}#detail[hidden]{display:none}
@@ -121,14 +122,18 @@ textarea{resize:vertical;min-height:58px;width:100%}
   #left{position:fixed;z-index:7;top:0;bottom:0;left:0;width:min(340px,88vw);border-radius:0 var(--r) var(--r) 0;transform:translateX(-105%);transition:transform .25s var(--ease);box-shadow:8px 0 30px #0008}
   body.drawer #left{transform:none}}
 /* phone: one area at a time, chosen from the bottom tabs */
-@media (max-width:720px){main{grid-template-columns:1fr;padding:8px 8px 64px}.only-narrow{display:none}
+@media (max-width:720px){body{height:100dvh;grid-template-columns:minmax(0,1fr)}main{grid-template-columns:minmax(0,1fr);padding:8px 8px 64px}.only-narrow{display:none}
   #left{position:static;transform:none;width:auto;box-shadow:none;border-radius:var(--r)}
   main>*{display:none!important}body[data-m=office] #mapPanel,body[data-m=team] #mapPanel,body[data-m=tasks] #left,body[data-m=chat] .right{display:flex!important}
   body[data-m=team] .right{display:flex!important;position:fixed;left:0;right:0;bottom:52px;height:min(58vh,520px);z-index:5;padding:0 6px}
   body[data-m=team] #rightPanel .tabs{display:none}body[data-m=team] #rightPanel{border-radius:16px 16px 0 0;box-shadow:0 -8px 30px #0008}
   #mtabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line)}
   #mtabs button{flex:1;border:0;border-radius:0;min-height:52px;background:none;color:var(--muted)}#mtabs button[aria-pressed=true]{color:var(--accent);box-shadow:inset 0 2px var(--accent)}
-  header #budget,header #clock{display:none}.panel h2 .ttl{display:none}#viewbar{margin:0 auto}#viewbar button{padding:4px 10px}}
+  header #budget,header #clock{display:none}header{gap:8px;padding-inline:12px}
+  header h1,#giveBtn{flex-shrink:0}#mode{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #mapPanel h2{padding:8px}.panel h2 .ttl{display:none}#viewbar{margin:0 auto}#viewbar button{padding:4px 10px}
+  #legend{display:none}
+  #roomPicker{display:block;flex:none;align-self:stretch;min-width:0;margin:8px 10px;background:var(--card2);border-color:var(--line);border-radius:10px}}
 </style>
 </head>
 <body data-m="office">
@@ -156,6 +161,7 @@ textarea{resize:vertical;min-height:58px;width:100%}
       <span id="viewbar"><span class="seg"><button type="button" data-view="office" aria-pressed="true">Office</button><button type="button" data-view="street" aria-pressed="false">Street</button></span>
         <span class="seg"><button type="button" id="zoomOut" aria-label="Zoom out">&minus;</button><button type="button" id="zoomIn" aria-label="Zoom in">+</button></span><button type="button" id="resetView" title="Back to the selected Office or Street view">Reset</button></span></h2>
     <div id="officeWrap"><canvas id="office"></canvas><div id="banner"></div><div id="legend"></div></div>
+    <select id="roomPicker" aria-label="Open a room"><option value="">Rooms</option></select>
   </section>
   <div class="right">
     <section class="panel" id="rightPanel" aria-label="Team and chat">
@@ -611,25 +617,76 @@ function carStep(c, dt) {
   c.x += L0.v * dt;
   if ((c.x - end) * dir >= 0) { c.passes++; c.wait = 1.5 + Math.random() * 4; c.x = start; window.__carLog?.push([c.id, c.s, performance.now()]); }
 }
-// low-contrast neighbour blocks behind the office: [x, y, w, d, height]; drawn first, in scene coordinates
-const BLOCKS = [...[-26, -19, -12, -5, 2, 9, 16, 23, 30, 37, 44, 51].map((x, i) => [x, -19, 6 - i % 2, 6, 46 + (i * 37 % 5) * 14]),
-  ...[-6, 2, 10, 18].map((y, i) => [-27, y, 6, 6, 34 + i * 10]), ...[-6, 2].map((y, i) => [SX1 + 5, y, 6, 6, 40 + i * 16])];
-function surroundings() {
-  const P = (pts, c) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
-  P([iso(-260, -240), iso(300, -240), iso(300, WH + 260), iso(-260, WH + 260)], "#A7BC8A");  // open ground: no sky shows at any zoom or pan
-  P([iso(SX0 - 20, BACK - 12), iso(SX1 + 20, BACK - 12), iso(SX1 + 20, BACK), iso(SX0 - 20, BACK)], "#CBC4B6");  // back pavement past the tiles
-  for (const [x, y, w, d, h] of [...BLOCKS].sort((u, v) => u[0] + u[1] - v[0] - v[1])) {
-    const x1 = x + w, y1 = y + d;
-    P([iso(x, y1), iso(x1, y1), iso(x1, y1, h), iso(x, y1, h)], "#D6CEC0");
-    P([iso(x1, y), iso(x1, y1), iso(x1, y1, h), iso(x1, y, h)], "#C4BBAC");
-    P([iso(x, y, h), iso(x1, y, h), iso(x1, y1, h), iso(x, y1, h)], "#E2DBCE");
-    for (let z = 12; z < h - 6; z += 14) for (let k = 0.6; k < w - 0.4; k += 1.2) P([iso(x + k, y1, z), iso(x + k + 0.6, y1, z), iso(x + k + 0.6, y1, z + 7), iso(x + k, y1, z + 7)], "#BFC6C8");
-    for (let z = 12; z < h - 6; z += 14) for (let k = 0.6; k < d - 0.4; k += 1.2) P([iso(x1, y + k, z), iso(x1, y + k + 0.6, z), iso(x1, y + k + 0.6, z + 7), iso(x1, y + k, z + 7)], "#AFB5B6");
+// Neighbourhood buildings share the office projection, with muted façades and varied rooflines.
+const BLOCKS = [
+  ...[-26, -19, -12, -5, 2, 9, 16, 23, 30, 37, 44, 51].map((x, i) => [x, -19 - i % 3, 5.5 - i % 2 / 2, 5 + i % 3, 40 + (i * 37 % 6) * 12]),
+  ...[-6, 2, 10, 18].map((y, i) => [-27, y, 6, 6, 34 + i * 10]),
+  ...[-6, 2].map((y, i) => [SX1 + 5, y, 6, 6, 40 + i * 16])
+].map((bounds, style) => ({bounds, style})).sort((a, b) =>
+  a.bounds[0] + a.bounds[1] - b.bounds[0] - b.bounds[1]);
+const FACADES = [
+  {front: "#b5bec1", side: "#96a5ab", roof: "#c5cece", trim: "#a6b4b9", glass: "#7e929d"},
+  {front: "#c0b2a0", side: "#a6978a", roof: "#d0c4b4", trim: "#b0a194", glass: "#8d9699"},
+  {front: "#a4b6ba", side: "#879ea6", roof: "#bfccce", trim: "#8ea4ac", glass: "#718d9c"},
+  {front: "#bcc2b2", side: "#a1aa9c", roof: "#cad0bf", trim: "#a9b09f", glass: "#85999a"}
+];
+function surroundings(width, height) {
+  const ground = ctx.createLinearGradient(0, 0, 0, height);
+  ground.addColorStop(0, "#a8b992");
+  ground.addColorStop(1, "#8da27f");
+  ctx.fillStyle = ground;
+  ctx.fillRect(0, 0, width, height);
+  const face = (points, color) => {
+    ctx.beginPath();
+    points.forEach((point, i) => i ? ctx.lineTo(...iso(...point)) : ctx.moveTo(...iso(...point)));
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
+  const deck = (x, y, w, d, z, color) => face([[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]], color);
+  const alongX = (x, y, w, low, high, color) => face([[x,y,low],[x+w,y,low],[x+w,y,high],[x,y,high]], color);
+  const alongY = (x, y, d, low, high, color) => face([[x,y,low],[x,y+d,low],[x,y+d,high],[x,y,high]], color);
+  const block = (x, y, w, d, low, high, colors) => {
+    alongX(x, y + d, w, low, high, colors.front);
+    alongY(x + w, y, d, low, high, colors.side);
+    deck(x, y, w, d, high, colors.roof);
+  };
+
+  deck(SX0 - 16, BACK - 13, SX1 - SX0 + 32, 13, 0, "#b9b4a7");
+  for (const {bounds: [x, y, w, d, h], style} of BLOCKS) {
+    const [left] = iso(x, y + d), [right] = iso(x + w, y);
+    const [, top] = iso(x, y, h + 12), [, bottom] = iso(x + w + 1, y + d + 1);
+    if (right < 0 || left > width || bottom < 0 || top > height) continue;
+
+    const colors = FACADES[style % FACADES.length];
+    deck(x + 0.55, y + 0.5, w + 0.6, d + 0.75, 0, "#a1a292");
+    block(x, y, w, d, 0, h, colors);
+    alongX(x, y + d, w, 0, 9, colors.trim);
+    alongY(x + w, y, d, 0, 9, colors.trim);
+    alongX(x + w * 0.42, y + d, 0.7, 0, 8, colors.glass);
+
+    const step = style % 3 === 1 ? 1.55 : 1.1;
+    for (let floor = 15; floor + 7 < h; floor += 13) {
+      if (style % 3 === 0) {
+        alongX(x + 0.28, y + d, w - 0.56, floor - 2, floor, colors.trim);
+        alongY(x + w, y + 0.3, d - 0.6, floor - 2, floor, colors.trim);
+      }
+      for (let col = 0.45; col < w - 0.55; col += step)
+        alongX(x + col, y + d, step * 0.48, floor, floor + 6, colors.glass);
+      for (let col = 0.45; col < d - 0.55; col += step)
+        alongY(x + w, y + col, step * 0.42, floor, floor + 6, colors.glass);
+    }
+
+    // Parapets, split roof materials and small mechanical housings read from a distance.
+    deck(x + 0.2, y + 0.2, w - 0.4, d - 0.4, h, colors.trim);
+    block(x + 0.75, y + 0.65, style % 3 === 0 ? 2.3 : 1.45, 1.35, h, h + 7, colors);
+    if (style % 3 === 0) block(x + w - 1.4, y + d - 1.55, 0.72, 0.9, h, h + 4, colors);
+    else deck(x + w - 1.38, y + d - 2.35, 0.85, 1.5, h, colors.glass);
   }
 }
 function drawStreet(put, t, dt) {
   const r = cv.getBoundingClientRect(), m = 40 * view.z;
-  surroundings();
+  surroundings(r.width, r.height);
   for (const g of layout.street) { const [sx, sy] = iso(g.x, g.y); if (sx < -m || sx > r.width + m || sy < -m || sy > r.height + m) continue; spr(g.s, g.x, g.y); }
   for (let x = SX0; x < SX1; x++) if (x < CROSS[0] || x >= CROSS[1]) spr("curb", x, ROAD[0]);
   for (const p of layout.props) {
@@ -643,46 +700,64 @@ function drawStreet(put, t, dt) {
 }
 
 
-let scene = "office";
+const phoneMap = matchMedia("(max-width: 720px)");
+const mapHeight = (height) => height - (phoneMap.matches ? 0 : 44);
+let scene = "office", homeView = null;
 function fit() {  // frame the office, or the street in front of it
   const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  if (!r.width || !r.height) return;
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);  // whole device pixels: the browser never rescales the bitmap
   DPX = cv.width / r.width; ctx.setTransform(DPX, 0, 0, cv.height / r.height, 0, 0); ctx.imageSmoothingEnabled = false;
   if (!layout) return;
   // the screen box of the chosen area at zoom 1, walls and roofs included; the biggest sixteenth-step zoom that fits it whole
   frame(scene === "street" ? [[0, FD, 70], [19, FD, 70], [0, Y(30.5), 0], [19, Y(30.5), 0]]
-    : [[0, 0, 48], [FW, 0, 48], [0, FD, 24], [0, FD, -12], [FW, FD, -12], [FW, 0, 0]], 4, scene !== "street");  // the floor and low walls; the tall back walls may crop
-  home = view.z;
+    : [[0, 0, 48], [FW, 0, 48], [0, FD, 24], [0, FD, -12], [FW, FD, -12], [FW, 0, 0]], 4, scene !== "street" && !phoneMap.matches);
+  home = view.z; homeView = {...view};
+  if (REDUCE.matches) draw(false);
 }
 // the whole drawn map (garden, office, street): the furthest the camera goes and the box panning stays inside
 const MAPBOX = () => [[GX, BACK, 0], [GXE, BACK, 0], [FW, 0, 96], [GX, Y(31.5), 0], [GXE, Y(31.5), 0], [0, 0, 96]];
 let home = 1;
 function mapRect() { const B = MAPBOX(), X = B.map(([x, y]) => (x - y) * TW / 2), Yy = B.map(([x, y, z]) => (x + y) * TH / 2 - z); return [Math.min(...X), Math.min(...Yy), Math.max(...X), Math.max(...Yy)]; }
-function zMin() { const r = cv.getBoundingClientRect(), [x0, y0, x1, y1] = mapRect(); return Math.min(home, Math.max(ZFLOOR, Math.min(r.width / (x1 - x0), (r.height - 44) / (y1 - y0)))); }
+function zMin() {
+  if (phoneMap.matches) return home * 0.88;
+  const r = cv.getBoundingClientRect(), [x0, y0, x1, y1] = mapRect();
+  return Math.min(home, Math.max(ZFLOOR, Math.min(r.width / (x1 - x0), mapHeight(r.height) / (y1 - y0))));
+}
 const ZFLOOR = 0.5;  // below this sprites turn to noise; the ground around the map fills any spare screen
 function clampView() {  // the screen centre stays over the drawn map, so the camera never drifts into empty space
-  const r = cv.getBoundingClientRect(), [a0, b0, a1, b1] = mapRect(), z = view.z, cx = r.width / 2, cy = (r.height - 44) / 2;
+  const r = cv.getBoundingClientRect(), [a0, b0, a1, b1] = mapRect(), z = view.z, cx = r.width / 2, cy = mapHeight(r.height) / 2;
   const ix = (a1 - a0) * 0.3, iy = (b1 - b0) * 0.24, x0 = a0 + ix, x1 = a1 - ix, y0 = b0 + iy, y1 = b1 - iy;  // the map is a diamond: keep the centre off its empty box corners
   view.x = Math.min(cx - x0 * z, Math.max(cx - x1 * z, view.x)); view.y = Math.min(cy - y0 * z, Math.max(cy - y1 * z, view.y));
 }
 function zoomAt(k, mx, my) {
-  const r = cv.getBoundingClientRect(); mx ??= r.width / 2; my ??= (r.height - 44) / 2;
+  const r = cv.getBoundingClientRect(); mx ??= r.width / 2; my ??= mapHeight(r.height) / 2;
   const z = Math.min(4, Math.max(zMin(), view.z * k)); k = z / view.z;
   view.x = mx - (mx - view.x) * k; view.y = my - (my - view.y) * k; view.z = z;
-  if (z <= zMin() + 1e-6) { const [x0, y0, x1, y1] = mapRect(); view.x = r.width / 2 - (x0 + x1) / 2 * z; view.y = (r.height - 44) / 2 - (y0 + y1) / 2 * z; }  // all the way out: the whole map, centred
+  if (z <= zMin() + 1e-6) {
+    const cx = r.width / 2, cy = mapHeight(r.height) / 2;
+    if (phoneMap.matches && homeView) {
+      view.x = cx - (cx - homeView.x) * z / home;
+      view.y = cy - (cy - homeView.y) * z / home;
+    } else {
+      const [x0, y0, x1, y1] = mapRect();
+      view.x = cx - (x0 + x1) / 2 * z;
+      view.y = cy - (y0 + y1) / 2 * z;
+    }
+  }
   clampView();
+  if (REDUCE.matches) draw(false);
 }
-function zoomStep(dir) { zoomAt(dir > 0 ? 1.5 : 1 / 1.5);
-}
+function zoomStep(dir) { zoomAt((phoneMap.matches ? 1.2 : 1.5) ** dir); }
 function frame(box, max = 4, tall = false) {
   const r = cv.getBoundingClientRect();
   const X = box.map(([x, y]) => (x - y) * TW / 2), Y = box.map(([x, y, z]) => (x + y) * TH / 2 - z);
   const bw = Math.max(...X) - Math.min(...X), bh = Math.max(...Y) - Math.min(...Y), pad = r.width < 500 ? 8 : 14;
-  const zw = (r.width - pad * 2) / bw, zh = (r.height - pad * 2 - 44) / bh;  // a tall phone screen frames by height, up to twice the width fit; drag to see the sides
-  // the office view may crop its side corners a little (wider still on a tall phone) so the floor fills the map
-  view.z = Math.min(max, Math.max(0.25, Math.floor((tall ? Math.min(zh, zw * (r.height > r.width ? 2 : 1.12)) : Math.min(zw, zh)) * 16) / 16));
+  const zw = (r.width - pad * 2) / bw, zh = (mapHeight(r.height) - pad * 2) / bh;
+  const fitted = Math.min(max, zh, tall ? zw * 1.12 : zw);
+  view.z = phoneMap.matches ? fitted : Math.max(0.25, Math.floor(fitted * 16) / 16);
   view.x = Math.round(r.width / 2 - (Math.max(...X) + Math.min(...X)) / 2 * view.z);
-  view.y = Math.round((r.height - 44) / 2 - (Math.max(...Y) + Math.min(...Y)) / 2 * view.z);  // 44 px: the legend row under the map
+  view.y = Math.round(mapHeight(r.height) / 2 - (Math.max(...Y) + Math.min(...Y)) / 2 * view.z);
   if (tall) view.y = Math.round(pad - Math.min(...Y) * view.z);  // office: top-aligned, so spare room shows the street, not sky
 }
 function zoomRoom(rm) {  // phones: a tap on a room brings it close; Reset view goes back to the whole floor
@@ -693,7 +768,7 @@ function zoomRoom(rm) {  // phones: a tap on a room brings it close; Reset view 
 let lastRoom = null;
 function roomTap(id) {
   const rm = layout.rooms.find(r => r.id === id); if (!rm) return;
-  if (innerWidth <= 720 && lastRoom !== id) { lastRoom = id; zoomRoom(rm); return; }  // first tap zooms, the second opens the room
+  if (phoneMap.matches && lastRoom !== id) { lastRoom = id; zoomRoom(rm); return; }  // first tap zooms, the second opens the room
   lastRoom = id; openRoom(id);
 }
 function setScene(v) {
@@ -758,8 +833,8 @@ function kanbanNotes() {  // the meeting-room board shows the real tasks: runnin
   }));
 }
 let lastT = performance.now();
-function draw() {
-  if (!layout || !SHEETS.chars) return requestAnimationFrame(draw);
+function draw(schedule = true) {
+  if (!layout || !SHEETS.chars) return schedule && requestAnimationFrame(draw);
   const r = cv.getBoundingClientRect(), hour = new Date().getHours(), night = hour < 7 || hour >= 20, dusk = hour === 19 || hour === 7;
   const tNow = performance.now(), dt = Math.min(0.1, (tNow - lastT) / 1000); lastT = tNow;
   const t = REDUCE.matches ? 0 : tNow / 1000;
@@ -855,7 +930,7 @@ function draw() {
   const ICON = {work: `icon_think_${Math.floor(t * 1.1) % 3}`, wait: "icon_alert", error: "icon_error", done: "icon_done", unknown: "icon_bulb"};
   ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
   const placed = [];
-  if (view.z < 2.5) for (const rm of layout.rooms) {  // team signs over the back wall of the room; up close the name tags take over
+  if (view.z < 2.5 && (!phoneMap.matches || view.z >= 0.65)) for (const rm of layout.rooms) {  // team signs over the back wall of the room; up close the name tags take over
     if (rm.id === "street" || scene === "street" && view.z >= 0.75) continue;  // zoomed out, the street view names the rooms too
     const [sx, sy] = iso(rm.x + rm.w / 2, rm.y, 40);
     ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace"; const tw = ctx.measureText(rm.name).width + 14, bx = [sx - tw / 2, sy - 12, sx + tw / 2, sy + 3];
@@ -890,6 +965,7 @@ function draw() {
   ctx.textAlign = "left";
   const b = $("#banner");
   if (meeting) { b.style.display = "block"; b.textContent = `Meeting · ${meeting.attendees.length === L.agents.length ? "everyone" : meeting.attendees.map(label).join(", ")} · ${meeting.text}`.slice(0, 140); } else b.style.display = "none";
+  if (!schedule) return;
   if (REDUCE.matches) setTimeout(() => requestAnimationFrame(draw), 2000); else requestAnimationFrame(draw);
 }
 sheetsReady.then(() => { if (SHEETS.chars) buildNPCs(); if (layout) fit(); });
@@ -1218,6 +1294,11 @@ document.querySelectorAll("#mtabs button").forEach(b => b.onclick = () => {
   if (b.dataset.m === "office" || b.dataset.m === "team") requestAnimationFrame(fit);
 });
 $("#resetView").onclick = () => { lastRoom = null; fit(); };
+$("#roomPicker").onchange = (event) => {
+  const picker = event.currentTarget, id = picker.value;
+  picker.value = "";
+  if (id) openRoom(id);
+};
 document.querySelectorAll("#viewbar [data-view]").forEach(b => b.onclick = () => setScene(b.dataset.view));
 
 let lastOk = 0;
@@ -1227,9 +1308,13 @@ async function load() {
   lastOk = Date.now(); $("#conn").textContent = "Connected"; $("#conn").style.color = "";
   $("#mode").hidden = L.mode !== "demo"; $("#mode").textContent = "Demo mode: mock models, no real output"; if (found) findTasks();
   const sig = L.agents.map(a => a.name + a.department).join();
-  if (!layout || layout.sig !== sig) { buildLayout(); fit(); renderWho(); }
+  if (!layout || layout.sig !== sig) {
+    buildLayout(); fit(); renderWho();
+    const rooms = layout.rooms.filter(r => r.dept || r.id === "lobby" || r.id === "gm");
+    $("#legend").innerHTML = rooms.map(r => `<button class="chip" onclick="roomTap('${esc(r.id)}')" aria-label="Open ${esc(r.name)}"><i style="background:${deptColor(r.dept || "Front desk")}"></i>${esc(r.dept || r.name.split(" ·")[0])}</button>`).join("");
+    $("#roomPicker").replaceChildren(new Option("Rooms", ""), ...rooms.map(r => new Option(r.dept || r.name.split(" ·")[0], r.id)));
+  }
   const b = L.budget; $("#budget").textContent = `This month $${b.spent_this_month_usd.toFixed(4)} / $${b.monthly_budget_usd} · ${b.mode}`;
-  $("#legend").innerHTML = layout.rooms.filter(r => r.dept || r.id === "lobby" || r.id === "gm").map(r => `<button class="chip" onclick="roomTap('${esc(r.id)}')" aria-label="Open ${esc(r.name)}"><i style="background:${deptColor(r.dept || "Front desk")}"></i>${esc(r.dept || r.name.split(" ·")[0])}</button>`).join("");
   const seen = JSON.parse(localStorage.getItem("seenReminders") || "[]");  // each reminder pops up once
   for (const s of L.steps.filter(s => s.kind === "reminder" && !seen.includes(s.id) && now() - s.ts < 3600)) {
     seen.push(s.id); const d = document.createElement("div"); d.textContent = "Reminder: " + s.detail;
