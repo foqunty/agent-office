@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 
 COMMANDS = {"serve", "approvals", "approve", "reject", "models", "agents", "budget", "tick", "trace",
@@ -17,7 +18,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd")
     sub.add_parser("ask").add_argument("text")
     s = sub.add_parser("serve", help="panel + scheduler on http://localhost:8765")
-    s.add_argument("--port", type=int, default=8765)
+    s.add_argument("--port", type=int, default=int(os.environ.get("PORT") or 8765))  # Render sets PORT
     s.add_argument("--no-scheduler", action="store_true")
     sub.add_parser("approvals")
     sub.add_parser("approve").add_argument("id", type=int)

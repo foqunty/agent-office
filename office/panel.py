@@ -134,7 +134,7 @@ def make_handler(office):
         def _bad_host(self) -> bool:
             # DNS rebinding: a foreign site resolving to 127.0.0.1 still sends its own Host name
             host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]")
-            return host not in ("localhost", "127.0.0.1", "::1")
+            return host not in ("localhost", "127.0.0.1", "::1") and host != PUBLIC_HOST
 
         def do_GET(self):
             if self._bad_host():
@@ -190,7 +190,8 @@ def make_handler(office):
             origin = self.headers.get("Origin", "")
             if self._bad_host():
                 return self._send(403, {"error": "forbidden host"})
-            if origin and not re.match(r"^http://(localhost|127\.0\.0\.1)(:\d+)?$", origin):
+            if origin and not re.match(r"^http://(localhost|127\.0\.0\.1)(:\d+)?$", origin) and \
+                    not (PUBLIC_HOST and origin == f"https://{PUBLIC_HOST}"):
                 return self._send(403, {"error": "forbidden origin"})
             length = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(length) or b"{}") if length else {}
@@ -268,7 +269,28 @@ def make_handler(office):
     return H
 
 
+def public_host() -> str:
+    """OFFICE_PUBLIC_HOST: one exact host name (e.g. agents-workflow.onrender.com) the panel also answers on. Only in the
+    public demo (mock models, synthetic data, no .env, its own database and output folder); never with real data."""
+    host = os.environ.get("OFFICE_PUBLIC_HOST", "").strip().lower()
+    if not host:
+        return ""
+    if not re.fullmatch(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+", host):
+        raise SystemExit(f"OFFICE_PUBLIC_HOST must be one plain host name, got {host!r}")
+    need = {"OFFICE_PUBLIC_DEMO": "1", "OFFICE_DEMO": "1", "OFFICE_MOCK": "1", "OFFICE_NO_DOTENV": "1"}
+    bad = [k for k, v in need.items() if os.environ.get(k) != v] + \
+        [k for k in ("OFFICE_DB", "OFFICE_OUT") if not os.environ.get(k) or os.environ[k] == ":memory:" and k == "OFFICE_OUT"]
+    if bad:
+        raise SystemExit(f"OFFICE_PUBLIC_HOST is only allowed in the public demo; set {', '.join(bad)} (see README, Render)")
+    return host
+
+
+PUBLIC_HOST = ""
+
+
 def serve(office, port: int = 8765, scheduler: bool = True) -> None:
+    global PUBLIC_HOST
+    PUBLIC_HOST = public_host()
     if os.environ.get("OFFICE_DEMO") == "1":
         from .demo import seed
         seed(office.memory)

@@ -98,7 +98,7 @@ def mail_draft(ctx, to: str, subject: str, body: str):
                             "body": body}, ensure_ascii=False, indent=1))
     if ctx and ctx.memory:
         ctx.memory.step(ctx.task_id, ctx.agent, "output", json.dumps({"type": "draft", "id": draft_id, "to": to,
-                        "subject": subject, "path": os.path.relpath(path, ROOT)}, ensure_ascii=False))
+                        "subject": subject, "body": body[:1200], "path": os.path.relpath(path, ROOT)}, ensure_ascii=False))
     return f"draft saved: {os.path.relpath(path, ROOT)} (id {draft_id})"
 
 

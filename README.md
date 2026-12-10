@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/foqunty/agents-workflow/actions/workflows/ci.yml/badge.svg)](https://github.com/foqunty/agents-workflow/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
-[![Agents](https://img.shields.io/badge/agents-1%20secretary%20%2B%2014-purple)](#agents)
+[![Agents](https://img.shields.io/badge/agents-1%20secretary%20%2B%2024-purple)](#agents)
 [![MCP](https://img.shields.io/badge/MCP-client%20%2B%20server-black)](docs/MCP.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
@@ -18,6 +18,14 @@ make demo        # installs, opens http://localhost:8765 with mock models and sy
 ```
 
 Or `docker compose up` for the same demo. Then type: *"Resolve Thursday's conflict and draft a reply to Emma."*
+Expected: the Time Manager finds the two overlapping Thursday events on the synthetic calendar, the Gmail agent saves a
+local draft to Emma, and the task opens with the draft text. Nothing is sent.
+
+| Mode | Command | Data | Models | What can happen |
+|---|---|---|---|---|
+| Demo | `make demo` | synthetic inbox, calendar, chats | mock, no keys | drafts and local files only |
+| Your office | `make up` | your `.env` keys and folders | your keys, free tiers, Ollama | real tools; sends, deletes and calendar writes wait for your approval |
+| Public demo | Docker on Render (below) | synthetic, separate SQLite | mock | same as Demo; history is lost on restart |
 
 Real use: put any keys you have in `.env` (all optional), run `make up`, and check `make models` to see which model each agent really gets.
 
@@ -27,6 +35,23 @@ Real use: put any keys you have in `.env` (all optional), run `make up`, and che
 | Node.js (`npx`) | filesystem / memory / thinking MCP servers (optional) |
 | [Ollama](https://ollama.com) | local agents: Accountant, WhatsApp (optional) |
 | `claude` / `codex` / `agy` CLI | use your Claude, ChatGPT or Google AI subscription instead of API keys (optional) |
+
+## Public demo on Render
+
+New Web Service, then GitHub, repository `agents-workflow`, branch `main`, runtime Docker (the repo's `Dockerfile`).
+Set these environment variables and deploy:
+
+| Variable | Value |
+|---|---|
+| `OFFICE_PUBLIC_DEMO` | `1` |
+| `OFFICE_PUBLIC_HOST` | your service host, e.g. `agents-workflow.onrender.com` (one exact name, no wildcard) |
+
+The image already sets mock models, synthetic data, no `.env`, its own `memory/demo.db` and `data/demo-out`, and reads
+Render's `PORT`. The panel answers only on localhost and that one host, and accepts POSTs only from
+`https://<that host>`; with real data or live models it refuses to start with `OFFICE_PUBLIC_HOST` set. A free service
+sleeps when idle, so the first visit can take up to a minute, and the demo history is wiped on every restart.
+Check a deploy with `curl -s https://<host>/api/live` and by running the example task in the panel. Locally:
+`make test`, or `docker build -t office . && docker run -p 8765:8765 office`.
 
 ## How it works
 

@@ -132,6 +132,7 @@ textarea{resize:vertical;min-height:58px;width:100%}
   header #budget,header #clock{display:none}header{gap:8px;padding-inline:12px}header h1,#giveBtn{flex-shrink:0}#mode{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .panel h2 .ttl{display:none}#mapPanel h2{padding:8px}#viewbar{margin:0 auto}#viewbar button{padding:4px 10px}
   #legend{display:none}#roomPicker{display:block;flex:none;align-self:stretch;min-width:0;margin:8px 10px;background:var(--card2);border-color:var(--line);border-radius:10px}}
+.draft { white-space: pre-wrap; font: inherit; margin: 8px 0 0; padding: 8px; border-radius: 6px; background: rgba(255,255,255,.06); }
 </style>
 </head>
 <body data-m="office">
@@ -1315,7 +1316,7 @@ async function taskAct(id, act) {  // cancel turns down what the task was waitin
 async function openTask(id) {
   const d = await fetch(`/api/task/${id}`).then(x => x.json()); const t = d.task; if (!t) return;
   const appr = d.approvals.map(a => `<div class="card"><div><b>#${a.id}</b> ${esc(a.tool)} <span class="badge s-${apprBadge(a.status)}">${esc(a.status)}</span><pre>${esc(a.args)}</pre>${a.result ? `<span class="muted">${esc(a.result.slice(0, 200))}</span>` : ""}</div>${a.status === "pending" ? `<div><button class="main" onclick="decide('approve',${a.id}).then(()=>openTask(${id}))">Approve</button> <button onclick="decide('reject',${a.id}).then(()=>openTask(${id}))">Reject</button></div>` : ""}</div>`).join("");
-  const outs = d.outputs.map(s => { let o = {}; try { o = JSON.parse(s.detail); } catch (e) {} return `<div class="card"><div><b>${esc(o.type || "output")}</b> ${esc(o.subject || "")} ${o.to ? "→ " + esc(o.to) : ""}<br><span class="muted">${esc(o.path || "")}</span></div></div>`; }).join("");
+  const outs = d.outputs.map(s => { let o = {}; try { o = JSON.parse(s.detail); } catch (e) {} return `<div class="card"><div><b>${esc(o.type || "output")}</b> ${esc(o.subject || "")} ${o.to ? "→ " + esc(o.to) : ""}<br><span class="muted">${esc(o.path || "")}</span>${o.body ? `<pre class="draft">${esc(o.body)}</pre>` : ""}</div></div>`; }).join("");
   const tm = (s) => new Date(s.ts * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", second: "2-digit"});
   const hand = d.steps.filter(s => ["plan", "start", "end", "approval", "skipped", "brief", "greeting", "reply", "skill"].includes(s.kind)).map(s => {
     let txt = s.kind, cls = "";

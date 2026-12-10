@@ -1180,3 +1180,17 @@ def test_a_cancelled_task_stays_cancelled(office):
     from office.agent import Agent
     res = Agent(office.cfg.agents["gmail"], office).run("draft a reply", tid)
     assert not res.ok and res.text == "Cancelled by the user."
+
+
+def test_public_host_only_in_the_public_demo(monkeypatch):
+    from office.panel import public_host
+    monkeypatch.setenv("OFFICE_PUBLIC_HOST", "agents-workflow.onrender.com")
+    with pytest.raises(SystemExit):  # live mode, or a missing demo flag, never opens the panel to another host
+        public_host()
+    for k, v in {"OFFICE_PUBLIC_DEMO": "1", "OFFICE_DEMO": "1", "OFFICE_MOCK": "1", "OFFICE_NO_DOTENV": "1",
+                 "OFFICE_DB": "memory/demo.db", "OFFICE_OUT": "data/demo-out"}.items():
+        monkeypatch.setenv(k, v)
+    assert public_host() == "agents-workflow.onrender.com"
+    monkeypatch.setenv("OFFICE_PUBLIC_HOST", "*.onrender.com")
+    with pytest.raises(SystemExit):
+        public_host()
