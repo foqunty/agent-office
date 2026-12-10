@@ -640,10 +640,10 @@ const BPAL = [["#D29C87", "#B36C53", "#8E523D", "#3D4F5A"], ["#A3BBA8", "#74917B
 // glass [sunlit face, shaded face, floor line, roof]: petrol blue, smoke, sea green
 const GPAL = [["#7FAFBE", "#46707F", "#2B4550", "#59636C"], ["#97A2AC", "#58626C", "#353D45", "#5E6168"], ["#8DB8AA", "#4F7A6E", "#2C4640", "#5B6462"]];  // + sea green
 const SHADOW = "rgba(52,62,84,.17)", SUN = 0.028;  // one light for the whole street: shadows fall toward +x (screen right)
-// The row behind the office is drawn with the decorative towers of the buildings atlas (whoamnesia/agent-office @131c504).
+// The buildings around the office are drawn with the decorative towers of the buildings atlas (whoamnesia/agent-office @131c504).
 // Each frame is anchored at the back corner of a square footprint sourceSize.w / TW tiles wide; it is scaled to the
 // largest square that fits its plot and set against the plot's front edge, so it stands on the same pavement.
-const ROW = BLD.filter(b => b.y <= -18).sort((u, v) => u.x - v.x);
+const ROW = [...BLD].sort((u, v) => u.x - v.x || u.y - v.y);  // every plot, the side ones too: west column, back row, east column
 ROW.forEach((b, i) => b.tower = `dtower_${i % 5}`);  // neighbours never share a frame
 function towerFit(b) {
   const hit = frameOf(b.tower); if (!hit) return null;
