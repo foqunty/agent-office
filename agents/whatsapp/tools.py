@@ -13,12 +13,12 @@ import time
 import urllib.request
 from pathlib import Path
 
-from office.config import ROOT
+from office.config import OUT_DIR, ROOT
 from office.tools import S, tool
 
 USER_DIR = ROOT / "data" / "whatsapp"
 DEMO_DIR = ROOT / "data" / "demo" / "whatsapp"
-OUT = ROOT / "data" / "out" / "whatsapp"
+OUT = OUT_DIR / "whatsapp"  # demo runs (OFFICE_OUT) keep their drafts apart from real ones
 
 # "[05.12.2026 14:03:11] Emma: mesaj"  or  "05.12.2026 14:03 - Emma: mesaj"  (iOS / Android exports)
 LINE = re.compile(r"^\[?(\d{1,2}[./]\d{1,2}[./]\d{2,4})[, ]+(\d{1,2}:\d{2})(?::\d{2})?\]?\s*(?:-\s*)?([^:]{1,40}):\s(.*)$")
@@ -69,7 +69,7 @@ def wa_draft_reply(ctx, to: str, text: str):
     path = OUT / "drafts" / f"{int(time.time() * 1000)}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"to": to, "text": text}, ensure_ascii=False, indent=1), encoding="utf-8")
-    return f"draft saved: {path.relative_to(ROOT)}"
+    return f"draft saved: {os.path.relpath(path, ROOT)}"
 
 
 @tool("wa_send", "Send a WhatsApp message via the Business Cloud API. IRREVERSIBLE: requires human approval.",
@@ -89,4 +89,4 @@ def wa_send(ctx, to: str, text: str):
     path = OUT / "sent" / f"{int(time.time() * 1000)}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"to": to, "text": text}, ensure_ascii=False, indent=1), encoding="utf-8")
-    return f"(demo mode) written to {path.relative_to(ROOT)}"
+    return f"(demo mode) written to {os.path.relpath(path, ROOT)}"

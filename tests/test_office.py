@@ -1149,3 +1149,14 @@ def test_done_follows_real_tool_results(office, tmp_path, monkeypatch):
     c2 = types.SimpleNamespace(agent="content_creator")
     a1, a2 = (REGISTRY["ig_draft_post"].run(c2, {"caption": c}) for c in ("one", "two"))
     assert a1 != a2 and len(list((tmp_path / "posts").iterdir())) == 2
+
+
+def test_drafts_work_when_the_output_folder_is_outside_the_repo(tmp_path, monkeypatch):
+    import types
+    from office.tools import REGISTRY, instagram
+    import agents.whatsapp.tools as wa
+    monkeypatch.setattr(instagram, "POSTS", tmp_path / "posts")
+    monkeypatch.setattr(wa, "OUT", tmp_path / "wa")
+    ctx = types.SimpleNamespace(agent="content_creator", router=types.SimpleNamespace(mock=True))
+    assert "saved in" in REGISTRY["ig_draft_post"].run(ctx, {"caption": "one"})
+    assert "draft saved" in REGISTRY["wa_draft_reply"].run(ctx, {"to": "family", "text": "hi"})

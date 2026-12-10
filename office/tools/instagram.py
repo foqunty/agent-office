@@ -6,6 +6,7 @@ connection); the drafts are ready to post by hand.
 """
 from __future__ import annotations
 
+import os
 import json
 import time
 from pathlib import Path
@@ -49,7 +50,7 @@ def ig_draft_post(ctx, caption: str, hashtags: str = "", media: str = "", notes:
     (folder / "post.json").write_text(json.dumps(
         {"id": pid, "caption": caption, "hashtags": hashtags, "media": media, "notes": notes,
          "by": ctx.agent, "status": "draft"}, ensure_ascii=False, indent=1), encoding="utf-8")
-    return f"draft {pid} saved in {folder.relative_to(ROOT)}"
+    return f"draft {pid} saved in {os.path.relpath(folder, ROOT)}"
 
 
 @tool("ig_list_drafts", "List Instagram drafts.")

@@ -50,4 +50,4 @@ def fs_write(ctx, path: str, content: str):
     p = safe_path(path, write=True)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(content, encoding="utf-8")
-    return f"wrote {len(content)} chars to {p.relative_to(ROOT)}"
+    return f"wrote {len(content)} chars to {os.path.relpath(p, ROOT)}"

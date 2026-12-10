@@ -98,8 +98,8 @@ def mail_draft(ctx, to: str, subject: str, body: str):
                             "body": body}, ensure_ascii=False, indent=1))
     if ctx and ctx.memory:
         ctx.memory.step(ctx.task_id, ctx.agent, "output", json.dumps({"type": "draft", "id": draft_id, "to": to,
-                        "subject": subject, "path": str(path.relative_to(ROOT))}, ensure_ascii=False))
-    return f"draft saved: {path.relative_to(ROOT)} (id {draft_id})"
+                        "subject": subject, "path": os.path.relpath(path, ROOT)}, ensure_ascii=False))
+    return f"draft saved: {os.path.relpath(path, ROOT)} (id {draft_id})"
 
 
 @tool("mail_send", "Send an email. IRREVERSIBLE: requires human approval.",
@@ -119,4 +119,4 @@ def mail_send(ctx, to: str, subject: str, body: str):
     path = OUT / "sent" / f"{int(time.time() * 1000)}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"to": to, "subject": subject, "body": body}, ensure_ascii=False, indent=1))
-    return f"(demo mode) written to {path.relative_to(ROOT)}"
+    return f"(demo mode) written to {os.path.relpath(path, ROOT)}"
