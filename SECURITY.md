@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 Please do not open a public issue for a security problem. Use GitHub's private
-[security advisory form](https://github.com/foqunty/agents-workflow/security/advisories/new) instead.
+[security advisory form](https://github.com/foqunty/agent-office/security/advisories/new) instead.
 You can expect a first answer within 3 days.
 
 ## What the office promises

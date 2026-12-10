@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/foqunty/agents-workflow/actions/workflows/ci.yml"><img src="https://github.com/foqunty/agents-workflow/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/foqunty/agent-office/actions/workflows/ci.yml"><img src="https://github.com/foqunty/agent-office/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="Python 3.11+"></a>
   <a href="#agents"><img src="https://img.shields.io/badge/agents-1%20secretary%20%2B%2024-purple" alt="1 secretary + 24 agents"></a>
   <a href="docs/MCP.md"><img src="https://img.shields.io/badge/MCP-client%20%2B%20server-black" alt="MCP client and server"></a>
@@ -33,7 +33,7 @@ Street view shows the town around it. Sprites: [whoamnesia/agent-office](https:/
 ## Quickstart
 
 ```bash
-git clone https://github.com/foqunty/agents-workflow.git && cd agents-workflow
+git clone https://github.com/foqunty/agent-office.git && cd agent-office
 make demo        # installs, opens http://localhost:8765 with mock models and synthetic data (no keys)
 ```
 
@@ -58,7 +58,7 @@ Real use: put any keys you have in `.env` (all optional), run `make up`, and che
 
 ## Public demo on Render
 
-New, then Blueprint, repository `agents-workflow`, branch `main`: `render.yaml` sets up a free Docker web service with
+New, then Blueprint, repository `agent-office`, branch `main`: `render.yaml` sets up a free Docker web service with
 `OFFICE_PUBLIC_DEMO=1`. By hand: New Web Service, GitHub, the same repository and branch, runtime Docker, and that one
 variable. The panel takes its host from Render's `RENDER_EXTERNAL_HOSTNAME`; set `OFFICE_PUBLIC_HOST` (one exact name,
 no wildcard) only for a custom domain.
