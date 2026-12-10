@@ -27,7 +27,7 @@ def office():
 
 def test_sixteen_agents_with_secretary():
     cfg = load_config()
-    assert len(cfg.agents) == 25
+    assert len(cfg.agents) == 26
     assert "secretary" in cfg.agents
     for a in cfg.agents.values():
         assert a.model and a.role and a.prompt, a.name
@@ -1199,3 +1199,30 @@ def test_public_host_only_in_the_public_demo(monkeypatch):
     assert public_host() == "agents-workflow-x1.onrender.com"
     monkeypatch.delenv("OFFICE_PUBLIC_DEMO")
     assert public_host() == ""
+
+
+def test_computer_agent_reads_freely_changes_only_with_approval(tmp_path, monkeypatch):
+    load_all()
+    monkeypatch.setenv("OFFICE_PC_ROOT", str(tmp_path))
+    (tmp_path / "Downloads").mkdir()
+    (tmp_path / "Downloads" / "cv.pdf").write_bytes(b"x" * 10)
+    (tmp_path / ".ssh").mkdir()
+    (tmp_path / ".ssh" / "id_ed25519").write_text("secret")
+    (tmp_path / ".env").write_text("KEY=1")
+    names = {i["name"] for i in REGISTRY["pc_list"].fn(None, ".")}
+    assert "Downloads/" in names and ".ssh/" not in names and ".env" not in names
+    assert REGISTRY["pc_find"].fn(None, "*cv*")[0]["path"] == "Downloads/cv.pdf"
+    assert REGISTRY["pc_read"].fn(None, ".ssh/id_ed25519").startswith("error")
+    assert REGISTRY["pc_read"].fn(None, ".env").startswith("error")
+    assert REGISTRY["pc_read"].fn(None, "/etc/hosts").startswith("error")
+    assert REGISTRY["pc_list"].fn(None, "..").startswith("error")
+    for t in ("pc_write", "pc_move", "pc_trash", "pc_run", "pc_open"):
+        assert REGISTRY[t].irreversible, t
+    for t in ("pc_list", "pc_find", "pc_read", "pc_disk"):
+        assert not REGISTRY[t].irreversible, t
+    monkeypatch.delenv("OFFICE_PC_ROOT")
+    monkeypatch.setenv("OFFICE_PUBLIC_DEMO", "1")
+    from agents.computer.tools import root
+    assert root().name == "demo"
+    cfg = load_config()
+    assert cfg.agents["computer"].private

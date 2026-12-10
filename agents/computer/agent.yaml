@@ -1,0 +1,60 @@
+name: computer
+role: Works on your whole computer. Lists, searches and reads files and checks disk space on its own; writing, moving, deleting (to a recoverable trash), running a command or opening an app waits for your approval.
+model: ollama/${OLLAMA_MODEL}
+fallback:
+- claude_cli/haiku
+tools:
+- pc_list
+- pc_find
+- pc_read
+- pc_disk
+- pc_write
+- pc_move
+- pc_trash
+- pc_run
+- pc_open
+mcp: []
+skills: []
+needs_approval:
+- pc_write
+- pc_move
+- pc_trash
+- pc_run
+- pc_open
+budget_usd_per_day: 0.0
+private: true
+triggers:
+- cron: "0 10 * * 6"
+  task: Check free disk space and list the largest files in Downloads. Change nothing.
+title: Computer Agent
+department: Operations
+reports_to: general_manager
+colleagues:
+- file_organizer
+keywords:
+- bilgisayar
+- bilgisayarımda
+- dosyayı bul
+- klasör
+- disk
+- terminal
+- uygulamayı aç
+- computer
+- find file
+- disk space
+- open app
+- run command
+model_reason: It can see the whole home folder, so only a local model or your own subscription reads what it finds.
+examples:
+- in: Where is my CV?
+  out: pc_find("*cv*") -> matching paths with size and date; nothing opened or changed
+- in: How full is my disk?
+  out: pc_disk -> total, used and free space, plus the largest files in Downloads
+- in: Move old.zip from Downloads to Archive
+  out: pc_move waits for your approval, never overwrites, then reports where the file is
+- in: Delete the duplicate installer
+  out: pc_trash waits for approval and moves it to a trash folder you can restore from
+known_issues:
+- Never reads secrets (.env files, .ssh, .gnupg, .aws, keychains, browser profiles) even when asked.
+- In demo and public mode it only sees data/demo, never the server's disk.
+- pc_run takes one command without a shell (no pipes or redirects) and stops after 60 seconds.

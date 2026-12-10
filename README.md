@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/assets/cover.png" alt="Agent Office: type one sentence, a secretary hands it to 24 specialist agents, and nothing irreversible happens until you approve it" width="100%">
+  <img src="docs/assets/cover.png" alt="Agent Office: type one sentence, a secretary hands it to 25 specialist agents, and nothing irreversible happens until you approve it" width="100%">
 </p>
 
 <p align="center">
   <a href="https://github.com/foqunty/agent-office/actions/workflows/ci.yml"><img src="https://github.com/foqunty/agent-office/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="Python 3.11+"></a>
-  <a href="#agents"><img src="https://img.shields.io/badge/agents-1%20secretary%20%2B%2024-purple" alt="1 secretary + 24 agents"></a>
+  <a href="#agents"><img src="https://img.shields.io/badge/agents-1%20secretary%20%2B%2025-purple" alt="1 secretary + 25 agents"></a>
   <a href="docs/MCP.md"><img src="https://img.shields.io/badge/MCP-client%20%2B%20server-black" alt="MCP client and server"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT license"></a>
 </p>
@@ -20,15 +20,11 @@
 
 # Agent Office
 
-**One sentence in. A secretary splits it, 24 specialist agents on 9 model providers do the work, and nothing irreversible happens without your approval.**
+**One sentence in. A secretary splits it, 25 specialist agents on 9 model providers do the work, and nothing irreversible happens without your approval.**
 
 The live demo runs mock models on synthetic data; it is a free instance, so the first visit can take up to a minute.
 
-<p><img src="docs/assets/office.gif" alt="The live floor in motion: agents at their desks and on errands, cars on the streets, an approval waiting" width="74%"> <img src="docs/assets/office-mobile.png" alt="The same office on a phone" width="22%"></p>
-
-The panel is a live pixel office: each agent works at its desk, walks to the kahveci, the simit cart or a shop, and the
-Street view shows the town around it. Sprites: [whoamnesia/agent-office](https://github.com/whoamnesia/agent-office)
-(MIT, commit 131c504) and [pixel-agents](https://github.com/pixel-agents-hq/pixel-agents) plants (MIT); see `ui/assets/`.
+<p align="center"><img src="docs/assets/office.gif" alt="The live floor in motion: agents at their desks and on errands, cars on the streets, an approval waiting" width="100%"></p>
 
 ## Quickstart
 
@@ -47,7 +43,6 @@ local draft to Emma, and the task opens with the draft text. Nothing is sent.
 | Your office | `make up` | your `.env` keys and folders | your keys, free tiers, Ollama | real tools; sends, deletes and calendar writes wait for your approval |
 | Public demo | Docker on Render (below) | synthetic, separate SQLite | mock | same as Demo; history is lost on restart |
 
-Real use: put any keys you have in `.env` (all optional), run `make up`, and check `make models` to see which model each agent really gets.
 
 | Requirement | For |
 |---|---|
@@ -55,6 +50,29 @@ Real use: put any keys you have in `.env` (all optional), run `make up`, and che
 | Node.js (`npx`) | filesystem / memory / thinking MCP servers (optional) |
 | [Ollama](https://ollama.com) | local agents: Accountant, WhatsApp (optional) |
 | `claude` / `codex` / `agy` CLI | use your Claude, ChatGPT or Google AI subscription instead of API keys (optional) |
+
+## Run it on your own computer
+
+1. **Get it.** `git clone https://github.com/foqunty/agent-office.git && cd agent-office`. You need Python 3.11+;
+   everything else below is optional.
+2. **Start once with no keys.** `make demo` shows the whole office on synthetic data, so you can try it before you connect anything.
+3. **Add what you have.** `make up` creates `.env` from `.env.example` the first time. Every line is optional:
+
+   | You have | Put in `.env` | Agents that use it |
+   |---|---|---|
+   | Nothing, just a Mac or PC | `OLLAMA_MODEL=qwen3:8b` after installing [Ollama](https://ollama.com) | Accountant, WhatsApp, Computer, private auditors |
+   | A Claude, ChatGPT or Google AI subscription | `USE_CLAUDE_CLI=1`, `USE_CODEX_CLI=1`, `USE_ANTIGRAVITY_CLI=1` (the CLI signed in) | Secretary, Tech Lead, Gmail, General Manager |
+   | Free API keys | `GROQ_API_KEY`, `GEMINI_API_KEY`, `COHERE_API_KEY`, `NVIDIA_API_KEY`, `OPENROUTER_API_KEY` | scouts, auditors, marketing |
+   | Gmail | `GMAIL_IMAP_USER` and an app password in `GMAIL_IMAP_APP_PASSWORD` | Gmail Agent (drafts; sending waits for you) |
+   | GitHub / Hugging Face | `GITHUB_TOKEN`, `HF_TOKEN` (read-only is enough) | GitHub Scout, HF Scout |
+
+4. **Start.** `make up` opens http://localhost:8765. `make models` shows which model each agent really gets with your keys.
+5. **Give the first task.** Click *Give task* and type a sentence, e.g. *"What is on my calendar this week?"*.
+   Anything that sends, deletes, writes outside the sandbox or runs a command appears under *Waiting for you* first.
+
+The Computer Agent sees your home folder (or `OFFICE_PC_ROOT` if you set it). It lists, searches and reads on its own, never
+secrets such as `.env`, `.ssh` or browser profiles; writing, moving, trashing, running a command or opening an app waits
+for your approval, and trashed files go to `data/out/pc_trash` where you can restore them.
 
 ## Public demo on Render
 
@@ -115,6 +133,7 @@ Models follow `model_policy` in `office.yaml`: routing and scheduled work use th
 | Skill Drafter | SKILL.md draft after three successful runs of one workflow | GPT-OSS on Groq | Fri 16:00 |
 | Memory Auditor (private) | Where each preference came from, who can read it, conflicts, revert | local model | Fri 09:00 |
 | Progress Auditor | Repeated errors, hand-off loops, blocked steps; re-plan, ask or stop | GPT-OSS on Groq | every 30 min, work hours |
+| Computer (private) | Finds, lists and reads files, checks disk space; writes, moves, trashes, runs or opens only after approval | local model | Sat 10:00 (read only) |
 | Meeting Action Extractor | Decisions and actions with source line, owner, due; drafts only | GPT-OSS on Groq | weekdays 17:00 |
 
 In the panel, any task can be saved as a test (private data removed) that replays with mock models and its own database: `tests/scenarios/`.
@@ -125,7 +144,7 @@ Each agent has a fallback chain, then a shared free chain. Full cards: [`docs/ag
 
 - **Approval gate:** mail/WhatsApp send, calendar add, running tests and MCP writes wait in a queue (`office approve <id>`).
 - **Outside text is data:** mail, chats, web and MCP results are wrapped as `<untrusted>`, scanned for injection, and make memory writes need approval.
-- **Private agents:** Gmail and WhatsApp never fall back to free or third-party models; any agent that receives their data is limited to local models and your subscriptions.
+- **Private agents:** Gmail, WhatsApp and Computer never fall back to free or third-party models; any agent that receives their data is limited to local models and your subscriptions.
 - **Budget:** monthly breaker plus a daily limit per agent; over the limit means free models only.
 - **Sandbox:** file tools see only `data/`; the panel listens on 127.0.0.1.
 - **No secrets in git:** gitleaks scans the full history in CI; `make hooks` blocks a commit that adds one.
@@ -164,7 +183,7 @@ Runnable examples (no keys): [`examples/`](examples). Evaluation on 300+ tasks: 
 
 ```
 office.yaml   providers, pricing, budget, free chain
-secretary/    front desk          agents/<name>/  the 24 specialists
+secretary/    front desk          agents/<name>/  the 25 specialists
 office/       core: router, agent loop, memory, scheduler, MCP, panel, CLI
 mcp/ skills/  MCP servers we use, on-demand skills
 data/demo/    synthetic inbox, calendar, chats (no real data)
@@ -175,4 +194,4 @@ docs/ tests/ examples/
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Tried the quickstart on a fresh machine? Open an **Install test report** issue.
 
-[MIT](LICENSE). Office sprites: [whoamnesia/agent-office](https://github.com/whoamnesia/agent-office) (MIT, see `ui/assets/LICENSE-agent-office.txt`).
+[MIT](LICENSE). Sprites: [whoamnesia/agent-office](https://github.com/whoamnesia/agent-office) (MIT, commit 131c504) and [pixel-agents](https://github.com/pixel-agents-hq/pixel-agents) plants (MIT); licences in `ui/assets/`.
