@@ -654,7 +654,11 @@ const BLD = [
   {k: "kose", x: 31, y: -18, w: 6, d: 6, n: "MANAV"}, {k: "dukkan", x: 38, y: -18, w: 5, d: 6, n: "KASAP"}, {k: "apt", x: 44, y: -18, w: 6, d: 6, up: 3},
   {k: "kose", x: 51, y: -18, w: 5, d: 6, n: "TERZI"},
   {k: "dukkan", x: -28, y: -10, w: 6, d: 6, n: "BERBER"}, {k: "apt", x: -28, y: -2, w: 6, d: 7, up: 3}, {k: "kose", x: -28, y: 7, w: 6, d: 6, n: "LOKANTA"},
-  {k: "dukkan", x: -28, y: 15, w: 6, d: 6, n: "SARRAF"}, {k: "apt", x: SX1 + 4, y: -10, w: 6, d: 6, up: 2}, {k: "dukkan", x: SX1 + 4, y: -2, w: 6, d: 6, n: "ZUCCACIYE"}];
+  {k: "dukkan", x: -28, y: 15, w: 6, d: 6, n: "SARRAF"}, {k: "apt", x: SX1 + 4, y: -10, w: 6, d: 6, up: 2}, {k: "dukkan", x: SX1 + 4, y: -2, w: 6, d: 6, n: "ZUCCACIYE"},
+  // houses out in the town, on free plots beside its roads (clear of the districts and the roads' pavements)
+  {k: "apt", x: -20, y: 57, w: 6, d: 6, up: 2}, {k: "kose", x: -12, y: 57, w: 5, d: 6, up: 1}, {k: "apt", x: 42, y: -67, w: 6, d: 6, up: 3},
+  {k: "apt", x: -14, y: -67, w: 6, d: 6, up: 2}, {k: "kose", x: 26, y: -56, w: 6, d: 6, up: 2}, {k: "apt", x: -47, y: -1, w: 6, d: 6, up: 2},
+  {k: "apt", x: 67, y: 5, w: 6, d: 6, up: 1}, {k: "apt", x: 43, y: 70, w: 6, d: 6, up: 2}];
 const NB = {  // cream stone, matt olive, anthracite frames, a little warm timber
   stone: ["#E6DCC8", "#C9BCA4"], olive: ["#7D8360", "#666B4D"], ivory: ["#EEE6D6", "#D3C8B3"], band: ["#D2C6AE", "#B5A88F"],
   anth: ["#3A3D42", "#2E3135"], wood: ["#B07A48", "#8E5F36"], glass: ["#6F8791", "#5C727C"], warm: ["#D7B585", "#BF9C6C"],
@@ -778,7 +782,8 @@ const TREES = (() => { const out = [], kinds = ["tree_pine", "tree_oak", "tree_l
     const x = gx + (rnd(gx, gy) - 0.5) * 1.4, y = gy + (rnd(gy, gx) - 0.5) * 1.4;
     if (inR(x, y, -33.5, -37.5, SX1 + 14, WH + 7)) {  // the block and its kerb: only its lawns
       const lawn = inR(x, y, -31, -35, SX1 + 12, -14.4) || inR(x, y, -31, -10.4, -22.9, WH + 2) || inR(x, y, FW + 20, -10.4, SX1 + 12, WH + 2);
-      if (!lawn || BLD.some(b => inR(x, y, b.x - 0.9, b.y - 0.9, b.x + b.w + 0.5, b.y + b.d + 2.4)) || inR(x, y, PLAZA.x0 - 0.8, PLAZA.y0 - 0.8, PLAZA.x1 + 0.6, PLAZA.y1 + 0.8)) continue; }
+      if (!lawn || inR(x, y, PLAZA.x0 - 0.8, PLAZA.y0 - 0.8, PLAZA.x1 + 0.6, PLAZA.y1 + 0.8)) continue; }
+    if (BLD.some(b => inR(x, y, b.x - 0.9, b.y - 0.9, b.x + b.w + 0.5, b.y + b.d + 2.4))) continue;
     if (TOWN.roads.some(r => x > r.x0 - 1.6 && x < r.x1 + 1.2 && y > r.y0 - 1.6 && y < r.y1 + 1.6) || TOWN.spots.some(l => x > l.x0 - 1.2 && x < l.x1 + 1 && y > l.y0 - 1.2 && y < l.y1 + 1.4)) continue;
     out.push([x, y, kinds[Math.floor(rnd(x * 3, y * 5) * kinds.length)]]); }
   return out; })();
