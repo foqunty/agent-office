@@ -1,19 +1,33 @@
+<p align="center">
+  <img src="docs/assets/cover.png" alt="Agent Office: type one sentence, a secretary hands it to 24 specialist agents, and nothing irreversible happens until you approve it" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/foqunty/agents-workflow/actions/workflows/ci.yml"><img src="https://github.com/foqunty/agents-workflow/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="Python 3.11+"></a>
+  <a href="#agents"><img src="https://img.shields.io/badge/agents-1%20secretary%20%2B%2024-purple" alt="1 secretary + 24 agents"></a>
+  <a href="docs/MCP.md"><img src="https://img.shields.io/badge/MCP-client%20%2B%20server-black" alt="MCP client and server"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://agents-workflow.onrender.com"><b>Live demo</b></a> &nbsp;|&nbsp;
+  <a href="#quickstart">Quickstart</a> &nbsp;|&nbsp;
+  <a href="#agents">Agents</a> &nbsp;|&nbsp;
+  <a href="#safety">Safety</a> &nbsp;|&nbsp;
+  <a href="docs/agents">Agent cards</a>
+</p>
+
 # Agent Office
 
 **One sentence in. A secretary splits it, 24 specialist agents on 9 model providers do the work, and nothing irreversible happens without your approval.**
 
-[![CI](https://github.com/foqunty/agents-workflow/actions/workflows/ci.yml/badge.svg)](https://github.com/foqunty/agents-workflow/actions/workflows/ci.yml)
-[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
-[![Agents](https://img.shields.io/badge/agents-1%20secretary%20%2B%2024-purple)](#agents)
-[![MCP](https://img.shields.io/badge/MCP-client%20%2B%20server-black)](docs/MCP.md)
-[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
+The live demo runs mock models on synthetic data; it is a free instance, so the first visit can take up to a minute.
 
-**Live demo: [agents-workflow.onrender.com](https://agents-workflow.onrender.com)** (mock models, synthetic data; a free instance, so the first visit can take up to a minute)
+<p><img src="docs/assets/office.gif" alt="The live floor in motion: agents at their desks and on errands, cars on the streets, an approval waiting" width="74%"> <img src="docs/assets/office-mobile.png" alt="The same office on a phone" width="22%"></p>
 
-<p><img src="docs/assets/office-desktop.png" alt="The live floor: agents at their desks, the task list, an approval waiting, the street around the office" width="74%"> <img src="docs/assets/office-mobile.png" alt="The same office on a phone" width="22%"></p>
-
-The panel is a live pixel office: each agent works at its desk, walks to the kahveci or the simit cart, and the Street
-view shows the neighbourhood around it. Sprites: [whoamnesia/agent-office](https://github.com/whoamnesia/agent-office)
+The panel is a live pixel office: each agent works at its desk, walks to the kahveci, the simit cart or a shop, and the
+Street view shows the town around it. Sprites: [whoamnesia/agent-office](https://github.com/whoamnesia/agent-office)
 (MIT, commit 131c504) and [pixel-agents](https://github.com/pixel-agents-hq/pixel-agents) plants (MIT); see `ui/assets/`.
 
 ## Quickstart
