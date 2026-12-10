@@ -37,9 +37,15 @@ def trends_fetch(ctx):
       {"caption": S("caption text"), "hashtags": S("space separated hashtags"),
        "media": S("optional media file path"), "notes": S("edit / visual notes")}, ["caption"])
 def ig_draft_post(ctx, caption: str, hashtags: str = "", media: str = "", notes: str = ""):
-    pid = time.strftime("%Y%m%d-%H%M%S")
+    POSTS.mkdir(parents=True, exist_ok=True)
+    base = pid = time.strftime("%Y%m%d-%H%M%S")
+    for n in range(2, 1000):  # two drafts in the same second each get their own folder
+        try:
+            (POSTS / pid).mkdir()
+            break
+        except FileExistsError:
+            pid = f"{base}-{n}"
     folder = POSTS / pid
-    folder.mkdir(parents=True, exist_ok=True)
     (folder / "post.json").write_text(json.dumps(
         {"id": pid, "caption": caption, "hashtags": hashtags, "media": media, "notes": notes,
          "by": ctx.agent, "status": "draft"}, ensure_ascii=False, indent=1), encoding="utf-8")

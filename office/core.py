@@ -62,7 +62,7 @@ class Office:
                           task_id=row["task_id"], approved=True)
         try:
             out = tool.run(ctx, json.loads(row["args"]))
-            status = "approved"
+            status = "failed" if isinstance(out, str) and out.startswith("error:") else "approved"  # the tool's result, not the click
         except Exception as exc:  # noqa: BLE001
             out, status = f"error: {exc}", "failed"
         self.memory.decide_approval(approval_id, status, out)

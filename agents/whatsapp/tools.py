@@ -84,6 +84,8 @@ def wa_send(ctx, to: str, text: str):
                                      headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
         resp = json.loads(urllib.request.urlopen(req, timeout=30).read())
         return f"sent, id {resp.get('messages', [{}])[0].get('id')}"
+    if os.environ.get("OFFICE_DEMO") != "1" and not getattr(getattr(ctx, "router", None), "mock", False):
+        return "error: not sent. WHATSAPP_TOKEN and WHATSAPP_PHONE_ID are missing in .env"  # never a silent local copy
     path = OUT / "sent" / f"{int(time.time() * 1000)}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"to": to, "text": text}, ensure_ascii=False, indent=1), encoding="utf-8")

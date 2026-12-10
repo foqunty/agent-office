@@ -987,7 +987,7 @@ function renderFlow() {
   $("#flow").innerHTML = (found || [...L.tasks].sort((u, v) => att(u) - att(v) || v.id - u.id)).map(t => {
     const live = !t.status || t.status === "running", sk = stuck(t), fl = flowOf(t);
     return `<div class="task ${live ? "live" : ""}" title="${esc(t.text)}" role="button" tabindex="0" onclick="openTask(${t.id})" onkeydown="if(event.key==='Enter')openTask(${t.id})" style="cursor:pointer"><div class="t">#${t.id} ${esc(t.text)}</div>`
-      + `<div class="p"><span class="badge s-${sk ? "partial" : esc(t.status || "running")}">${sk ? "Stuck" : esc(stLabel(t.status || "running"))}</span>${t.demo ? `<span class="tag demo">Demo output</span>` : t.real && t.status === "done" ? `<span class="tag real">Real output</span>` : ""}${esc(fl || (path[t.id] || []).map(label).join(" → ") || t.source)}</div></div>`;
+      + `<div class="p"><span class="badge s-${sk ? "partial" : esc(t.status || "running")}">${sk ? "Stuck" : esc(stLabel(t.status || "running"))}</span>${t.demo ? `<span class="tag demo">Demo output</span>` : t.real && t.status === "done" ? `<span class="tag real">Real output</span>` : ""}${t.status === "done" && !t.tools && fl.split(" → ").length > 2 ? `<span class="tag" title="The model answered without running a tool">No tool run</span>` : ""}${esc(fl || (path[t.id] || []).map(label).join(" → ") || t.source)}</div></div>`;
   }).join("");
 }
 

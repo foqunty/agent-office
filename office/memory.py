@@ -113,7 +113,9 @@ class Memory:
         return self._all(
             "SELECT t.*, EXISTS(SELECT 1 FROM steps s WHERE s.task_id=t.id AND s.kind='model' AND s.detail LIKE '%\"model\": \"mock/%') demo, "
             "EXISTS(SELECT 1 FROM steps s WHERE s.task_id=t.id AND s.kind='model' AND s.detail NOT LIKE '%\"model\": \"mock/%') real, "
-            "(SELECT MAX(ts) FROM steps s WHERE s.task_id=t.id) last_ts FROM tasks t "
+            "(SELECT MAX(ts) FROM steps s WHERE s.task_id=t.id) last_ts, "
+            "EXISTS(SELECT 1 FROM steps s WHERE s.task_id=t.id AND s.kind='tool' AND s.detail NOT LIKE 'BLOCKED%' "
+            "AND s.detail NOT LIKE '%→ error:%') tools FROM tasks t "
             "WHERE (?='' OR t.text LIKE ? OR CAST(t.id AS TEXT)=?) AND (?='' OR t.status=?) ORDER BY t.id DESC LIMIT ?",
             (q, f"%{q}%", q.lstrip("#"), status, status, limit))
 
@@ -197,7 +199,8 @@ class Memory:
         task = self.task(task_id)
         if not task or task["status"] != "waiting_approval" or any(r["status"] in ("pending", "running") for r in rows):
             return None
-        status = "done" if all(r["status"] == "approved" for r in rows) else "partial"
+        st = [r["status"] for r in rows]
+        status = "done" if all(s == "approved" for s in st) else "failed" if "failed" in st and "approved" not in st else "partial"
         note = "\n".join(f"#{r['id']} {r['tool']}: {r['status']}" + (f" ({(r['result'] or '')[:120]})" if r["result"] else "") for r in rows)
         self._exec("UPDATE tasks SET status=?, result=COALESCE(result,'') || ? WHERE id=?", (status, "\n\nApprovals:\n" + note, task_id))
         return status

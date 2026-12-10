@@ -151,6 +151,7 @@ class Agent:
         mem = self.office.memory
         if name not in allowed:
             mem.step(ctx.task_id, self.spec.name, "tool", f"BLOCKED {name} (not permitted for this agent)")
+            ctx.extra.setdefault("tool_ok", {})[name] = False  # a blocked call is a failed step, whatever the model says next
             return f"error: tool {name!r} is not permitted for {self.spec.name}"
         tool = REGISTRY[name]
         # after reading outside content, a preference write could be an injected instruction → ask the user

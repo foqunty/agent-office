@@ -114,6 +114,8 @@ def mail_send(ctx, to: str, subject: str, body: str):
             s.login(os.environ["GMAIL_IMAP_USER"], os.environ["GMAIL_IMAP_APP_PASSWORD"])
             s.send_message(msg)
         return f"sent to {to}"
+    if os.environ.get("OFFICE_DEMO") != "1" and not getattr(getattr(ctx, "router", None), "mock", False):
+        return "error: not sent. GMAIL_IMAP_USER and GMAIL_IMAP_APP_PASSWORD are missing in .env"
     path = OUT / "sent" / f"{int(time.time() * 1000)}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"to": to, "subject": subject, "body": body}, ensure_ascii=False, indent=1))

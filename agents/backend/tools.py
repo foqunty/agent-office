@@ -11,6 +11,8 @@ from office.tools import S, tool
 def run_tests(ctx, project: str):
     root = (WORKSPACE / project).resolve()
     if WORKSPACE.resolve() not in root.parents:
-        return "project must be inside data/workspace"
+        return "error: project must be inside data/workspace"
+    if not root.is_dir():
+        return f"error: no project {project!r} in data/workspace"
     proc = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=root, capture_output=True, text=True, timeout=120)
-    return f"exit {proc.returncode}\n{proc.stdout[-3000:]}{proc.stderr[-1000:]}"
+    return f"{'error: ' if proc.returncode else ''}exit {proc.returncode}\n{proc.stdout[-3000:]}{proc.stderr[-1000:]}"

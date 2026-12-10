@@ -10,7 +10,9 @@ from office.tools import S, tool
 def html_check(ctx, project: str):
     root = (WORKSPACE / project).resolve()
     if WORKSPACE.resolve() not in root.parents:
-        return "project must be inside data/workspace"
+        return "error: project must be inside data/workspace"
+    if not root.is_dir():
+        return f"error: no project {project!r} in data/workspace"
     report = {}
     for f in root.rglob("*.html"):
         h = f.read_text(encoding="utf-8", errors="ignore")
@@ -21,4 +23,4 @@ def html_check(ctx, project: str):
         issues += [f"img without alt: {m[:60]}" for m in re.findall(r"<img(?![^>]*\balt=)[^>]*>", h)]
         if re.search(r"<input(?![^>]*(aria-label|id=))", h): issues.append("input without label/aria-label")
         report[str(f.relative_to(root))] = issues or ["ok"]
-    return report or "no html files"
+    return report or f"error: no html files in {project!r}"

@@ -1115,3 +1115,37 @@ def test_skills_load_by_task_and_never_from_a_disabled_plugin(office, tmp_path):
         assert not [s for s in office.memory.steps(hi.task_id) if s["kind"] == "skill"]
     finally:
         tcore.SKILL_SOURCES = old
+
+
+def test_done_follows_real_tool_results(office, tmp_path, monkeypatch):
+    import types
+    from office.tools import REGISTRY, ToolContext
+    from office.tools import instagram
+    import agents.backend.tools as bt
+    # a failing pytest run is a failed approval and a failed task, not Done
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    (proj / "test_x.py").write_text("def test_x():\n    assert False\n")
+    monkeypatch.setattr(bt, "WORKSPACE", tmp_path)
+    tid = office.memory.new_task("run the tests", "test")
+    office.memory.finish_task(tid, "waiting_approval", "", {})
+    aid = office.memory.request_approval(tid, "backend", "run_tests", {"project": "proj"})
+    office.approve(aid)
+    assert office.memory.approval(aid)["status"] == "failed" and office.memory.task(tid)["status"] == "failed"
+    # a blocked tool call can never end as Done
+    from office.agent import Agent
+    a = Agent(office.cfg.agents["frontend"], office)
+    ctx = ToolContext(memory=office.memory, router=office.router, cfg=office.cfg, agent="frontend", task_id=tid, extra={})
+    assert a._call_tool(ctx, {"name": "mail_send", "arguments": {}}, a.tool_names(), []).startswith("error:")
+    assert ctx.extra["tool_ok"]["mail_send"] is False
+    # missing WhatsApp keys outside demo mode: an error, never a silent local file
+    monkeypatch.delenv("WHATSAPP_TOKEN", raising=False)
+    monkeypatch.delenv("OFFICE_DEMO", raising=False)
+    live = types.SimpleNamespace(router=types.SimpleNamespace(mock=False))
+    assert REGISTRY["wa_send"].run(live, {"to": "900000000000", "text": "x"}).startswith("error: not sent")
+    # two drafts in the same second keep both
+    monkeypatch.setattr(instagram, "POSTS", tmp_path / "posts")
+    monkeypatch.setattr(instagram, "ROOT", tmp_path)
+    c2 = types.SimpleNamespace(agent="content_creator")
+    a1, a2 = (REGISTRY["ig_draft_post"].run(c2, {"caption": c}) for c in ("one", "two"))
+    assert a1 != a2 and len(list((tmp_path / "posts").iterdir())) == 2
