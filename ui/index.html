@@ -619,7 +619,10 @@ function carStep(c, dt) {
 const BLOCKS = [[-27, -20, 6, 6, 58, 0], [-20, -20, 5, 6, 92, 2], [-14, -20, 6, 6, 40, 1], [-7, -20, 6, 6, 70, 0], [0, -20, 5, 6, 112, 2], [6, -20, 7, 6, 48, 1],
   [14, -20, 6, 6, 84, 0], [21, -20, 5, 6, 60, 2], [27, -20, 7, 6, 104, 1], [35, -20, 6, 6, 52, 0], [42, -20, 5, 6, 76, 2], [48, -20, 7, 6, 44, 1],
   [-28, -10, 6, 6, 66, 1], [-28, -2, 6, 7, 38, 0], [-28, 7, 6, 6, 82, 2], [-28, 15, 6, 6, 46, 1], [SX1 + 4, -10, 6, 6, 54, 2], [SX1 + 4, -2, 6, 6, 72, 0]];
-const BPAL = [["#DCE1E5", "#C8CFD5", "#B4BCC4", "#A3B3C1"], ["#E1DFDA", "#CECAC3", "#BAB5AD", "#A9B3BA"], ["#D2D9DF", "#BCC6CE", "#A8B3BD", "#94A7B7"]];
+// facade colours [roof, front, side, glass]: tile red, sage, mustard, petrol blue, warm stone
+const BPAL = [["#D29C87", "#B36C53", "#8E523D", "#3D4F5A"], ["#A3BBA8", "#74917B", "#59735F", "#2C3F47"], ["#DCC28E", "#BC9A57", "#977A40", "#3D4F5A"],
+  ["#8DAEB9", "#577F8D", "#41636E", "#26373F"], ["#D3C4AF", "#B6A28A", "#94816B", "#3D4F5A"]];
+[0, 1, 3, 2, 0, 4, 3, 1, 2, 0, 3, 1, 2, 4, 1, 3, 0, 2].forEach((c, i) => BLOCKS[i].push(c));  // back row, west side, east side: no two neighbours share a colour
 const SHADOW = "rgba(52,62,84,.17)", SUN = 0.028;  // one light for the whole block: shadows fall toward +x (screen right)
 function surroundings() {
   const P = (pts, c) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
@@ -629,8 +632,8 @@ function surroundings() {
   R(SX0 - 0.3, BACK - 0.3, SX1 + 0.3, WH + 0.3, "#B3AB9C");      // a kerb where the tiled ground starts
   for (const [x, y, w, d] of BLOCKS) R(x - 0.6, y - 0.6, x + w + 0.6, y + d + 0.6, "#C6BFB2");  // each block on its plinth
   for (const [x, y, w, d, h] of BLOCKS) { const L = h * SUN; P([iso(x + w, y), iso(x + w + L, y), iso(x + w + L, y + d), iso(x + w, y + d)], SHADOW); }
-  for (const [x, y, w, d, h, f] of [...BLOCKS].sort((u, v) => u[0] + u[1] - v[0] - v[1])) {
-    const [top, lf, rt, win] = BPAL[(x * 7 + h) & 1 ? (f + 1) % 3 : f], x1 = x + w, y1 = y + d;
+  for (const [x, y, w, d, h, f, c] of [...BLOCKS].sort((u, v) => u[0] + u[1] - v[0] - v[1])) {
+    const [top, lf, rt, win] = BPAL[c], x1 = x + w, y1 = y + d;
     P([iso(x, y1), iso(x1, y1), iso(x1, y1, h), iso(x, y1, h)], lf);
     P([iso(x1, y), iso(x1, y1), iso(x1, y1, h), iso(x1, y, h)], rt);
     P([iso(x, y, h), iso(x1, y, h), iso(x1, y1, h), iso(x, y1, h)], top);
