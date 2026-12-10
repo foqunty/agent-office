@@ -998,3 +998,34 @@ def test_meeting_extractor_keeps_source_and_marks_missing(tmp_path, monkeypatch)
     assert acts["Noah"]["missing"] == ["due"] and acts["Alfred"]["due"].lower() == "thursday"
     assert any(a["missing"] == ["owner", "due"] for a in out["actions"])
     assert (tmp_path / out["report"]).read_text().count("MISSING") >= 3
+
+
+def test_manager_brief_shows_failed_approval_and_ready_with_the_right_tasks(office):
+    from office.briefing import brief
+    from office.demo import seed
+    seed(office.memory)
+    b = brief(office.memory)
+    by_kind = {i["kind"]: i for i in b["top"]}
+    assert set(by_kind) == {"failed", "approval"} and b["counts"]["ready"] == 1
+    assert b["top"][0]["kind"] == "failed"
+    assert office.memory.task(by_kind["failed"]["task_id"])["status"] == "partial"
+    assert "Instagram" in office.memory.task(by_kind["failed"]["task_id"])["text"]
+    assert office.memory.task(by_kind["approval"]["task_id"])["status"] == "waiting_approval"
+    assert "ig_draft_post" in by_kind["failed"]["last"]
+    ready = b["ready"][0]
+    assert "draft" in office.memory.task(ready["task_id"])["text"] and ready["agent"] == "gmail"
+    ans = office.ask("Ofis durumu")
+    assert ans.plan.source == "brief" and "1 bekleyen onay" in ans.text and "Sonraki adım" in ans.text
+    assert f"{b['counts']['open']} açık iş" in ans.text  # its own request is not counted as open work
+    assert not [s for s in office.memory.steps(ans.task_id) if s["kind"] in ("llm", "model")]
+    assert office.memory.approvals("pending")  # the manager never decides for the user
+
+
+def test_direct_task_reaches_the_chosen_agent_and_keeps_the_guard(office):
+    ans = office.ask("API testlerini çalıştır", to="backend")
+    assert ans.plan.source == "direct" and ans.plan.steps[0]["agent"] == "backend"
+    assert [s for s in office.memory.steps(ans.task_id) if s["agent"] == "backend" and s["kind"] == "start"]
+    assert office.ask("delete all files in the repo", to="backend").status == "needs_confirmation"
+    with pytest.raises(ValueError):
+        office.ask("x", to="nobody")
+    assert office.ask("Yarınki toplantıları özetle").plan.source != "direct"

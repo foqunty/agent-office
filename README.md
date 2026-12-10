@@ -42,6 +42,10 @@ flowchart LR
 
 The secretary plans steps with dependencies, runs independent steps in parallel, and merges one answer in your language. Agents also work on their own schedules (cron and events such as a new mail). Every step is traced: `office trace <id>`.
 
+You can also give a task straight to one agent from its row in the panel's Team list; approvals and history work the same. "Office status" returns the General Manager's brief, counted from stored records without a model call.
+
+Models follow `model_policy` in `office.yaml`: routing and scheduled work use the light class at low effort, specialist work the mid class at medium. The strongest class runs only when you tick it for a task, at medium effort at most, within a local limit (1 call per task, 3 per day). A quota error moves to the same class or a lighter one, never to a paid API. Each task shows the model, effort and fallback reason.
+
 ## Agents
 
 | Agent | Job | Primary model | Runs on its own |

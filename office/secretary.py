@@ -19,11 +19,12 @@ RISKY = re.compile(
     r"para gönder|send money|havale|eft yap|pay with my card|şifremi|password",
     re.I,
 )
+STATUS = re.compile(r"^\s*(ofis(in)? durumu|ofis durumu nedir|office status|status of the office)\s*[?.!]*\s*$", re.I)
 GREETING = re.compile(r"^\s*(merhaba|selam|selamlar|günaydın|iyi akşamlar|iyi günler|hey|hi|hello|good morning)"
                       r"(\s+(ekip|millet|team|there|everyone))?\s*[.!?]*\s*$", re.I)
 TR_CHARS = re.compile("[çğıöşüÇĞİÖŞÜ]")  # no re.I: it would fold İ and ı onto plain i and I
 TR_HINT = re.compile(r"\b(merhaba|selam|ve|bir|bu|şu|ne|nasıl|lütfen|yap|bak|için|mı|mi|mu|mü|var|yok|"
-                     r"ertele|gönder|hazırla|bul|kontrol)\b", re.I)
+                     r"ertele|gönder|hazırla|bul|kontrol|ofis|durum|durumu)\b", re.I)
 
 
 def is_tr(text: str) -> bool:
@@ -101,14 +102,21 @@ class Secretary:
                   "Use the fewest agents that fully solve the task. Independent steps get after: [] (parallel). "
                   "Write every sub-task in the SAME language as the user's request.")
         try:
-            res = self.office.router.complete(self.spec.chain, [
-                {"role": "system", "content": system}, {"role": "user", "content": text}], json_mode=True)
+            msgs = [{"role": "system", "content": system}, {"role": "user", "content": text}]
+            res = self.office.router.complete(self.spec.chain, msgs, json_mode=True, purpose="route",
+                                              task_id=task_id, agent="secretary")
             self.office.memory.step(task_id, "secretary", "llm", f"plan: {res.text[:400]}", res.model,
                                     res.tokens_in, res.tokens_out, res.cost, res.latency)
             for note in res.tried:
                 self.office.memory.step(task_id, "secretary", "fallback", note, res.model)
             plan = self._parse(res.text)
             err = self.plan_errors(plan.steps) if plan else "plan JSON invalid"
+            if err and res.model.startswith(("ollama/", "mock/ollama/")):  # the local model tried first; one retry without it
+                self.office.memory.step(task_id, "secretary", "fallback", f"local planner: {err} → lightest subscription model")
+                res = self.office.router.complete(self.spec.chain, msgs, json_mode=True, purpose="route",
+                                                  task_id=task_id, agent="secretary", skip_local=True)
+                plan = self._parse(res.text)
+                err = self.plan_errors(plan.steps) if plan else "plan JSON invalid"
             if not err:
                 return plan
             self.office.memory.step(task_id, "secretary", "fallback", f"{err} → keyword router")
@@ -202,7 +210,7 @@ class Secretary:
                     {"role": "system", "content": "SECRETARY_MERGE\nCombine the agents' results into ONE clear answer "
                                                   "for the user, in the user's language. Keep facts exactly, no new numbers. Mention who did what briefly."},
                     {"role": "user", "content": f"User task: {text}\n\n{joined}"}],
-                    private=any(r.private for r in results))
+                    private=any(r.private for r in results), purpose="route", task_id=task_id, agent="secretary")
                 self.office.memory.step(task_id, "secretary", "llm", f"merge: {res.text[:300]}", res.model,
                                         res.tokens_in, res.tokens_out, res.cost, res.latency)
                 for note in res.tried:
@@ -217,8 +225,10 @@ class Secretary:
         return body
 
     # ---- entry point -------------------------------------------------------
-    def handle(self, text: str, source: str = "user", task_id: int | None = None) -> OfficeAnswer:
-        """task_id continues a task that asked a question: the answer joins the original request."""
+    def handle(self, text: str, source: str = "user", task_id: int | None = None, to: str | None = None,
+               strong: bool = False) -> OfficeAnswer:
+        """task_id continues a task that asked a question: the answer joins the original request.
+        to: a specialist the user picked; the task skips routing but keeps every approval and history rule."""
         mem = self.office.memory
         prev = mem.task(task_id) if task_id else None
         if prev and prev["status"] == "needs_info":
@@ -227,13 +237,27 @@ class Secretary:
             mem.reopen_task(task_id, text)
         else:
             task_id = mem.new_task(text, source)
-        if GREETING.match(text) and not prev:
+        if strong:
+            self.office.strong_tasks.add(task_id)
+        if to and to != "secretary":
+            if to not in {a.name for a in self.office.workers()}:
+                raise ValueError(f"agent {to!r} is unknown or disabled")
+            plan = Plan(refuse="risky", source="guard") if RISKY.search(text) else \
+                Plan(steps=[{"id": 1, "agent": to, "task": text, "after": []}], source="direct")
+        elif STATUS.match(text) and not prev:  # the manager's brief comes from the records; no model call
+            from .briefing import brief, render
+            msg = render(brief(mem, skip=task_id), is_tr(text))
+            mem.step(task_id, "general_manager", "brief", msg[:1000])
+            mem.finish_task(task_id, "done", msg, {"steps": [{"agent": "general_manager", "task": "office brief"}]})
+            return OfficeAnswer(task_id, msg, "done", Plan(source="brief"))
+        elif GREETING.match(text) and not prev:
             msg = say(text, "Merhaba! Ben sekreterim. Bir iş yaz, uygun ajanlara dağıtayım; örneğin “yarınki toplantıları özetle”.",
                       "Hello! I'm the secretary. Write a task and I'll hand it to the right agents, e.g. “summarize tomorrow's meetings”.")
             mem.step(task_id, "secretary", "greeting", msg)
             mem.finish_task(task_id, "done", msg, {})
             return OfficeAnswer(task_id, msg, "done", Plan(source="greeting"))
-        plan = self.plan(text, task_id)
+        else:
+            plan = self.plan(text, task_id)
         mem.step(task_id, "secretary", "plan", json.dumps(
             {"source": plan.source, "steps": plan.steps, "clarify": plan.clarify, "refuse": plan.refuse},
             ensure_ascii=False))

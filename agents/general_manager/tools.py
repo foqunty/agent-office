@@ -19,3 +19,10 @@ def department_summary(ctx, hours: int = 3):
         if key:
             d[key] += 1
     return {k: {**v, "agents": sorted(v["agents"]), "cost_usd": round(v["cost_usd"], 6)} for k, v in out.items()} or "no activity"
+
+
+@tool("office_brief", "Office brief from stored records: counts, at most three items that need the user (reason, "
+      "next step, task id, last specialist step), ready outputs. Read-only: approves, retries and starts nothing.", {})
+def office_brief(ctx):
+    from office.briefing import brief
+    return brief(ctx.memory)

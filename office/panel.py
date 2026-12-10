@@ -147,6 +147,15 @@ def make_handler(office):
                                                                         "remaining_usd", "mode")}})
             if path == "/api/today":
                 return self._send(200, today(m))
+            if path == "/api/brief":  # the manager's summary from stored records; opening it calls no model
+                from .briefing import brief
+                return self._send(200, brief(m))
+            if path == "/api/limits":  # local strong-class counter, kept apart from the provider's real quota
+                pol, lim = office.router.policy, (office.cfg.raw.get("model_policy") or {}).get("strong_limit", {})
+                used = pol.strong_used(None)[1] if pol else 0
+                return self._send(200, {"strong_today": used, "strong_per_day": lim.get("per_day", 3),
+                                        "strong_per_task": lim.get("per_task", 1),
+                                        "provider_quota": {p: {"ts": ts, "error": e[:160]} for p, (ts, e) in office.router.quota.items()}})
             if path == "/api/tasks":
                 return self._send(200, m.tasks(40))
             if mt := re.fullmatch(r"/api/task/(\d+)", path):
@@ -179,7 +188,10 @@ def make_handler(office):
                 text = (body.get("text") or "").strip()
                 if not text:
                     return self._send(400, {"error": "empty task"})
-                ans = office.ask(text, source="panel")
+                to = body.get("to") or None
+                if to and to != "secretary" and to not in {a.name for a in office.workers()}:
+                    return self._send(400, {"error": f"unknown agent {to}"})
+                ans = office.ask(text, source="panel", to=to, strong=body.get("strong") is True)
                 return self._send(200, {"task_id": ans.task_id, "status": ans.status, "text": ans.text,
                                         "agents": ans.agents})
             if path == "/api/chat":
@@ -191,6 +203,10 @@ def make_handler(office):
                     ans = office.ask(text, source="chat", task_id=tid if isinstance(tid, int) else None)
                     return self._send(200, {"text": ans.text, "status": ans.status, "agents": ans.agents,
                                             "task_id": ans.task_id})
+                from .secretary import STATUS
+                if STATUS.match(text):  # the manager's brief from records, no model call
+                    ans = office.ask(text, source="chat")
+                    return self._send(200, {"text": ans.text, "status": ans.status, "agents": ["general_manager"], "task_id": ans.task_id})
                 return self._send(200, {"text": office.run_agent("general_manager", text, source="chat"),
                                         "status": "done", "agents": ["general_manager"]})
             if path == "/api/jobs":

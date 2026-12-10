@@ -5,53 +5,80 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agent Office · live</title>
 <style>
-:root{--bg:#0B1220;--card:#111A2E;--card2:#162036;--ink:#F8FAFC;--muted:#94A3B8;--line:#24324A;--accent:#22C55E;--on-accent:#0B1220;--warn:#F59E0B;--bad:#EF4444;--info:#38BDF8;--r:12px;--ease:cubic-bezier(.2,.7,.2,1)}
+:root{--bg:#121212;--card:#181818;--card2:#242424;--card3:#2e2e2e;--ink:#FFFFFF;--muted:#B3B3B3;--line:#2a2a2a;--accent:#22C55E;--on-accent:#0B1220;--warn:#F59E0B;--bad:#EF4444;--info:#38BDF8;--r:12px;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:grid;grid-template-rows:auto 1fr;overflow:hidden;font-variant-numeric:tabular-nums}
-header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}
-header h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.1px;display:flex;align-items:center;gap:8px}
+body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:grid;grid-template-rows:auto 1fr;overflow:hidden;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:16px;height:52px;padding:0 16px;background:#000}
+header h1{font-size:15px;margin:0;font-weight:700;letter-spacing:-.2px;display:flex;align-items:center;gap:5px}
+.hd{font-size:12px;color:var(--muted);white-space:nowrap}
+#giveBtn{border-radius:999px;padding:7px 18px;font-weight:700}
 header h1 b{color:var(--accent);font-weight:650}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px #22C55E22;animation:pulse 2s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 7px #22C55E00}}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--muted);white-space:nowrap}
 .grow{flex:1}
 #flow{display:flex;flex-direction:column;gap:8px;overflow:auto;padding:0 12px 10px;scrollbar-width:thin;flex:1 1 55%;min-height:0}
 #apprList .appr{flex-direction:column;align-items:stretch}#apprList .appr button{margin-top:4px}
 #apprList{overflow:auto;padding:0 12px 10px;font-size:12.5px;flex:1 1 45%;min-height:0}
 #detail{flex:1;overflow:auto;padding:4px 14px 12px;font-size:13px;border-top:1px solid var(--line)}#detail h3{font-size:12.5px;margin:8px 0 2px;color:var(--muted);font-weight:600}#detail pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;max-height:200px;overflow:auto}
-.task{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;cursor:pointer;transition:border-color .2s var(--ease),transform .2s var(--ease)}
-.task:hover{border-color:#3A4A66;transform:translateY(-1px)}
-.task.live{border-color:var(--accent)}
-.task .t{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task{flex:0 0 auto;background:none;border-radius:8px;padding:8px 10px;cursor:pointer;transition:background .15s var(--ease)}
+.task:hover{background:var(--card2)}
+.task.live{box-shadow:inset 3px 0 var(--accent)}
+.task .t{font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink)}
 .task .p{font-size:11.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:6px;align-items:center}
-.badge{font-size:10.5px;font-weight:600;border-radius:6px;padding:1px 6px;border:1px solid currentColor;text-transform:uppercase;letter-spacing:.4px}
+.badge{font-size:11px;font-weight:600;border-radius:999px;padding:0 7px;background:var(--card3)}
 .s-done{color:var(--accent)}.s-running{color:var(--info)}.s-waiting_approval,.s-needs_confirmation,.s-needs_info,.s-partial{color:var(--warn)}.s-error,.s-failed{color:var(--bad)}
-main{display:grid;grid-template-columns:minmax(230px,.75fr) minmax(0,1.9fr) minmax(340px,1fr);gap:12px;padding:12px 18px 14px;min-height:0}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);min-height:0;display:flex;flex-direction:column;overflow:hidden}
-.panel h2{font-size:13px;font-weight:600;color:var(--ink);margin:0;padding:11px 14px 8px;display:flex;align-items:center;gap:8px}
+main{display:grid;grid-template-columns:minmax(230px,.62fr) minmax(0,2.4fr) minmax(340px,.9fr);gap:8px;padding:8px;min-height:0}
+.panel{background:var(--card);border:0;border-radius:var(--r);min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.panel h2{font-size:15px;font-weight:700;color:var(--ink);margin:0;padding:14px 16px 8px;display:flex;align-items:center;gap:8px;letter-spacing:-.2px}
 .panel h2 svg{width:14px;height:14px;stroke:var(--muted)}
-#officeWrap{position:relative;flex:1;min-height:0;border-top:1px solid var(--line)}
-#office{width:100%;height:100%;display:block;cursor:grab}
+#officeWrap{position:relative;flex:1;min-height:0}
+#office{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 #office:active{cursor:grabbing}
 #legend{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:75%}
 @media (max-width:1180px){#legend{flex-wrap:nowrap;overflow-x:auto;max-width:calc(100% - 24px);scrollbar-width:none}}
 #legend .chip{display:flex;align-items:center;gap:6px;background:#111A2Ecc;backdrop-filter:blur(4px)}
 #legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
 #banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:none;background:#0B1220e6;border:1px solid var(--accent);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:12px;max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.right{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1.15fr);gap:12px;min-height:0}
-#links{flex:1;min-height:0;border-top:1px solid var(--line)}
-#side{padding:4px 14px 10px;font-size:12.5px;overflow:auto;max-height:44%;border-top:1px solid var(--line)}
+.right{display:flex;flex-direction:column;gap:12px;min-height:0}#rightPanel{flex:1}
+#detail.panel{flex:1;border-top:1px solid var(--line)}#detail[hidden]{display:none}
+#side{font-size:12.5px;position:sticky;top:-10px;z-index:1;background:var(--card);padding-bottom:6px}#side:empty{display:none}
+#teamSearch{width:100%}
+.dept{font-size:13px;color:var(--ink);margin:16px 8px 4px;display:flex;align-items:center;gap:8px;font-weight:700}.dept i{width:6px;height:14px;border-radius:2px}.dept span{color:var(--muted);font-weight:400}
+.member{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;text-align:left;background:none;border:0;border-radius:8px;padding:6px 8px}
+.member:hover{background:var(--card2);border:0}
+.member img{width:36px;height:36px;flex:0 0 36px;image-rendering:pixelated;border-radius:4px}
+.member .nm{font-size:14px;color:var(--muted)}.member.busy .nm,.member[aria-pressed="true"] .nm{color:var(--ink);font-weight:600}.member .cur{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.member>span{min-width:0;flex:1;display:flex;flex-direction:column}.member>span.pill{flex:0 0 auto;display:inline}
+.member[aria-pressed="true"]{background:var(--card3);box-shadow:inset 3px 0 var(--accent)}
+.pill{font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 9px;white-space:nowrap;background:var(--card3)}
+.pill.work{color:var(--info)}.pill.wait{color:var(--warn)}.pill.error{color:var(--bad)}
+#toRow .to{color:var(--ink);border-color:var(--accent)}
+#thinking{align-self:flex-start;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 10px}
+#thinking[hidden]{display:none}
+#thinking .dots{display:flex;gap:3px}#thinking .dots i{width:4px;height:4px;background:var(--info);animation:step 1.2s steps(1) infinite}
+#thinking .dots i:nth-child(2){animation-delay:.2s}#thinking .dots i:nth-child(3){animation-delay:.4s}
+@keyframes step{0%,100%{opacity:.25}40%{opacity:1}}
+.timeline{list-style:none;margin:4px 0;padding:0 0 0 14px;border-left:2px solid var(--line)}.timeline li{position:relative;padding:3px 0 3px 4px;font-size:12.5px}
+.timeline li::before{content:"";position:absolute;left:-19px;top:9px;width:8px;height:8px;background:var(--line)}.timeline li.ok::before{background:var(--accent)}.timeline li.bad::before{background:var(--bad)}.timeline li.wait::before{background:var(--warn)}
+.brief .card{align-items:flex-start}
+@media (pointer:coarse),(max-width:720px){button,input,select{min-height:44px!important}}
 .appr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
-button{font:inherit;font-size:13px;color:var(--ink);border:1px solid var(--line);background:var(--card2);border-radius:9px;padding:7px 12px;cursor:pointer;min-height:36px;transition:background .15s var(--ease),border-color .15s var(--ease),transform .1s}
-button:hover{border-color:#3A4A66;background:#1B2742}
+button{font:inherit;font-size:13px;color:var(--ink);border:0;background:var(--card3);border-radius:999px;padding:7px 12px;cursor:pointer;min-height:36px;transition:background .15s var(--ease),border-color .15s var(--ease),transform .1s}
+button:hover{background:#3a3a3a}
 button:active{transform:scale(.97)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.task:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 button.main:hover{background:#2FD46A}
 button.on{background:#22C55E1f;border-color:var(--accent);color:var(--accent)}
-.tabs{display:flex;gap:2px;padding:8px 10px 0;border-bottom:1px solid var(--line)}
-.tabs button{border:none;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--muted);font-size:12.5px;min-height:34px}
-.tabs button.on{color:var(--ink);border-bottom-color:var(--accent);background:none}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 12px 4px;padding:4px;background:#000;border-radius:999px}
+.tabs button{white-space:nowrap;padding:6px 4px;border:0;border-radius:999px;background:none;color:var(--muted);font-size:13px;font-weight:600;min-height:36px}
+.tabs button:hover{background:var(--card2);color:var(--ink)}
+.tabs button.on{color:var(--ink);background:var(--card3)}
+#rightPanel{position:relative}#moreMenu{position:absolute;right:16px;top:58px;z-index:4;display:flex;flex-direction:column;min-width:180px;padding:6px;background:var(--card3);border-radius:10px;box-shadow:0 8px 24px #0008}
+#moreMenu[hidden]{display:none}#moreMenu button{text-align:left;border:0;background:none;border-radius:6px;min-height:40px}#moreMenu button:hover{background:#3a3a3a}
+.seg{display:inline-flex;background:#000;border-radius:999px;padding:3px;gap:2px}
+#teamSearch{border:0;background:var(--card2);border-radius:999px;padding:9px 16px}
+.fields{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0;font-size:13px}.fields dt{color:var(--muted)}.fields dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .pane{display:none;flex:1;min-height:0;flex-direction:column;padding:10px 12px;gap:10px;overflow:auto}
 .pane.on{display:flex}
 #msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:60px}
@@ -83,8 +110,8 @@ textarea{resize:vertical;min-height:58px;width:100%}
 @keyframes draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .only-narrow,#mtabs{display:none}
-#viewbar{margin-left:auto;display:flex;gap:4px}#viewbar button{min-height:32px;padding:4px 14px;font-size:12px;border-radius:50px;transition:transform .08s}
-#viewbar button:active{transform:scale(.95)}#viewbar button[aria-pressed="true"]{background:#1E3932;border-color:#00754A;color:#F2F0EB}
+#viewbar{margin-left:auto;display:flex;gap:6px;align-items:center}#viewbar button{min-height:32px;padding:4px 14px;font-size:12.5px;font-weight:600;border-radius:50px;background:none;transition:transform .08s}#viewbar .seg button{min-width:36px}#viewbar>button{background:var(--card3)}
+#viewbar button:active{transform:scale(.95)}#viewbar button[aria-pressed="true"]{background:var(--card3);color:var(--ink)}#viewbar .seg button[aria-pressed="false"]{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){#viewbar button{transition:none}#viewbar button:active{transform:none}}
 /* split window: map and right panel stay side by side, tasks become a drawer */
 @media (max-width:1180px){main{grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr)}.only-narrow{display:inline-flex}
@@ -93,22 +120,24 @@ textarea{resize:vertical;min-height:58px;width:100%}
 /* phone: one area at a time, chosen from the bottom tabs */
 @media (max-width:720px){main{grid-template-columns:1fr;padding:8px 8px 64px}.only-narrow{display:none}
   #left{position:static;transform:none;width:auto;box-shadow:none;border-radius:var(--r)}
-  main>*{display:none!important}body[data-m=office] #mapPanel,body[data-m=tasks] #left,body[data-m=chat] .right{display:flex!important}
-  body[data-m=chat] .right{display:grid!important;grid-template-rows:auto minmax(0,1fr)}body[data-m=chat] #links{display:none}
+  main>*{display:none!important}body[data-m=office] #mapPanel,body[data-m=team] #mapPanel,body[data-m=tasks] #left,body[data-m=chat] .right{display:flex!important}
+  body[data-m=team] .right{display:flex!important;position:fixed;left:0;right:0;bottom:52px;height:min(58vh,520px);z-index:5;padding:0 6px}
+  body[data-m=team] #rightPanel .tabs{display:none}body[data-m=team] #rightPanel{border-radius:16px 16px 0 0;box-shadow:0 -8px 30px #0008}
   #mtabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line)}
   #mtabs button{flex:1;border:0;border-radius:0;min-height:52px;background:none;color:var(--muted)}#mtabs button[aria-pressed=true]{color:var(--accent);box-shadow:inset 0 2px var(--accent)}
-  header .chip#budget{display:none}}
+  header #budget,header #clock{display:none}.panel h2 .ttl{display:none}#viewbar{margin:0 auto}#viewbar button{padding:4px 10px}}
 </style>
 </head>
 <body data-m="office">
 <header>
-  <h1><span class="dot" aria-hidden="true"></span>Agent <b>Office</b></h1>
-  <span class="chip" id="clock">…</span><span class="chip" id="conn" role="status" aria-live="polite">Connecting…</span>
+  <h1>Agent <b>Office</b></h1>
+  <span class="hd" id="clock">…</span><span class="hd" id="conn" role="status" aria-live="polite">Connecting…</span>
   <span class="grow"></span>
-  <button type="button" class="only-narrow" id="drawerBtn" aria-controls="left" aria-expanded="false">Tasks and approvals</button>
-  <span class="chip" id="budget">…</span>
+  <span class="hd" id="budget">…</span>
+  <button type="button" class="only-narrow" id="drawerBtn" aria-controls="left" aria-expanded="false">Tasks</button>
+  <button type="button" class="main" id="giveBtn">Give task</button>
 </header>
-<nav id="mtabs" aria-label="Sections"><button type="button" data-m="office" aria-pressed="true">Office</button><button type="button" data-m="tasks" aria-pressed="false">Tasks</button><button type="button" data-m="chat" aria-pressed="false">Chat</button></nav>
+<nav id="mtabs" aria-label="Sections"><button type="button" data-m="office" aria-pressed="true">Office</button><button type="button" data-m="team" aria-pressed="false">Team</button><button type="button" data-m="tasks" aria-pressed="false">Tasks</button><button type="button" data-m="chat" aria-pressed="false">Chat</button></nav>
 <div id="taskModal" role="dialog" aria-modal="true" aria-label="Task detail"><div class="box" id="taskBox"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <main>
@@ -117,26 +146,33 @@ textarea{resize:vertical;min-height:58px;width:100%}
     <h2>Waiting for your approval</h2><div id="apprList"></div>
   </aside>
   <section class="panel" id="mapPanel">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>Office · live
-      <span id="viewbar"><button type="button" data-view="office" aria-pressed="true">Office</button><button type="button" data-view="street" aria-pressed="false">Street</button><button type="button" id="resetView" title="Back to the selected Office or Street view">Reset view</button></span></h2>
+    <h2><span class="ttl">Live floor</span>
+      <span id="viewbar"><span class="seg"><button type="button" data-view="office" aria-pressed="true">Office</button><button type="button" data-view="street" aria-pressed="false">Street</button></span>
+        <span class="seg"><button type="button" id="zoomOut" aria-label="Zoom out">&minus;</button><button type="button" id="zoomIn" aria-label="Zoom in">+</button></span><button type="button" id="resetView" title="Back to the selected Office or Street view">Reset</button></span></h2>
     <div id="officeWrap"><canvas id="office"></canvas><div id="banner"></div><div id="legend"></div></div>
   </section>
   <div class="right">
-    <section class="panel">
-      <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M8.6 7.4l6.8 9.2M9 6h6"/></svg>Connections</h2>
-      <svg id="links" viewBox="0 0 400 260"></svg>
-      <div id="side"></div><div id="detail" hidden tabindex="-1" aria-live="polite"></div>
-    </section>
-    <section class="panel">
-      <div class="tabs">
-        <button data-tab="todayp">Today</button><button data-tab="chat" class="on" aria-label="Chat">Chat</button><button data-tab="meet">Meeting</button>
-        <button data-tab="auto">Auto task</button><button data-tab="wallp">Welcome wall</button>
+    <section class="panel" id="rightPanel" aria-label="Team and chat">
+      <div class="tabs" role="tablist">
+        <button data-tab="teamp" class="on">Team</button><button data-tab="chat">Chat</button><button data-tab="todayp">Today</button>
+        <button type="button" id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu">More</button>
       </div>
-      <div class="pane on" id="chat">
-        <div class="row"><button data-to="secretary" class="on">Secretary</button><button data-to="general_manager">General manager</button>
-          <span class="muted" id="chatHint">plans the work and hands it to the agents</span></div>
+      <div id="moreMenu" role="menu" hidden><button role="menuitem" data-tab="meet">Meeting</button><button role="menuitem" data-tab="auto">Auto task</button><button role="menuitem" data-tab="wallp">Welcome wall</button></div>
+      <div class="pane on" id="teamp">
+        <input id="teamSearch" type="search" placeholder="Search a name, team or role" aria-label="Search the team" autocomplete="off">
+        <div id="side" aria-live="polite"></div>
+        <div id="team"></div>
+      </div>
+      <div class="pane" id="chat">
         <div id="msgs"></div>
-        <form id="chatForm" class="row"><input id="chatText" class="grow" aria-label="Message" maxlength="2000" placeholder="e.g. Before Thursday's meeting, summarize Emma's last 3 mails and tell the team if it moves" autocomplete="off"><button class="main">Send</button></form>
+        <div id="thinking" role="status" hidden><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Secretary is planning</div>
+        <form id="chatForm">
+          <div class="row" id="toRow"><span class="muted">To</span><span class="chip to" id="toChip">Secretary</span>
+            <button type="button" id="toSec" hidden>Ask the secretary</button><button type="button" id="toGm">General manager</button>
+            <span class="muted" id="chatHint">plans the work and hands it to the agents</span></div>
+          <div class="row" style="margin-top:6px"><input id="chatText" class="grow" aria-label="Message" maxlength="2000" placeholder="e.g. Before Thursday's meeting, summarize Emma's last 3 mails and tell the team if it moves" autocomplete="off"><button class="main">Send</button></div>
+          <label class="row muted" style="margin-top:6px;font-size:12px"><input type="checkbox" id="strong" style="min-height:0"> Strongest model for this task (medium effort, counted) <span id="limits"></span></label>
+        </form>
       </div>
       <div class="pane" id="meet">
         <div class="row"><input type="datetime-local" id="meetAt" aria-label="Meeting time"><span class="muted">everyone walks to the meeting room</span></div>
@@ -155,6 +191,7 @@ textarea{resize:vertical;min-height:58px;width:100%}
       <div class="pane" id="todayp"><div id="today"></div></div>
       <div class="pane" id="wallp"><div class="muted">New agents (a new folder under agents/) get a poster on the entrance wall.</div><div id="wall"></div></div>
     </section>
+    <section class="panel" id="detail" hidden tabindex="-1" aria-live="polite"></section>
   </div>
 </main>
 <div id="poster"><div class="card"><div id="posterArt"></div><div style="margin-top:10px"><button id="posterOk">Hang it on the wall</button></div></div></div>
@@ -165,7 +202,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&
 const post = (u, b) => fetch(u, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b)}).then(async r => ({ok: r.ok, data: await r.json()}));
 const MEETING_MIN = 15, FRESH = 20; // seconds an agent counts as "working" after its last step
 let L = {agents: [], steps: [], tasks: [], approvals: [], jobs: [], wall: []};
-let selected = null, chatTo = "secretary";
+let selected = null, chatTo = "secretary", flash = null, thinking = null;
 
 // ---- avatars: one deterministic SVG per agent (no external service) ----------------------------
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -271,70 +308,77 @@ function spr(name, tx, ty, z = 0, flip = false, anchor) {
 function animFrames(key) { return SHEETS.chars?.meta.animations?.[key] || []; }
 
 // ---- floor plan: 20 x 16 tiles; back walls along y=0 and x=0, the front is an open dollhouse cut ------
-const FW = 20, FD = 16;
+const FW = 31, FD = 21;
 const CARPET = {Communication: "frontend", Management: "director", Marketing: "qa", Operations: "devops", "R&D": "research", Security: "security", Software: "backend"};
 const PRESET = {Communication: "frontend", Management: "plan", Marketing: "docs", Operations: "general", "R&D": "explore", Security: "security", Software: "review"};
 const DECOR = ["deco_mug", "deco_plush", "deco_papers", "deco_frame", "deco_succulent", "deco_duck", "deco_sticky", "deco_mug_red", "deco_plush_bear"];
 const FPS = {idle: 1.6, walk: 8, sit: 0.5, type: 7, read: 1.2, think: 1.1, hand: 3, error: 4, joy: 6, coffee: 0.8, phone: 1.5, stretch: 0.5};
+// one glass room per team, 6 x 5 tiles, four desks; [x, y, row of the glass wall with the door]. Corridors run at
+// y 5-7, 12-14 and 19-21 (to the front door); a team without a room here takes the first spare one
+const DEPT_ROOM = {Management: [12, 0, 5], Security: [18, 0, 5], Software: [6, 7, 12], "R&D": [12, 7, 12], Operations: [18, 7, 12], Communication: [6, 14, 14], Marketing: [12, 14, 14]};
+const SPARE_ROOMS = [[18, 14, 14]];
 
 function buildLayout() {
   const tiles = Array.from({length: FD}, (_, y) => Array.from({length: FW}, (_, x) => (x * 7 + y * 3) % 5 === 0 ? "floor_wood_1" : "floor_wood_0"));
   const area = (x0, y0, x1, y1, t) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) tiles[y][x] = t; };
-  area(0, 0, 4, 3, "floor_carpet_director"); area(5, 0, 10, 3, "floor_carpet_general"); area(11, 0, 15, 3, "floor_kitchen");
-  area(16, 0, 19, 3, "floor_server"); area(0, 11, 4, 15, "floor_carpet_research"); area(15, 11, 19, 15, "floor_carpet_lounge");
-  area(0, 5, 4, 9, "floor_marble");
-  const walls = [], glass = [], items = [], desks = [];
-  for (let x = 0; x < FW; x++) walls.push({s: x <= 10 ? "wall_x_solid" : "wall_x_window", x, y: 0});
+  area(0, 0, 5, 4, "floor_carpet_director"); area(6, 0, 11, 4, "floor_carpet_general"); area(24, 0, 27, 4, "floor_kitchen");
+  area(28, 0, 30, 4, "floor_server"); area(0, 5, 5, 13, "floor_marble"); area(0, 14, 5, 20, "floor_carpet_research"); area(24, 7, 30, 18, "floor_carpet_lounge");
+  const walls = [], glass = [], items = [], desks = [], seen = new Set();
+  for (let x = 0; x < FW; x++) walls.push({s: x <= 11 ? "wall_x_solid" : "wall_x_window", x, y: 0});
   for (let y = 0; y < FD; y++) if (y !== 5 && y !== 6) walls.push({s: "wall_y_window", x: 0, y});
   const add = (s, x, y, w, d, extra = {}) => items.push({s, x, y, w, d, ...extra});
-  const gx = (y, x0, x1, door) => { for (let x = x0; x <= x1; x++) glass.push({s: x === door ? "glass_door_x" : "glass_x", x, y, axis: "x"}); };
-  const gy = (x, y0, y1) => { for (let y = y0; y <= y1; y++) glass.push({s: "glass_y", x, y, axis: "y"}); };
-  gx(4, 0, 4, 2); gy(5, 0, 3); gx(4, 5, 10, 7); gy(11, 0, 3); gx(4, 16, 19, 17); gy(16, 0, 3); gx(11, 0, 4, 3); gy(5, 11, 15);
-  // general manager's office
+  const pane = (g) => { const k = `${g.axis}${g.x},${g.y}`; if (!seen.has(k)) { seen.add(k); glass.push(g); } };
+  const gx = (y, x0, x1, door) => { for (let x = x0; x <= x1; x++) pane({s: x === door ? "glass_door_x" : "glass_x", x, y, axis: "x"}); };
+  const gy = (x, y0, y1) => { for (let y = y0; y <= y1; y++) pane({s: "glass_y", x, y, axis: "y"}); };
+  // back row: general manager, meeting room, kitchen, server room
+  gx(5, 0, 5, 2); gy(6, 0, 4); gx(5, 6, 11, 8); gy(12, 0, 4); gy(24, 0, 4); gx(5, 24, 27, 25); gy(28, 0, 4); gx(5, 28, 30, 29);
   add("tv_dashboard", 0.4, 0, 2, 0.1, {layer: "wall"}); add("poster_2", 3.4, 0, 0.8, 0.1, {layer: "wall"});
-  add("plant_big", 0, 0, 1, 1); add("armchair", 0, 2.6, 1, 1);
+  add("plant_big", 0, 0, 1, 1); add("armchair", 0, 3.2, 1, 1); add("plant_small", 5.1, 3.9, 0.5, 0.5);
   desks.push({who: "general_manager", x: 1, y: 1.3, s: "desk_director", seat: [2.9, 0.75], facing: "sw", chair: "chair_front_coral", decor: ["deco_plush"]});
-  // meeting room with the live kanban
-  add("clock", 8.8, 0, 0.4, 0.1, {layer: "wall"}); add("calendar", 9.5, 0, 0.6, 0.1, {layer: "wall"});
-  add("meeting_table", 6, 1.3, 2.4, 1.4); for (const [x, y] of [[5.4, 1.6], [5.4, 2.3], [8.7, 1.6], [8.7, 2.3]]) add("stool", x, y, 0.6, 0.6);
-  add("plant_small", 10.2, 0.3, 0.5, 0.5);
-  // kitchen, server room
-  add("counter", 11, 0.1, 3, 0.8); add("fridge", 14.05, 0.1, 0.9, 0.8); add("cooler", 15.2, 0.2, 0.6, 0.6);
-  add("stool", 12.3, 2.4, 0.6, 0.6); add("stool", 13.4, 2.4, 0.6, 0.6); add("plant_cactus", 15.4, 3.2, 0.4, 0.4);
-  for (const [k, x] of [[0, 16.6], [1, 17.6], [0, 18.6]]) add(`server_${k}`, x, 0.1, 1, 0.9, {server: true});
-  add("terminal", 16.05, 2.2, 0.9, 0.7); add("terminal", 19.0, 2.2, 0.9, 0.7);
-  // reception: the secretary greets everyone who comes out of the lift
-  add("elevator", 0, 5, 0.2, 2, {layer: "wall"}); add("coat_rack", 0.25, 4.15, 0.5, 0.5);
-  add("plant_ficus", 0.1, 8.1, 0.8, 0.8); add("printer", 3.1, 9.2, 1, 0.8); add("outbox", 1, 9.2, 1, 0.8);
-  desks.push({who: "secretary", x: 2, y: 6.6, s: "desk_b", seat: [3, 6.05], facing: "sw", chair: "chair_front_teal", decor: ["deco_succulent"]});
-  // research corner and lounge
-  add("board_analytics", 0.4, 12, 2.4, 0.1); add("cabinet", 4.1, 13.9, 0.8, 0.6); add("plant_small", 0.2, 15.2, 0.5, 0.5); add("lamp_floor", 4.1, 15.1, 0.6, 0.6, {lamp: true});
-  add("aquarium_0", 15.2, 11.2, 1.6, 0.6, {aquarium: true}); add("armchair", 18.2, 11.1, 1, 1); add("rug", 14.9, 12.8, 3, 2, {layer: "floor"});
-  add("sofa_mustard", 15, 12.9, 2, 1); add("coffee_table", 15.4, 14.5, 1.2, 0.8); add("foosball", 11, 14, 2, 1); add("plant_big", 19, 15, 1, 1);
-  add("lamp_floor", 19.1, 12.4, 0.6, 0.6, {lamp: true}); add("cat_bed", 14, 14.4, 0.8, 0.8, {layer: "floor"});
-  add("bookshelf", 6.2, 14.8, 1.6, 0.45); add("vending", 8.6, 14.6, 1, 0.8);
-  for (const [x, y] of [[5.2, 4.6], [14.6, 4.6], [14.6, 9.4]]) add("plant_small", x, y, 0.5, 0.5);
-  // open space: back-to-back desk pairs, filled department by department
+  add("clock", 9.9, 0, 0.4, 0.1, {layer: "wall"}); add("calendar", 10.6, 0, 0.6, 0.1, {layer: "wall"});
+  add("meeting_table", 7.8, 1.8, 2.4, 1.4); for (const [x, y] of [[7.2, 2.1], [7.2, 2.8], [10.5, 2.1], [10.5, 2.8]]) add("stool", x, y, 0.6, 0.6);
+  add("plant_small", 11.3, 4.1, 0.5, 0.5);
+  add("counter", 24, 0.1, 3, 0.8); add("fridge", 27.05, 0.1, 0.9, 0.8); add("cooler", 24.2, 3.8, 0.6, 0.6);
+  add("stool", 25.3, 2.4, 0.6, 0.6); add("stool", 26.4, 2.4, 0.6, 0.6); add("plant_cactus", 27.4, 3.9, 0.4, 0.4);
+  for (const [k, x] of [[0, 28.05], [1, 29.05], [0, 30.0]]) add(`server_${k}`, x, 0.1, 0.95, 0.9, {server: true});
+  add("terminal", 28.1, 2.6, 0.9, 0.7);
+  // reception at the lift, library behind it
+  add("elevator", 0, 5, 0.2, 2, {layer: "wall"}); add("coat_rack", 0.25, 7.4, 0.5, 0.5);
+  add("plant_ficus", 0.1, 12.6, 0.8, 0.8); add("printer", 3.6, 12.6, 1, 0.8); add("outbox", 1.4, 12.6, 1, 0.8);
+  desks.push({who: "secretary", x: 2, y: 8.6, s: "desk_b", seat: [3, 8.05], facing: "sw", chair: "chair_front_teal", decor: ["deco_succulent"]});
+  gx(14, 0, 5, 1); gy(6, 14, 18);
+  add("board_analytics", 0.4, 15.6, 2.4, 0.1); add("bookshelf", 3.2, 14.3, 1.6, 0.45); add("cabinet", 5.0, 16.4, 0.8, 0.6);
+  add("lamp_floor", 5.0, 18.2, 0.6, 0.6, {lamp: true}); add("plant_small", 0.3, 18.4, 0.5, 0.5);
+  // lounge on the right, game corner next to it
+  gy(24, 7, 11); gy(24, 14, 18);
+  add("aquarium_0", 25.2, 7.2, 1.6, 0.6, {aquarium: true}); add("armchair", 29.2, 7.6, 1, 1); add("rug", 25.2, 9.6, 3, 2, {layer: "floor"});
+  add("sofa_mustard", 25.5, 9.9, 2, 1); add("coffee_table", 25.9, 11.4, 1.2, 0.8); add("cat_bed", 28.6, 11.6, 0.8, 0.8, {layer: "floor"});
+  add("lamp_floor", 30.1, 9.4, 0.6, 0.6, {lamp: true}); add("plant_big", 29.8, 17.8, 1, 1); add("armchair", 26, 16, 1, 1); add("lamp_floor", 25.1, 17.6, 0.6, 0.6, {lamp: true});
+  add("foosball", 19.5, 15.6, 2, 1); add("vending", 22.6, 14.3, 1, 0.8); add("plant_small", 18.4, 18.2, 0.5, 0.5);
+  const rooms = [{id: "gm", name: "General manager", x: 0, y: 0, w: 6, h: 5}, {id: "meet", name: "Meeting room", x: 6, y: 0, w: 6, h: 5},
+    {id: "kitchen", name: "Kitchen", x: 24, y: 0, w: 4, h: 5}, {id: "server", name: "Servers", x: 28, y: 0, w: 3, h: 5},
+    {id: "lobby", name: "Reception", x: 0, y: 5, w: 6, h: 9}, {id: "research", name: "Library", x: 0, y: 14, w: 6, h: 6},
+    {id: "lounge", name: "Lounge", x: 24, y: 7, w: 7, h: 12}];
+  // team rooms: every agent gets a desk of their own
   const team = L.agents.filter(a => !["secretary", "general_manager"].includes(a.name)).sort((a, b) => (a.department + a.name).localeCompare(b.department + b.name));
-  const slots = [];
-  for (const cx of [6, 8, 10, 12]) for (const pair of [5, 9]) {
-    slots.push({x: cx, y: pair + 1, s: "desk_b", seat: [cx + 1, pair + 0.45], facing: "sw", rows: [pair, pair + 1]});
-    slots.push({x: cx, y: pair + 2, s: "desk_a", seat: [cx + 1, pair + 3.55], facing: "ne", screen: true, rows: [pair + 2, pair + 3]});
-  }
-  const rooms = [{id: "gm", name: "General manager", x: 0, y: 0, w: 5, h: 4}, {id: "meet", name: "Meeting room", x: 5, y: 0, w: 6, h: 4},
-    {id: "kitchen", name: "Kitchen", x: 11, y: 0, w: 5, h: 4}, {id: "server", name: "Server room", x: 16, y: 0, w: 4, h: 4},
-    {id: "lobby", name: "Reception", x: 0, y: 4, w: 5, h: 7}, {id: "research", name: "Research corner", x: 0, y: 11, w: 5, h: 5},
-    {id: "lounge", name: "Lounge", x: 14, y: 11, w: 6, h: 5}];
-  team.forEach((a, i) => {
-    const sl = slots[i]; if (!sl) return;
-    const tag = PRESET[a.department] ? "" : "_teal";
-    desks.push({who: a.name, ...sl, chair: (sl.facing === "sw" ? "chair_front" : "chair_back") + (["", "_coral", "_mustard", "_teal"][hash(a.department) % 4] || tag), decor: [DECOR[(i * 3) % DECOR.length]]});
-    area(sl.x, sl.rows[0], sl.x + 1, sl.rows[1], "floor_carpet_" + (CARPET[a.department] || "general"));
-    let rm = rooms.find(r => r.dept === a.department);
-    if (!rm) rooms.push(rm = {id: "d:" + a.department, name: a.department, dept: a.department, x: sl.x, y: sl.rows[0], w: 2, h: 2});
-    const x1 = Math.max(rm.x + rm.w, sl.x + 2), y1 = Math.max(rm.y + rm.h, sl.rows[1] + 1);
-    rm.x = Math.min(rm.x, sl.x); rm.y = Math.min(rm.y, sl.rows[0]); rm.w = x1 - rm.x; rm.h = y1 - rm.y;
+  const spare = [...SPARE_ROOMS], byDept = {};
+  for (const a of team) (byDept[a.department] ||= []).push(a);
+  let game = true;
+  Object.entries(byDept).forEach(([dept, ags]) => {
+    const spot = DEPT_ROOM[dept] || spare.shift(); if (!spot) return;
+    if (spot === SPARE_ROOMS[0]) game = false;
+    const [x, y, door] = spot;
+    rooms.push({id: "d:" + dept, name: dept, dept, x, y, w: 6, h: 5});
+    area(x, y, x + 5, y + 4, "floor_carpet_" + (CARPET[dept] || "general"));
+    if (y > 0) gx(y, x, x + 5, door === y ? x : -1); gx(y + 5, x, x + 5, door === y + 5 ? x : -1); gy(x, y, y + 4); gy(x + 6, y, y + 4);
+    const slots = [];
+    for (const cx of [x + 1, x + 3]) {
+      slots.push({x: cx, y: y + 1, s: "desk_b", seat: [cx + 1, y + 0.45], facing: "sw"});
+      slots.push({x: cx, y: y + 2, s: "desk_a", seat: [cx + 1, y + 3.55], facing: "ne", screen: true});
+    }
+    ags.slice(0, 4).forEach((a, i) => desks.push({who: a.name, ...slots[i], chair: (slots[i].facing === "sw" ? "chair_front" : "chair_back") + (["", "_coral", "_mustard", "_teal"][hash(dept) % 4]), decor: [DECOR[(i * 3 + hash(dept)) % DECOR.length]]}));
   });
+  if (game) rooms.push({id: "game", name: "Game corner", x: 18, y: 14, w: 6, h: 5});
   const seats = {}; for (const d of desks) seats[d.who] = d;
   layout = {tiles, walls, glass, items, desks, rooms, seats, W: FW, H: FD, sig: L.agents.map(a => a.name + a.department).join(), shell: null};
   rooms.push({id: "street", name: "Kahveci street", x: 0, y: FD, w: FW, h: 4});
@@ -344,60 +388,67 @@ function buildLayout() {
 
 // ---- the street outside (after the agent-office city layout): office pavement, a two-lane road with a
 // crosswalk to the front door, and across it Kahveci, its tables and the simit cart. Rows in y:
-// 16-19 near pavement | 20-23 road (lane east 20-21, lane west 22-23) | 24-29 far pavement | 30-31 verge
-const SD = 16, WH = FD + SD, DOOR = [10, 11.6], SX0 = -16, SX1 = 36;  // the road runs past both frame edges
-const ROAD = [20, 24], CROSS = [10, 12], LANES = [{y: 21.3, v: 2.6, s: "xp"}, {y: 22.7, v: -2.2, s: "xn"}];
-const S = (x, y, f) => ({x, y, f});
+// FD+0-3 near pavement | FD+4-7 road (lane east, lane west) | FD+8-13 far pavement | FD+14-15 verge; Y(n) is row n of the old 16-deep plan
+const Y = (n) => n + FD - 16;
+// the back garden west of the office: a path from the front pavement north, a branch west, benches facing the path
+const GX = -13, GARDEN_PATH = (x, y) => (x === -3 || x === -2) && y >= 10 || (y === 14 || y === 15) && x >= -11 && x < -3;
+const SD = 16, WH = FD + SD, DOOR = [10, 11.6], SX0 = -16, SX1 = FW + 16;  // the road runs past both frame edges
+const ROAD = [Y(20), Y(24)], CROSS = [10, 12], LANES = [{y: Y(21.3), v: 2.6, s: "xp"}, {y: Y(22.7), v: -2.2, s: "xn"}];
+const S = (x, y, f) => ({x, y: Y(y), f});
 const VENUE = {
   cafe: {counter: S(14.6, 29.5, "ne"), queue: [S(15.6, 29.6, "nw"), S(16.6, 29.65, "nw"), S(17.6, 29.7, "nw"), S(18.6, 29.75, "nw")], line: [], serve: 0,
-    npc: {preset: "npc_barista_green", x: 14.6, y: 28.85, f: "sw"}},
+    npc: {preset: "npc_barista_green", x: 14.6, y: Y(28.85), f: "sw"}},
   simit: {counter: S(3.2, 26.9, "ne"), queue: [S(4.2, 27.1, "nw"), S(5.2, 27.3, "nw"), S(6.2, 27.5, "nw")], line: [], serve: 0,
-    npc: {preset: "npc_simitci", x: 3.0, y: 25.25, f: "sw"}},
+    npc: {preset: "npc_simitci", x: 3.0, y: Y(25.25), f: "sw"}},
 };
 function buildStreet() {
   const st = [], props = [];
   for (let y = 8; y < WH; y++) for (let x = SX0; x < SX1; x++) {
     if (y < FD && x >= 0 && x < FW) continue;  // the office itself
-    const t = y < FD || y >= 30 ? `grass_${(x * 7 + y * 13 & 0xff) % 3}`
-      : y >= ROAD[0] && y < ROAD[1] ? (x >= CROSS[0] && x < CROSS[1] ? "crosswalk" : y === 22 ? "asphalt_dash_x" : y === 20 ? "asphalt_line_x" : "asphalt")
+    const t = y < FD || y >= Y(30) ? `grass_${(x * 7 + y * 13 & 0xff) % 3}`
+      : y >= ROAD[0] && y < ROAD[1] ? (x >= CROSS[0] && x < CROSS[1] ? "crosswalk" : y === ROAD[0] + 2 ? "asphalt_dash_x" : y === ROAD[0] ? "asphalt_line_x" : "asphalt")
       : (x * 3 + y) % 7 === 0 ? "paving_1" : "paving_0";
+    if (x < 0 && y < FD && GARDEN_PATH(x, y)) { st.push({s: "paving_1", x, y}); continue; }
     st.push({s: t, x, y});
   }
   const add = (s, x, y, w, d, extra = {}) => props.push({s, x, y, w, d, ...extra});
-  add("cafe", 12, 25, 6, 4, {light: true});
-  for (const [x, y] of [[9.1, 26.2], [6.9, 27.6]]) add("cafe_table", x + 0.5, y + 0.5, 1, 1, {point: true});
-  add("simit_cart", 2.2, 25.6, 1.6, 0.9, {own: true});
-  for (const x of [-10, -4, 2, 8, 14, 20, 26, 32]) add("lamppost", x + 0.5, 19.5, 0.4, 0.4, {point: true, lamp: true});
-  for (const x of [-7, -1, 5.6, 21, 27, 33]) add("lamppost", x + 0.5, 24.5, 0.4, 0.4, {point: true, lamp: true});
-  for (const x of [-13, -9, -3, 1, 6, 9, 21, 25, 30, 34]) add(["tree_linden", "tree_maple", "tree_oak", "tree_birch"][(x + 20) % 4], x + 0.5, 30.7, 0.6, 0.6, {point: true});
-  for (const [x, y] of [[-6, 12], [-12, 10], [-2, 14.2], [23, 11], [28, 14], [33, 9.5]]) add(["tree_pine", "tree_oak", "tree_linden"][(x + 30) % 3], x + 0.5, y + 0.5, 0.6, 0.6, {point: true});
-  add("bench", 3, 17.4, 2, 1); add("trash", 8.6, 19.3, 0.4, 0.4, {point: true}); add("bike_rack", 15.6, 17.2, 1, 1); add("planter", 18.2, 17.4, 1, 1);
-  add("bench", 22.4, 26.6, 2, 1); add("planter", 0.2, 28.4, 1, 1);
+  add("cafe", 12, Y(25), 6, 4, {light: true});
+  for (const [x, y] of [[9.1, 26.2], [6.9, 27.6]]) add("cafe_table", x + 0.5, Y(y) + 0.5, 1, 1, {point: true});
+  add("simit_cart", 2.2, Y(25.6), 1.6, 0.9, {own: true});
+  for (const x of [-10, -4, 2, 8, 14, 20, 26, 32, 38, 44]) add("lamppost", x + 0.5, Y(19.5), 0.4, 0.4, {point: true, lamp: true});
+  for (const x of [-7, -1, 5.6, 21, 27, 33, 39, 45]) add("lamppost", x + 0.5, Y(24.5), 0.4, 0.4, {point: true, lamp: true});
+  for (const x of [-13, -9, -3, 1, 6, 9, 21, 25, 30, 34, 38, 43]) add(["tree_linden", "tree_maple", "tree_oak", "tree_birch"][(x + 20) % 4], x + 0.5, Y(30.7), 0.6, 0.6, {point: true});
+  for (const [x, y] of [[-6, 9.6], [-7.4, 10.4], [-5.6, 11.4], [-12, 10], [-10.8, 9.2], [-12, 17.4], [-10.6, 18.4], [-12.4, 19.4], [-7, 18.6], [FW + 3, 11], [FW + 8, 17], [FW + 13, 9.5]]) add(["tree_pine", "tree_oak", "tree_linden"][(x + 30) % 3], x + 0.5, y + 0.5, 0.6, 0.6, {point: true});
+  add("bench", 3, Y(17.4), 2, 1); add("trash", 8.6, Y(19.3), 0.4, 0.4, {point: true}); add("bike_rack", 15.6, Y(17.2), 1, 1); add("planter", 18.2, Y(17.4), 1, 1);
+  add("bench", 22.4, Y(26.6), 2, 1); add("planter", 0.2, Y(28.4), 1, 1);
+  add("bench", -10, 12.9, 2, 1); add("bench", -6.6, 12.9, 2, 1); add("bush", -4.6, 11.2, 0.6, 0.6, {point: true}); add("bush_red", -8, 17, 0.6, 0.6, {point: true});
   layout.street = st; layout.props = props;
   // seat manifest: footprint, approach point, seat point, facing; one occupant at a time
   const seat = (id, kind, x, y, f, ap, fp) => ({id, kind, x, y, f, ap: ap || [x, y], fp, who: null});
+  const out = (id, x, y, f, tx, ty) => seat(id, "outdoor", x, Y(y), f, null, [tx, Y(ty), 1, 1]);
   layout.seatList = [
-    seat("out1", "outdoor", 9.3, 27.5, "ne", null, [9.1, 26.2, 1, 1]), seat("out2", "outdoor", 10.4, 26.8, "nw", null, [9.1, 26.2, 1, 1]),
-    seat("out3", "outdoor", 7.1, 28.9, "ne", null, [6.9, 27.6, 1, 1]), seat("out4", "outdoor", 8.2, 28.2, "nw", null, [6.9, 27.6, 1, 1]),
-    seat("sofa1", "sofa", 15.5, 13.5, "sw", [15.5, 14.2], [15, 12.9, 2, 1]), seat("sofa2", "sofa", 16.5, 13.5, "sw", [16.5, 14.2], [15, 12.9, 2, 1]),
-    seat("arm1", "sofa", 18.7, 11.7, "sw", [18.7, 12.4], [18.2, 11.1, 1, 1]),
-    seat("simit1", "stand", 1.6, 27.1, "ne"), seat("simit2", "stand", 4.6, 26.2, "nw"),
+    out("out1", 9.3, 27.5, "ne", 9.1, 26.2), out("out2", 10.4, 26.8, "nw", 9.1, 26.2), out("out3", 7.1, 28.9, "ne", 6.9, 27.6), out("out4", 8.2, 28.2, "nw", 6.9, 27.6),
+    seat("sofa1", "sofa", 26, 10.5, "sw", [26, 11.2], [25.5, 9.9, 2, 1]), seat("sofa2", "sofa", 27, 10.5, "sw", [27, 11.2], [25.5, 9.9, 2, 1]),
+    seat("arm1", "sofa", 29.7, 8.2, "sw", [29.7, 8.9], [29.2, 7.6, 1, 1]),
+    seat("simit1", "stand", 1.6, Y(27.1), "ne"), seat("simit2", "stand", 4.6, Y(26.2), "nw"),
+    seat("garden1", "garden", -9, 13.4, "sw"), seat("garden2", "garden", -5.6, 13.4, "sw"),  // north of the west path, facing it
   ];
   // walk grid at half tiles: furniture, glass and the office front block; the door, glass doors and the crosswalk stay open
-  const N = 2, gw = FW * N, gh = WH * N, block = new Uint8Array(gw * gh);
-  const box = (x, y, w, d) => { for (let j = Math.max(0, Math.floor(y * N)); j < Math.min(gh, Math.ceil((y + d) * N)); j++) for (let i = Math.max(0, Math.floor(x * N)); i < Math.min(gw, Math.ceil((x + w) * N)); i++) block[j * gw + i] = 1; };
+  const N = 2, gw = (FW - GX) * N, gh = WH * N, block = new Uint8Array(gw * gh);
+  const box = (x, y, w, d) => { x -= GX; for (let j = Math.max(0, Math.floor(y * N)); j < Math.min(gh, Math.ceil((y + d) * N)); j++) for (let i = Math.max(0, Math.floor(x * N)); i < Math.min(gw, Math.ceil((x + w) * N)); i++) block[j * gw + i] = 1; };
+  box(GX, 0, -GX, 8); box(-0.25, 0, 0.5, FD);  // no ground behind the garden; the office west wall
   for (const it of layout.items) if (!it.layer) box(it.x, it.y, it.w, it.d);
   for (const d of layout.desks) box(d.x, d.y, d.s === "desk_director" ? 2.4 : 2, d.s === "desk_director" ? 1.2 : 1);
   for (const g of layout.glass) if (!/door/.test(g.s)) g.axis === "x" ? box(g.x, g.y - 0.2, 1, 0.4) : box(g.x - 0.2, g.y, 0.4, 1);
   box(0, FD - 0.25, DOOR[0], 0.5); box(DOOR[1], FD - 0.25, FW - DOOR[1], 0.5);
   for (const p of props) p.point ? box(p.x - p.w / 2, p.y - p.d / 2, p.w, p.d) : box(p.x, p.y, p.w, p.d);
-  box(0, ROAD[0], CROSS[0], ROAD[1] - ROAD[0]); box(CROSS[1], ROAD[0], FW - CROSS[1], ROAD[1] - ROAD[0]);  // cross only at the crosswalk
-  box(0, 30, FW, 2);  // the verge
+  box(GX, ROAD[0], CROSS[0] - GX, ROAD[1] - ROAD[0]); box(CROSS[1], ROAD[0], FW - CROSS[1], ROAD[1] - ROAD[0]);  // cross only at the crosswalk
+  box(GX, Y(30), FW - GX, 2);  // the verge
   for (const v of Object.values(VENUE)) box(v.npc.x - 0.4, v.npc.y - 0.3, 0.8, 0.6);
   layout.grid = {N, gw, gh, block};
 }
 function findPath(from, to) {  // A* on the half-tile grid, 8 directions without cutting corners; start and goal always open
-  const {N, gw, gh, block} = layout.grid, cell = (p) => [Math.min(gw - 1, Math.max(0, Math.floor(p[0] * N))), Math.min(gh - 1, Math.max(0, Math.floor(p[1] * N)))];
+  const {N, gw, gh, block} = layout.grid, cell = (p) => [Math.min(gw - 1, Math.max(0, Math.floor((p[0] - GX) * N))), Math.min(gh - 1, Math.max(0, Math.floor(p[1] * N)))];
   const [sx, sy] = cell(from), [ex, ey] = cell(to), S0 = sy * gw + sx, E = ey * gw + ex;
   const open = (i) => i === S0 || i === E || !block[i];
   const g = new Float32Array(gw * gh).fill(Infinity), came = new Int32Array(gw * gh).fill(-1), done = new Uint8Array(gw * gh);
@@ -416,7 +467,7 @@ function findPath(from, to) {  // A* on the half-tile grid, 8 directions without
     }
   }
   if (came[E] < 0 && E !== S0) return [to];  // unreachable: walk straight rather than freeze
-  const pts = []; for (let i = E; i !== S0 && i >= 0; i = came[i]) pts.push([(i % gw + 0.5) / N, (Math.floor(i / gw) + 0.5) / N]);
+  const pts = []; for (let i = E; i !== S0 && i >= 0; i = came[i]) pts.push([(i % gw + 0.5) / N + GX, (Math.floor(i / gw) + 0.5) / N]);
   pts.reverse(); pts[pts.length - 1] = to; return pts;
 }
 // errands run in the browser only: no purchase, no model call. New work ends them.
@@ -426,8 +477,9 @@ function claimSeat(kinds, who) {
 }
 function releaseSeat(who) { for (const s of layout.seatList) if (s.who === who) s.who = null; }
 function leaveLine(who) { for (const v of Object.values(VENUE)) v.line = v.line.filter(n => n !== who); }
-function startErrand(name, kind) {  // kind: "cafe_sit" | "cafe_go" | "simit"
+function startErrand(name, kind) {  // kind: "cafe_sit" | "cafe_go" | "simit" | "garden"
   if (errands[name] || ["secretary"].includes(name)) return false;
+  if (kind === "garden") { const seat = claimSeat(["garden"], name); if (!seat) return false; errands[name] = {kind, phase: "to_seat", item: null, seat, until: 0}; return true; }
   const venue = kind === "simit" ? "simit" : "cafe"; VENUE[venue].line.push(name);
   errands[name] = {kind, venue, phase: "queue", item: null, seat: null, until: 0};
   return true;
@@ -446,7 +498,7 @@ function errandTarget(a, p, W) {  // [x, y, facing, seated, item] for an agent o
     return [spot.x, spot.y, spot.f, false, null];
   }
   if (e.phase === "to_seat") {
-    if (at(e.seat)) { e.phase = "consume"; e.until = tNow + (e.kind === "simit" ? 9000 : 14000); }
+    if (at(e.seat)) { e.phase = "consume"; e.until = tNow + (e.kind === "simit" ? 9000 : e.kind === "garden" ? 20000 : 14000); }
     return [e.seat.x, e.seat.y, e.seat.f, false, e.item];
   }
   if (e.phase === "consume") {
@@ -455,7 +507,7 @@ function errandTarget(a, p, W) {  // [x, y, facing, seated, item] for an agent o
   }
   // back: walk home (to the desk, or a free sofa with a takeaway cup) and finish the cup there
   if (!e.home) { const sofa = e.kind === "cafe_go" && hash(a.name) % 2 ? claimSeat(["sofa"], a.name) : null;
-    const d = layout.seats[a.name]; e.home = sofa ? {x: sofa.x, y: sofa.y, f: sofa.f} : d ? {x: d.seat[0], y: d.seat[1], f: d.facing} : {x: 2.5, y: 8, f: "se"}; }
+    const d = layout.seats[a.name]; e.home = sofa ? {x: sofa.x, y: sofa.y, f: sofa.f} : d ? {x: d.seat[0], y: d.seat[1], f: d.facing} : {x: 4.5, y: 11, f: "se"}; }
   if (at(e.home)) { if (!e.until || e.phase !== "home") { e.phase = "home"; e.until = tNow + (e.item ? 12000 : 0); }
     if (tNow > e.until) { endErrand(a.name); return null; }
     return [e.home.x, e.home.y, e.home.f, true, e.item, !!e.item]; }
@@ -549,14 +601,50 @@ function fit() {  // frame the office, or the street in front of it
   const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
   cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
   if (!layout) return;
-  // the screen box of the chosen area at zoom 1, walls and roofs included; the biggest quarter-step zoom that fits it whole
-  const box = scene === "street" ? [[0, FD, 70], [19, FD, 70], [0, 30.5, 0], [19, 30.5, 0]]
-    : [[0, 0, 96], [FW, 0, 96], [0, FD, 96], [0, FD, -12], [FW, FD, -12], [FW, 0, 0]];
+  // the screen box of the chosen area at zoom 1, walls and roofs included; the biggest sixteenth-step zoom that fits it whole
+  frame(scene === "street" ? [[0, FD, 70], [19, FD, 70], [0, Y(30.5), 0], [19, Y(30.5), 0]]
+    : [[0, 0, 48], [FW, 0, 48], [0, FD, 24], [0, FD, -12], [FW, FD, -12], [FW, 0, 0]], 4, scene !== "street");  // the floor and low walls; the tall back walls may crop
+  home = view.z;
+}
+// the whole drawn map (garden, office, street): the furthest the camera goes and the box panning stays inside
+const MAPBOX = () => [[GX, 8, 0], [FW, 0, 96], [GX, Y(31.5), 0], [FW + 4, Y(31.5), 0], [FW + 4, 8, 0], [0, 0, 96]];
+let home = 1;
+function mapRect() { const B = MAPBOX(), X = B.map(([x, y]) => (x - y) * TW / 2), Yy = B.map(([x, y, z]) => (x + y) * TH / 2 - z); return [Math.min(...X), Math.min(...Yy), Math.max(...X), Math.max(...Yy)]; }
+function zMin() { const r = cv.getBoundingClientRect(), [x0, y0, x1, y1] = mapRect(); return Math.min(home, Math.min(r.width / (x1 - x0), (r.height - 44) / (y1 - y0))); }
+function clampView() {  // the screen centre stays over the drawn map, so the camera never drifts into empty space
+  const r = cv.getBoundingClientRect(), [x0, y0, x1, y1] = mapRect(), z = view.z, cx = r.width / 2, cy = (r.height - 44) / 2;
+  view.x = Math.min(cx - x0 * z, Math.max(cx - x1 * z, view.x)); view.y = Math.min(cy - y0 * z, Math.max(cy - y1 * z, view.y));
+}
+function zoomAt(k, mx, my) {
+  const r = cv.getBoundingClientRect(); mx ??= r.width / 2; my ??= (r.height - 44) / 2;
+  const z = Math.min(4, Math.max(zMin(), view.z * k)); k = z / view.z;
+  view.x = mx - (mx - view.x) * k; view.y = my - (my - view.y) * k; view.z = z;
+  if (z <= zMin() + 1e-6) { const [x0, y0, x1, y1] = mapRect(); view.x = r.width / 2 - (x0 + x1) / 2 * z; view.y = (r.height - 44) / 2 - (y0 + y1) / 2 * z; }  // all the way out: the whole map, centred
+  clampView();
+}
+function zoomStep(dir) { zoomAt(dir > 0 ? 1.5 : 1 / 1.5);
+}
+function frame(box, max = 4, tall = false) {
+  const r = cv.getBoundingClientRect();
   const X = box.map(([x, y]) => (x - y) * TW / 2), Y = box.map(([x, y, z]) => (x + y) * TH / 2 - z);
   const bw = Math.max(...X) - Math.min(...X), bh = Math.max(...Y) - Math.min(...Y), pad = r.width < 500 ? 8 : 14;
-  view.z = Math.max(0.5, Math.floor(Math.min((r.width - pad * 2) / bw, (r.height - pad * 2 - 44) / bh) * 16) / 16);  // sixteenth steps: as big as fits, never cut
+  const zw = (r.width - pad * 2) / bw, zh = (r.height - pad * 2 - 44) / bh;  // a tall phone screen frames by height, up to twice the width fit; drag to see the sides
+  // the office view may crop its side corners a little (wider still on a tall phone) so the floor fills the map
+  view.z = Math.min(max, Math.max(0.25, Math.floor((tall ? Math.min(zh, zw * (r.height > r.width ? 2 : 1.12)) : Math.min(zw, zh)) * 16) / 16));
   view.x = Math.round(r.width / 2 - (Math.max(...X) + Math.min(...X)) / 2 * view.z);
   view.y = Math.round((r.height - 44) / 2 - (Math.max(...Y) + Math.min(...Y)) / 2 * view.z);  // 44 px: the legend row under the map
+  if (tall) view.y = Math.round(pad - Math.min(...Y) * view.z);  // office: top-aligned, so spare room shows the street, not sky
+}
+function zoomRoom(rm) {  // phones: a tap on a room brings it close; Reset view goes back to the whole floor
+  if (rm.id === "street") return setScene("street");
+  if (scene !== "office") setScene("office");
+  frame([[rm.x, rm.y, 70], [rm.x + rm.w, rm.y, 70], [rm.x, rm.y + rm.h, 0], [rm.x + rm.w, rm.y + rm.h, 0]], 3);
+}
+let lastRoom = null;
+function roomTap(id) {
+  const rm = layout.rooms.find(r => r.id === id); if (!rm) return;
+  if (innerWidth <= 720 && lastRoom !== id) { lastRoom = id; zoomRoom(rm); return; }  // first tap zooms, the second opens the room
+  lastRoom = id; openRoom(id);
 }
 function setScene(v) {
   scene = v; document.querySelectorAll("#viewbar [data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v)); fit();
@@ -575,7 +663,7 @@ function statusOf(a, W) {
   }
   return "idle";
 }
-const BREAKS = [[11.6, 1.4, "ne"], [12.6, 1.5, "ne"], [14.5, 1.4, "ne"], [15.5, 1.3, "ne"], [15.5, 13.4, "sw"], [16.5, 13.4, "sw"], [10.5, 14.5, "se"], [13.5, 14.5, "nw"]];
+const BREAKS = [[24.6, 1.4, "ne"], [25.6, 1.5, "ne"], [26.6, 1.4, "ne"], [26.5, 12.6, "nw"], [28.5, 12.8, "nw"], [20.5, 16.9, "nw"], [22.5, 17.0, "nw"], [29.5, 15.5, "nw"]];
 function onBreak(name, W) {  // idle people take a short coffee break now and then
   if (W[name] || ["secretary", "general_manager"].includes(name)) return false;
   return ((now() / 420 + (hash(name) % 97) / 97) % 1) < 0.09;
@@ -583,11 +671,11 @@ function onBreak(name, W) {  // idle people take a short coffee break now and th
 function target(a, meeting, W) {  // [x, y, facing, seated]
   if (meeting && meeting.attendees.includes(a.name)) {
     const k = meeting.attendees.indexOf(a.name), n = meeting.attendees.length, ang = k / n * Math.PI * 2;
-    return [7.2 + Math.cos(ang) * 2.1, 2 + Math.sin(ang) * 1.5, Math.sin(ang) > 0 ? "nw" : "se", false];
+    return [9 + Math.cos(ang) * 2.1, 2.5 + Math.sin(ang) * 1.5, Math.sin(ang) > 0 ? "nw" : "se", false];
   }
   if (onBreak(a.name, W)) { const b = BREAKS[hash(a.name) % BREAKS.length]; return [b[0], b[1], b[2], false]; }
   const d = layout.seats[a.name];
-  return d ? [d.seat[0], d.seat[1], d.facing, true] : [2.5, 8, "se", false];
+  return d ? [d.seat[0], d.seat[1], d.facing, true] : [4.5, 11, "se", false];
 }
 function animFor(st, seated, walking, onBreakNow) {
   if (walking) return "walk";
@@ -612,10 +700,10 @@ function slab() {  // the storey sits on a concrete slab with a glass band below
 function kanbanNotes() {  // the meeting-room board shows the real tasks: running / needs you / done
   const cols = [[], [], []];
   for (const tk of L.tasks.slice(0, 18)) cols[tk.status === "running" ? 0 : tk.status === "done" ? 2 : 1].push(tk);
-  spr("kanban", 5.4, 0);
+  spr("kanban", 6.4, 0);
   const C = ["#9EC5FF", "#FFD36B", "#8EE3A8"];
   cols.forEach((c, i) => c.slice(0, 4).forEach((tk, k) => {
-    const [px, py] = iso(5.75 + i * 0.85, 0, 46 - k * 7); ctx.fillStyle = C[i]; ctx.fillRect(Math.round(px), Math.round(py), Math.round(7 * view.z), Math.round(5 * view.z));
+    const [px, py] = iso(6.75 + i * 0.85, 0, 46 - k * 7); ctx.fillStyle = C[i]; ctx.fillRect(Math.round(px), Math.round(py), Math.round(7 * view.z), Math.round(5 * view.z));
   }));
 }
 let lastT = performance.now();
@@ -651,7 +739,7 @@ function draw() {
   }
   for (const a of L.agents) {
     const st = statusOf(a, W); a._st = st;
-    if (!meeting && st === "idle" && onBreak(a.name, W) && !a._broke) { a._broke = true; startErrand(a.name, ["cafe_sit", "cafe_go", "simit"][hash(a.name) % 3]); }
+    if (!meeting && st === "idle" && onBreak(a.name, W) && !a._broke) { a._broke = true; startErrand(a.name, ["cafe_sit", "cafe_go", "simit", "garden"][hash(a.name) % 4]); }
     if (!onBreak(a.name, W)) a._broke = false;
     const p0 = pos[a.name], er = p0 && !meeting ? errandTarget(a, p0, W) : null;
     const [tx, ty, facing, seated, held, sipping] = er || target(a, meeting, W);
@@ -684,11 +772,26 @@ function draw() {
     ctx.fillStyle = night ? "rgba(16,18,48,.45)" : "rgba(60,30,60,.18)"; ctx.fillRect(0, 0, r.width, r.height);
     ctx.globalCompositeOperation = "lighter";
     const glow = (x, y, z, rad, c) => { const [gx, gy] = iso(x, y, z), R = rad * view.z, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, R); gr.addColorStop(0, c); gr.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gr; ctx.fillRect(gx - R, gy - R, R * 2, R * 2); };
-    for (const [x, y] of [[3, 3], [8, 2], [14, 2], [8, 7], [13, 7], [3, 9], [8, 12], [16, 12], [3, 13], [18, 6]]) glow(x, y, 50, 70, "rgba(255,190,120,.16)");
+    for (const rm of layout.rooms) if (rm.id !== "street") glow(rm.x + rm.w / 2, rm.y + rm.h / 2, 50, 70, "rgba(255,190,120,.16)");
     for (const it of layout.items) if (it.lamp) glow(it.x + 0.3, it.y + 0.3, 48, 60, "rgba(255,190,120,.3)"); else if (it.server) glow(it.x + 0.5, it.y + 1, 26, 26, "rgba(110,240,150,.25)");
     for (const d of layout.desks) if (d.screen) glow(d.x + 1, d.y + 0.3, 22, 22, "rgba(150,180,255,.25)");
     for (const pr of layout.props) if (pr.lamp) glow(pr.x, pr.y, 70, 70, "rgba(255,200,130,.35)"); else if (pr.light) glow(pr.x + 3, pr.y + 4, 20, 90, "rgba(255,194,122,.3)");
     ctx.globalCompositeOperation = "source-over";
+  }
+  if (scene === "street" && !night) {  // Kahveci keeps a soft warm light in its window and on the pavement in front; no flicker
+    const cafe = layout.props.find(pr => pr.light), k = dusk ? 0.26 : 0.12, br = REDUCE.matches ? 0 : Math.sin(t * 0.8) * 0.02;
+    if (cafe) { ctx.globalCompositeOperation = "lighter";
+      const glow = (x, y, z, rad, a) => { const [gx, gy] = iso(x, y, z), R = rad * view.z, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, R); gr.addColorStop(0, `rgba(255,190,120,${a})`); gr.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gr; ctx.fillRect(gx - R, gy - R, R * 2, R * 2); };
+      glow(cafe.x + 3, cafe.y + 4, 22, 60, k + br); glow(cafe.x + 3, cafe.y + 5.2, 0, 70, (k + br) * 0.7);
+      ctx.globalCompositeOperation = "source-over"; }
+  }
+  if (flash && pos[flash.name]) {  // a short ring where the person picked in the team list stands; still rings with reduced motion
+    const age = (performance.now() - flash.t) / 1000, p = pos[flash.name], [fx, fy] = iso(p.x, p.y);
+    if (age > 1.6) flash = null; else for (const k of REDUCE.matches ? [0.5, 1] : [age / 1.6, Math.max(0, age - 0.4) / 1.2]) {
+      if (k <= 0 || k > 1) continue;
+      ctx.strokeStyle = `rgba(255,214,107,${REDUCE.matches ? 0.9 : 1 - k})`; ctx.lineWidth = Math.max(1.5, view.z);
+      ctx.beginPath(); ctx.ellipse(fx, fy, (9 + 14 * k) * view.z, (4.5 + 7 * k) * view.z, 0, 0, 7); ctx.stroke();
+    }
   }
   // overlays at screen resolution: delegations, status icons, name tags, department signs
   for (const e of edges(FRESH)) {
@@ -700,12 +803,23 @@ function draw() {
   }
   const ICON = {work: `icon_think_${Math.floor(t * 1.1) % 3}`, wait: "icon_alert", error: "icon_error", done: "icon_done", unknown: "icon_bulb"};
   ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-  const placed = [], rank = (a) => selected === a.name ? 4 : hover === a.name ? 3 : a._st === "work" || a._st === "wait" ? 2 : a._st !== "idle" ? 1 : 0;
+  const placed = [];
+  if (view.z < 2.5) for (const rm of layout.rooms) {  // team signs over the back wall of the room; up close the name tags take over
+    if (rm.id === "street" || scene === "street") continue;
+    const [sx, sy] = iso(rm.x + rm.w / 2, rm.y, 40);
+    ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace"; const tw = ctx.measureText(rm.name).width + 14, bx = [sx - tw / 2, sy - 12, sx + tw / 2, sy + 3];
+    if (placed.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1])) continue;  // crowded at a far zoom: the legend chips name every room
+    placed.push(bx);
+    ctx.fillStyle = "rgba(24,20,32,.72)"; ctx.beginPath(); ctx.roundRect(Math.round(sx - tw / 2), Math.round(sy - 12), tw, 15, 3); ctx.fill();
+    ctx.fillStyle = rm.dept ? deptColor(rm.dept) : "#E9E2D3"; ctx.fillRect(Math.round(sx - tw / 2), Math.round(sy - 12), 3, 15);
+    ctx.fillStyle = "#F5F1E8"; ctx.fillText(rm.name, Math.round(sx + 1), Math.round(sy - 1));
+  }
+  const rank = (a) => selected === a.name ? 4 : hover === a.name ? 3 : a._st === "work" || a._st === "wait" ? 2 : a._st !== "idle" ? 1 : 0;
   for (const a of [...L.agents].sort((u, v) => rank(v) - rank(u))) {
     if (!a._xy) continue;
     const [x] = a._xy, top = a._top, st = a._st, bob = REDUCE.matches ? 0 : Math.round(Math.sin(t * 3 + hash(a.name)) * 1.5);
     if (ICON[st]) { const fi = frameOf(ICON[st]); if (fi) { const [img, f] = fi, k = Math.max(1.5, view.z); ctx.drawImage(img, f.frame.x, f.frame.y, f.frame.w, f.frame.h, Math.round(x + 4 * view.z), Math.round(top - f.frame.h * k + bob - (st === "wait" ? 4 : 0)), f.frame.w * k, f.frame.h * k); } }
-    const show = rank(a) >= 3 || (view.z >= 1.5 && (st !== "idle" || view.z >= 2));  // names when close, busy people first
+    const show = a.name === selected || view.z >= 0.75;  // far out: room names and the selected person only
     if (!show) continue;
     ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
     const name = a.title.length > 16 ? a.title.slice(0, 15) + "." : a.title, tw = ctx.measureText(name).width + 18, ty = top - 4;
@@ -721,13 +835,6 @@ function draw() {
       ctx.fillStyle = "#FFF8EC"; ctx.beginPath(); ctx.roundRect(Math.round(x - bw / 2), Math.round(ty - 36), bw, 18, 6); ctx.fill();
       ctx.fillStyle = "#2a2230"; ctx.fillText(txt, Math.round(x), Math.round(ty - 23));
     }
-  }
-  if (view.z < 2.5) for (const rm of layout.rooms) {  // team signs from afar; up close the name tags take over
-    const [sx, sy] = iso(rm.x + rm.w / 2, rm.y + rm.h / 2, rm.dept ? 34 : 56);
-    ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace"; const tw = ctx.measureText(rm.name).width + 14;
-    ctx.fillStyle = "rgba(24,20,32,.72)"; ctx.beginPath(); ctx.roundRect(Math.round(sx - tw / 2), Math.round(sy - 12), tw, 15, 3); ctx.fill();
-    ctx.fillStyle = rm.dept ? deptColor(rm.dept) : "#E9E2D3"; ctx.fillRect(Math.round(sx - tw / 2), Math.round(sy - 12), 3, 15);
-    ctx.fillStyle = "#F5F1E8"; ctx.fillText(rm.name, Math.round(sx + 1), Math.round(sy - 1));
   }
   ctx.textAlign = "left";
   const b = $("#banner");
@@ -745,15 +852,16 @@ cv.addEventListener("mousemove", (e) => {
 cv.addEventListener("click", (e) => {
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   const hit = L.agents.find(a => a._xy && Math.abs(a._xy[0] - x) < a._xy[2] * 0.3 && Math.abs(a._xy[1] - y) < a._xy[2] * 0.6);
-  if (hit) { selected = hit.name; renderSide(); renderLinks(); return; }
+  if (hit) { selected = hit.name; renderSide(); renderTeam(); if (hit.name === "general_manager") openBrief(); return; }
   const a = (x - view.x) / (TW / 2 * view.z), b = (y - view.y) / (TH / 2 * view.z), gx = (a + b) / 2, gy = (b - a) / 2;  // inverse of iso() on the floor
   const room = layout && layout.rooms.find(r => gx >= r.x && gx <= r.x + r.w && gy >= r.y && gy <= r.y + r.h);
-  if (room) openRoom(room.id);
+  if (room) roomTap(room.id);
 });
 function roomAgents(id) {
   return L.agents.filter(a => id === "lobby" ? a.name === "secretary" : id === "gm" ? a.name === "general_manager" : id.startsWith("d:") && a.department === id.slice(2) && !["secretary", "general_manager"].includes(a.name));
 }
 function openRoom(id) {
+  if (id === "gm") return openBrief();  // the manager's room opens the manager's summary
   const room = layout.rooms.find(r => r.id === id); if (!room) return;
   const ags = roomAgents(id), names = new Set(ags.map(a => a.name)), W = working();
   const rows = ags.map(a => { const w = W[a.name], wait = L.approvals.filter(p => p.agent === a.name).length;
@@ -765,12 +873,18 @@ function openRoom(id) {
   showDetail(`<b>${esc(room.name)}</b>${rows ? `<h3>People</h3>${rows}` : ""}<h3>Recent tasks</h3>${tasks || '<div class="muted">No recent tasks here.</div>'}${outs ? `<h3>Outputs</h3>${outs}` : ""}<div class="row"><button onclick="closeTask()">Close</button></div>`);
 }
 let drag = null;
-cv.addEventListener("mousedown", (e) => { drag = [e.clientX - view.x, e.clientY - view.y]; });
-addEventListener("mouseup", () => { drag = null; });
-addEventListener("mousemove", (e) => { if (drag) { view.x = e.clientX - drag[0]; view.y = e.clientY - drag[1]; } });
+const touches = new Map(); let pinch = 0;  // pointer events: mouse and touch pan alike; two fingers pinch
+cv.addEventListener("pointerdown", (e) => { touches.set(e.pointerId, [e.clientX, e.clientY]); drag = touches.size === 1 ? [e.clientX - view.x, e.clientY - view.y] : null; pinch = 0; });
+const lift = (e) => { touches.delete(e.pointerId); drag = null; pinch = 0; };
+addEventListener("pointerup", lift); addEventListener("pointercancel", lift);
+addEventListener("pointermove", (e) => {
+  if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (touches.size === 2) { const [a, b] = [...touches.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = cv.getBoundingClientRect();
+    if (pinch) zoomAt(d / pinch, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); pinch = d; return; }
+  if (drag) { view.x = e.clientX - drag[0]; view.y = e.clientY - drag[1]; clampView(); }
+});
 cv.addEventListener("wheel", (e) => {
-  e.preventDefault(); const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, k = e.deltaY < 0 ? 1.1 : 0.9;
-  view.x = mx - (mx - view.x) * k; view.y = my - (my - view.y) * k; view.z *= k;
+  e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - r.left, e.clientY - r.top);
 }, {passive: false});
 addEventListener("resize", fit);
 
@@ -787,38 +901,61 @@ function renderFlow() {
 }
 
 // ---- right top: connections graph + selected agent + approvals --------------------------------
-function renderLinks() {
-  const A = L.agents, n = A.length, P = {};
-  const ring = A.filter(a => !["secretary", "general_manager"].includes(a.name));
-  P.secretary = [140, 130]; P.general_manager = [260, 130];
-  ring.forEach((a, i) => { const ang = (i / ring.length) * Math.PI * 2 - Math.PI / 2; P[a.name] = [200 + Math.cos(ang) * 175, 130 + Math.sin(ang) * 105]; });
-  const live = edges(120), lines = [];
-  for (const a of A) if (a.reports_to && P[a.reports_to] && a.name !== a.reports_to) lines.push(`<line x1="${P[a.name][0]}" y1="${P[a.name][1]}" x2="${P[a.reports_to][0]}" y2="${P[a.reports_to][1]}" stroke="#2A3A57"/>`);
-  for (const e of live) if (P[e.from] && P[e.to]) lines.push(`<line x1="${P[e.from][0]}" y1="${P[e.from][1]}" x2="${P[e.to][0]}" y2="${P[e.to][1]}" stroke="#22C55E" stroke-width="2.5" stroke-dasharray="6 4"><animate attributeName="stroke-dashoffset" from="20" to="0" dur="0.8s" repeatCount="indefinite"/></line>`);
-  const nodes = A.map(a => { const [x, y] = P[a.name], s = ["secretary", "general_manager"].includes(a.name) ? 34 : 24, hl = selected === a.name;
-    return `<g style="cursor:pointer" role="button" tabindex="0" aria-label="${esc(a.title)}" onclick="pickAgent('${a.name}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pickAgent('${a.name}')}"><image href="${avatarURL(a)}" x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}"/>${hl ? `<circle cx="${x}" cy="${y}" r="${s / 2 + 3}" fill="none" stroke="#F8FAFC" stroke-width="2"/>` : ""}<title>${esc(a.title)} · ${esc(a.active || "no model")}</title></g>`; });
-  $("#links").innerHTML = lines.join("") + nodes.join("");
+const STLBL = {work: "Working", wait: "Waits for approval", error: "Error", done: "Done", idle: "Idle", unknown: "No live data"};
+function renderTeam() {  // grouped by team; the same portrait, the real status and the current task, one tap to select
+  const q = ($("#teamSearch").value || "").toLowerCase(), W = working(), groups = {};
+  for (const a of L.agents) if (!q || [a.title, a.name, a.department, a.role].join(" ").toLowerCase().includes(q)) (groups[a.department] ||= []).push(a);
+  const order = (d) => d === "Front desk" ? 0 : d === "Management" ? 1 : 2;
+  const html = Object.keys(groups).sort((u, v) => order(u) - order(v) || u.localeCompare(v)).map(d => `<div class="dept"><i style="background:${deptColor(d)}"></i>${esc(d)} <span>${groups[d].length}</span></div>`
+    + groups[d].map(a => { const st = a._st || statusOf(a, W), w = W[a.name];
+      const loud = ["work", "wait", "error"].includes(st);  // a badge only where something is happening
+      return `<button type="button" class="member${loud ? " busy" : ""}" aria-pressed="${selected === a.name}" onclick="pickAgent('${a.name}', true)"><img src="${avatarURL(a)}" alt=""><span><span class="nm">${esc(a.title)}</span>${w ? `<span class="cur">${w.task_id ? `#${w.task_id} ` : ""}${esc((w.detail || "").slice(0, 80))}</span>` : ""}</span>${loud ? `<span class="pill ${st}">${esc(STLBL[st])}</span>` : ""}</button>`; }).join("")).join("")
+    || `<div class="muted">Nobody matches “${esc(q)}”.</div>`;
+  if ($("#team")._html !== html) { $("#team").innerHTML = html; $("#team")._html = html; }  // rewrite only on change, so a tap never lands on a removed row
 }
+$("#teamSearch").oninput = renderTeam;
 function renderSide() {
   const a = selected && byName(selected), st = L.steps.filter(s => s.agent === selected).slice(0, 4);
   const cur = selected && working()[selected];  // the task this agent is on right now, from its start/end steps
-  const card = a ? `<div style="display:flex;gap:10px;align-items:center;padding:6px 0"><img src="${avatarURL(a)}" width="40" alt=""><div><b>${esc(a.title)}</b> <span class="muted">· ${esc(a.department)}</span><br><span class="muted">${esc(a.active || "no model")}</span></div></div><div class="muted">${esc(a.role)}</div>`
+  const card = a ? `<div style="display:flex;gap:10px;align-items:center;padding:6px 0"><img src="${avatarURL(a)}" width="40" alt=""><div><b>${esc(a.title)}</b> <span class="muted">· ${esc(a.department)}</span>${a.active ? `<br><span class="muted">Chain starts at ${esc(a.active)}; the model class is set per task</span>` : ""}</div></div><div class="muted">${esc(a.role)}</div>`
     + (st.length ? st.map(s => `<div class="muted" style="margin-top:4px">${new Date(s.ts * 1000).toLocaleTimeString()} · ${esc(s.kind)} · ${esc((s.detail || "").slice(0, 90))}</div>`).join("") : `<div class="muted" style="margin-top:4px">Idle.</div>`)
-    : `<div class="muted">Click someone on the map or in the graph.</div>`;
-  const appr = L.approvals.length ? L.approvals.map(p => `<div class="appr"><div><b>#${p.id}</b> ${esc(label(p.agent))} → <code>${esc(p.tool)}</code><pre style="white-space:pre-wrap;max-height:120px;overflow:auto;margin:4px 0;font-size:12px">${esc(String(p.args))}</pre></div><div><button onclick="decide('approve',${p.id})">Approve</button> <button onclick="decide('reject',${p.id})">Reject</button></div></div>`).join("") + (L.decided || []).map(p => `<div class="appr"><div><b>#${p.id}</b> ${esc(label(p.agent))} → <code>${esc(p.tool)}</code><br><span class="muted">${esc(String(p.result || "").slice(0, 100))}</span></div><span class="badge s-${p.status === "approved" ? "done" : p.status === "running" ? "running" : "failed"}">${esc(p.status)}</span></div>`).join("")
+    : "";
+  const appr = L.approvals.length ? L.approvals.map(p => `<div class="appr"><div><b>#${p.id}</b> ${esc(label(p.agent))} wants to run <code>${esc(p.tool)}</code>${apprFields(p.args)}</div><div><button onclick="decide('approve',${p.id})">Approve</button> <button onclick="decide('reject',${p.id})">Reject</button></div></div>`).join("") + (L.decided || []).map(p => `<div class="appr"><div><b>#${p.id}</b> ${esc(label(p.agent))} → <code>${esc(p.tool)}</code><br><span class="muted">${esc(String(p.result || "").slice(0, 100))}</span></div><span class="badge s-${p.status === "approved" ? "done" : p.status === "running" ? "running" : "failed"}">${esc(p.status)}</span></div>`).join("")
     : `<div class="muted">No approvals waiting.</div>`;
   const er = a && errands[a.name], breakBtns = a && a.name !== "secretary" && !cur
-    ? `<div class="row" style="margin-top:6px"><span class="muted">Break (demo, nothing is bought):</span>${er ? `<span class="chip">${esc({cafe_sit: "coffee outside", cafe_go: "coffee to go", simit: "simit"}[er.kind])} · ${esc(er.phase)}</span>`
-      : `<button onclick="sendOut('cafe_sit')">Coffee outside</button><button onclick="sendOut('cafe_go')">Coffee to go</button><button onclick="sendOut('simit')">Simit</button>`}</div>` : "";
-  $("#side").innerHTML = card + breakBtns + (cur && cur.task_id ? `<button style="margin-top:6px" onclick="openTask(${cur.task_id})">Open current task #${cur.task_id}</button>` : "");
+    ? `<div class="row" style="margin-top:6px"><span class="muted">Break (demo, nothing is bought):</span>${er ? `<span class="chip">${esc({cafe_sit: "coffee outside", cafe_go: "coffee to go", simit: "simit", garden: "garden bench"}[er.kind])} · ${esc(er.phase)}</span>`
+      : `<button onclick="sendOut('cafe_sit')">Coffee outside</button><button onclick="sendOut('cafe_go')">Coffee to go</button><button onclick="sendOut('simit')">Simit</button><button onclick="sendOut('garden')">Garden bench</button>`}</div>` : "";
+  const acts = a ? `<div class="row" style="margin-top:6px">${a.name !== "secretary" ? `<button class="main" onclick="giveTask('${a.name}')">Give task to ${esc(a.title)}</button>` : `<button class="main" onclick="giveTask('secretary')">Ask the secretary</button>`}${a.name === "general_manager" ? `<button onclick="openBrief()">Manager's summary</button>` : ""}${cur && cur.task_id ? `<button onclick="openTask(${cur.task_id})">Open current task #${cur.task_id}</button>` : ""}</div>` : "";
+  $("#side").innerHTML = a ? `<div style="background:var(--card2);border-radius:var(--r);padding:10px 12px;margin-top:8px">${card}${acts}${breakBtns}</div>` : "";
   $("#apprList").innerHTML = appr;
 }
-function sendOut(kind) { if (selected && startErrand(selected, kind)) { if (scene !== "street") setScene("street"); renderSide(); } }
-function pickAgent(name) {  // one selection for graph, list and map; the camera follows to the person
-  selected = name; renderSide(); renderLinks(); const p = pos[name]; if (!p) return;
-  const want = p.y >= FD - 1 ? "street" : "office"; if (scene !== want) setScene(want);
-  const r = cv.getBoundingClientRect(), [sx, sy] = iso(p.x, p.y); if (sx < 40 || sy < 40 || sx > r.width - 40 || sy > r.height - 40) { view.x += r.width / 2 - sx; view.y += r.height / 2 - sy; }
+const FIELD = {to: "To", recipient: "To", chat: "To", subject: "Subject", title: "Subject", body: "Message", text: "Message", message: "Message", caption: "Message"};
+function apprFields(args) {  // what will be sent, as readable fields; raw text only when it is not a JSON object
+  let o = args; try { if (typeof o === "string") o = JSON.parse(o); } catch (e) {}
+  if (!o || typeof o !== "object" || Array.isArray(o)) return `<pre style="white-space:pre-wrap;max-height:120px;overflow:auto;margin:4px 0;font-size:12px">${esc(String(args))}</pre>`;
+  return `<dl class="fields">${Object.entries(o).map(([k, v]) => `<dt>${esc(FIELD[k] || k)}</dt><dd>${esc(typeof v === "string" ? v : JSON.stringify(v))}</dd>`).join("")}</dl>`;
 }
+function sendOut(kind) { if (selected && startErrand(selected, kind)) { if (kind !== "garden" && scene !== "street") setScene("street"); renderSide(); } }
+function pickAgent(name, fromList) {  // one selection for list and map; the camera follows to the person
+  selected = name; renderSide(); renderTeam(); if (fromList) flash = {name, t: performance.now()};
+  const p = pos[name]; if (!p) return;
+  const want = p.y >= FD - 1 ? "street" : "office"; if (scene !== want) setScene(want);
+  const r = cv.getBoundingClientRect(), sheet = document.body.dataset.m === "team" && innerWidth <= 720, cy = sheet ? r.height * 0.22 : r.height / 2, [sx, sy] = iso(p.x, p.y);
+  if (sheet || sx < 40 || sy < 40 || sx > r.width - 40 || sy > r.height - 40) { view.x += r.width / 2 - sx; view.y += cy - sy; }
+}
+function setRecipient(to) {  // the task box names who gets the task; one tap goes back to the secretary
+  chatTo = to; const a = byName(to);
+  $("#toChip").textContent = a ? a.title : to; $("#toSec").hidden = to === "secretary"; $("#toGm").hidden = to === "general_manager";
+  $("#chatHint").textContent = to === "secretary" ? "plans the work and hands it to the agents" : to === "general_manager" ? "watches open work, approvals, errors and outputs" : "gets the task directly; approvals still apply";
+  $("#chatText").placeholder = to === "secretary" ? "e.g. Before Thursday's meeting, summarize Emma's last 3 mails and tell the team if it moves" : `Task for ${a ? a.title : to}`;
+}
+function giveTask(name) {
+  setRecipient(name); document.querySelector('[data-tab="chat"]').click();
+  if (innerWidth <= 720) { document.body.dataset.m = "chat"; document.querySelectorAll("#mtabs button").forEach(x => x.setAttribute("aria-pressed", x.dataset.m === "chat")); }
+  $("#chatText").focus();
+}
+$("#toSec").onclick = () => setRecipient("secretary");
+$("#toGm").onclick = () => setRecipient("general_manager");
 async function decide(kind, id) {  // show what really happened: a failed or already-decided approval is not a success
   let msg;
   try { const r = await fetch(`/api/${kind}/${id}`, {method: "POST"}); const j = await r.json(); msg = r.ok ? String(j.result || j.error) : `Failed (${r.status}): ${j.error || ""}`; }
@@ -828,10 +965,17 @@ async function decide(kind, id) {  // show what really happened: a failed or alr
 }
 
 // ---- right bottom: chat, meeting, auto task, welcome wall --------------------------------------
-document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button,.pane").forEach(x => x.classList.remove("on"));
-  b.classList.add("on"); $("#" + b.dataset.tab).classList.add("on"); if (b.dataset.tab === "todayp") renderToday();
+  const more = !!b.closest("#moreMenu"); (more ? $("#moreBtn") : b).classList.add("on"); $("#moreBtn").textContent = more ? b.textContent : "More";
+  $("#" + b.dataset.tab).classList.add("on"); if (b.dataset.tab === "todayp") renderToday(); closeMore();
 });
+function closeMore() { $("#moreMenu").hidden = true; $("#moreBtn").setAttribute("aria-expanded", "false"); }
+$("#moreBtn").onclick = (e) => { e.stopPropagation(); const open = $("#moreMenu").hidden; $("#moreMenu").hidden = !open; $("#moreBtn").setAttribute("aria-expanded", open); if (open) $("#moreMenu button").focus(); };
+addEventListener("click", (e) => { if (!e.target.closest("#moreMenu")) closeMore(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#moreMenu").hidden) { closeMore(); $("#moreBtn").focus(); } });
+$("#giveBtn").onclick = () => giveTask(selected || "secretary");
+$("#zoomIn").onclick = () => zoomStep(1); $("#zoomOut").onclick = () => zoomStep(-1);
 const hist = JSON.parse(localStorage.getItem("chat") || "[]");
 function renderChat() {
   const off = Math.max(0, hist.length - 40);
@@ -841,17 +985,17 @@ function renderChat() {
   }).join("");
   $("#msgs").scrollTop = 1e9;
 }
-document.querySelectorAll("[data-to]").forEach(b => b.onclick = () => {
-  document.querySelectorAll("[data-to]").forEach(x => x.classList.remove("on")); b.classList.add("on"); chatTo = b.dataset.to;
-  $("#chatHint").textContent = chatTo === "secretary" ? "plans the work and hands it to the agents" : "advises, and can ask colleagues for help";
-});
+
 let askTask = null;  // a task waiting for the user's answer: the next secretary message continues it
 async function sendChat(text, to, cont) {
   const me = {from: "me", text}, reply = {from: to, text: "…"};  // each request writes only its own bubble
   hist.push(me, reply); renderChat();
+  const strong = $("#strong").checked, direct = strong || !["secretary", "general_manager"].includes(to);
+  if (to === "secretary" && !/^\s*(merhaba|selam|hi|hello|hey|ofis(in)? durumu|office status)\b/i.test(text)) { const mine = thinking = {text, since: now()}; setTimeout(() => { if (thinking === mine) $("#thinking").hidden = false; }, 400); }
   let r;
-  try { r = await post("/api/chat", {to, text, ...(cont ? {task_id: cont} : {})}); }
+  try { r = direct ? await post("/api/ask", {text, to, strong}) : await post("/api/chat", {to, text, ...(cont ? {task_id: cont} : {})}); }
   catch (err) { r = {ok: false, data: {error: isTr(text) ? "Bağlantı koptu." : "Connection lost."}}; }
+  thinking = null; $("#thinking").hidden = true; $("#strong").checked = false;
   if (r.ok) {
     Object.assign(reply, {text: `${r.data.agents.length ? r.data.agents.map(label).join(" → ") + " · " : ""}${stLabel(r.data.status, isTr(text))}${cont ? (isTr(text) ? ` · görev #${cont}` : ` · task #${cont}`) : ""}\n\n${r.data.text}`});
     if (to === "secretary") askTask = r.data.status === "needs_info" ? r.data.task_id : null;
@@ -905,21 +1049,55 @@ function renderWall() {
 }
 
 // ---- poll ------------------------------------------------------------------------------------
+const BRIEF = {failed: ["A step failed; the work is not done.", "Open the task, read the error, give it again if needed."],
+  approval: ["Nothing happens without your approval.", "Open the task; approve or reject."],
+  question: ["The secretary waits for your answer.", "Open the task and answer the question."],
+  stuck: ["No new step for 30 minutes.", "Open the task and check the last step. The office does not restart it."]};
+function briefHTML(b) {  // counted in Python from stored records; opening it calls no model
+  const c = b.counts;
+  return `<div class="brief"><div class="row" style="justify-content:space-between"><b>Manager's summary</b><button onclick="refreshBrief()">Refresh</button></div>
+    <div class="muted">${c.open} open, ${c.approvals} waiting for approval, ${c.failed} failed, ${c.ready} ready. Counted from the records at ${new Date(b.ts * 1000).toLocaleTimeString()}.</div>
+    ${b.top.length ? b.top.map(i => `<div class="card"><div><b>#${i.task_id} ${esc(i.title)}</b><br><span class="muted">Why: ${esc(BRIEF[i.kind][0])}</span><br><span class="muted">Last step: ${esc(i.last || "no status record (information missing)")}</span><br>Next: ${esc(BRIEF[i.kind][1])}</div><button onclick="openTask(${i.task_id})">Open task #${i.task_id}</button></div>`).join("") : `<div class="muted" style="margin-top:6px">Nothing needs you right now.</div>`}
+    ${b.more ? `<div class="muted">+${b.more} more below.</div>` : ""}
+    ${b.ready.length ? `<h3>Ready</h3>${b.ready.slice(0, 3).map(r => `<div class="card"><div>${esc(r.title)} <span class="muted">· ${esc(label(r.agent))}</span></div><button onclick="openTask(${r.task_id})">Open #${r.task_id}</button></div>`).join("")}` : ""}</div>`;
+}
+async function openBrief() { const b = await fetch("/api/brief").then(x => x.json()).catch(() => null); if (b) showDetail(briefHTML(b) + `<div class="row"><button onclick="closeTask()">Close</button></div>`); }
+async function refreshBrief() { const b = await fetch("/api/brief").then(x => x.json()).catch(() => null); if (!b) return; document.querySelectorAll(".brief").forEach(el => el.outerHTML = briefHTML(b)); }
+let limits = null;
+async function renderLimits() {
+  limits = await fetch("/api/limits").then(x => x.json()).catch(() => limits); if (!limits) return;
+  $("#limits").textContent = `· local count ${limits.strong_today}/${limits.strong_per_day} today, ${limits.strong_per_task} per task`;
+}
 async function renderToday() {
-  const r = await fetch("/api/today").then(x => x.json()).catch(() => null); if (!r) return;
+  const [r, b] = await Promise.all([fetch("/api/today").then(x => x.json()).catch(() => null), fetch("/api/brief").then(x => x.json()).catch(() => null)]); if (!r) return;
   const sec = (k, name, empty) => `<h3>${name} · ${r[k].length}</h3>` + (r[k].length ? r[k].map(c =>
     `<div class="card"><div><b>${esc(c.title)}</b>${c.delivery ? ` <span class="badge s-${c.delivery === "Delivered" ? "done" : c.delivery === "Needs check" ? "partial" : "running"}">${esc(c.delivery)}</span>` : ""}<br><span class="muted">${esc(c.why)}</span>${c.preview ? `<details><summary>Preview</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(c.preview)}</pre></details>` : ""}</div>${c.task_id ? `<button onclick="openTask(${c.task_id})">${esc(c.action)}</button>` : ""}</div>`).join("") : `<div class="muted">${empty}</div>`);
-  $("#today").innerHTML = `<div class="tl">${sec("decide", "Needs your decision", "Nothing waits for you.")}${sec("follow", "Follow up", "No failed or due items.")}${sec("ready", "Ready to open", "No new drafts or outputs.")}</div>`;
+  $("#today").innerHTML = (b ? briefHTML(b) : "") + `<div class="tl">${sec("decide", "Needs your decision", "Nothing waits for you.")}${sec("follow", "Follow up", "No failed or due items.")}${sec("ready", "Ready to open", "No new drafts or outputs.")}</div>`;
 }
 const apprBadge = (s) => s === "approved" ? "done" : s === "pending" ? "waiting_approval" : s === "running" ? "running" : "failed";
 async function openTask(id) {
   const d = await fetch(`/api/task/${id}`).then(x => x.json()); const t = d.task; if (!t) return;
   const appr = d.approvals.map(a => `<div class="card"><div><b>#${a.id}</b> ${esc(a.tool)} <span class="badge s-${apprBadge(a.status)}">${esc(a.status)}</span><pre>${esc(a.args)}</pre>${a.result ? `<span class="muted">${esc(a.result.slice(0, 200))}</span>` : ""}</div>${a.status === "pending" ? `<div><button class="main" onclick="decide('approve',${a.id}).then(()=>openTask(${id}))">Approve</button> <button onclick="decide('reject',${a.id}).then(()=>openTask(${id}))">Reject</button></div>` : ""}</div>`).join("");
   const outs = d.outputs.map(s => { let o = {}; try { o = JSON.parse(s.detail); } catch (e) {} return `<div class="card"><div><b>${esc(o.type || "output")}</b> ${esc(o.subject || "")} ${o.to ? "→ " + esc(o.to) : ""}<br><span class="muted">${esc(o.path || "")}</span></div></div>`; }).join("");
-  const steps = d.steps.filter(s => !["start", "end"].includes(s.kind)).map(s => `${label(s.agent)} · ${s.kind}${s.model ? " · " + s.model : ""}${s.cost ? ` · $${(+s.cost).toFixed(4)}` : ""}: ${(s.detail || "").slice(0, 160)}`).join("\n");
+  const tm = (s) => new Date(s.ts * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", second: "2-digit"});
+  const hand = d.steps.filter(s => ["plan", "start", "end", "approval", "skipped", "brief", "greeting", "reply"].includes(s.kind)).map(s => {
+    let txt = s.kind, cls = "";
+    if (s.kind === "plan") { let p = {}; try { p = JSON.parse(s.detail); } catch (e) {} txt = p.steps?.length ? (p.source === "direct" ? `handed to ${label(p.steps[0].agent)}, picked by you` : `routed to ${p.steps.map(x => label(x.agent)).join(", ")} (${p.source})`) : p.clarify ? "asked you a question" : p.refuse ? "stopped: needs your confirmation" : "planned"; }
+    else if (s.kind === "start") txt = "started: " + (s.detail || "").slice(0, 80);
+    else if (s.kind === "end") { txt = s.detail === "ok" ? "finished" : "stopped"; cls = s.detail === "ok" ? "ok" : "bad"; }
+    else if (s.kind === "approval") { txt = (s.detail || "").slice(0, 90); cls = "wait"; }
+    else if (s.kind === "skipped") { txt = "not started: " + (s.detail || "").slice(0, 80); cls = "bad"; }
+    else if (s.kind === "reply") txt = "you answered";
+    return `<li class="${cls}"><span class="muted">${tm(s)}</span> <b>${esc(label(s.agent))}</b> ${esc(txt)}</li>`; }).join("");
+  const mods = d.steps.filter(s => s.kind === "model").map(s => { let m = {}; try { m = JSON.parse(s.detail); } catch (e) {}
+    return `<div class="card"><div><b>${esc(label(s.agent))}</b> · ${esc(m.purpose === "route" ? "routing" : m.purpose || "")} · <code>${esc(m.model || s.model)}</code> · ${esc(m.tier || "")} · effort ${esc(m.effort || "CLI default")}${m.strong_requested ? " · strongest model picked" : ""}${(m.fallback || []).length ? `<br><span class="muted">Fallback: ${esc(m.fallback.join("; ").slice(0, 300))}</span>` : ""}${m.cache_read_tokens ? `<br><span class="muted">Cache read reported by the provider: ${m.cache_read_tokens} tokens</span>` : ""}</div></div>`; }).join("");
+  const quota = limits && Object.entries(limits.provider_quota || {}).map(([p, q]) => `${p}: limit error at ${new Date(q.ts * 1000).toLocaleTimeString()}`).join("; ");
+  const steps = d.steps.filter(s => !["start", "end", "model"].includes(s.kind)).map(s => `${label(s.agent)} · ${s.kind}${s.model ? " · " + s.model : ""}${s.cost ? ` · $${(+s.cost).toFixed(4)}` : ""}: ${(s.detail || "").slice(0, 160)}`).join("\n");
   showDetail(`<div class="row" style="justify-content:space-between"><b>Task #${t.id}</b><span class="badge s-${esc(t.status)}">${esc(stLabel(t.status))}</span></div>
     <p>${esc(t.text)}</p>${t.result ? `<pre>${esc(t.result)}</pre>` : ""}
     ${t.status === "needs_info" ? `<div class="row"><input id="taskReply" class="grow" aria-label="Your answer" placeholder="Answer the question"><button class="main" onclick="sendChat($('#taskReply').value.trim(),'secretary',${t.id});closeTask()">Answer</button></div>` : ""}
+    ${hand ? `<h3>Handoff</h3><ol class="timeline">${hand}</ol>` : ""}
+    ${mods ? `<h3>Models</h3>${mods}` : ""}${limits ? `<div class="muted" style="font-size:12px">Strongest models, local count: ${limits.strong_today}/${limits.strong_per_day} today. Provider quota: ${esc(quota || "nothing reported by the provider")}.</div>` : ""}
     ${appr ? `<h3>Approvals</h3>${appr}` : ""}${outs ? `<h3>Outputs</h3>${outs}` : ""}
     <h3>Trace</h3><pre>${esc(steps) || "no steps"}</pre><div class="row"><button onclick="draftScenario(${t.id})">Save as test</button><button onclick="closeTask()">Close</button></div><div id="scn"></div>`);
 }
@@ -937,19 +1115,21 @@ async function runScenario(saveIt) {
 }
 // wide screens: detail opens in the right column; phones: as a dialog
 function showDetail(html) {
-  if (innerWidth > 900) { $("#detail").innerHTML = html; $("#detail").hidden = false; $("#links").style.display = "none"; $("#side").style.display = "none"; $("#detail").focus(); }
+  if (innerWidth > 900) { $("#detail").innerHTML = `<div style="padding:12px 14px">${html}</div>`; $("#detail").hidden = false; $("#rightPanel").style.display = "none"; $("#detail").focus(); }
   else { $("#taskBox").innerHTML = html; $("#taskModal").style.display = "flex"; }
 }
-function closeTask() { $("#taskModal").style.display = "none"; $("#detail").hidden = true; $("#links").style.display = ""; $("#side").style.display = ""; }
+function closeTask() { $("#taskModal").style.display = "none"; $("#detail").hidden = true; $("#rightPanel").style.display = ""; }
 $("#taskModal").addEventListener("click", (e) => { if (e.target.id === "taskModal") closeTask(); });
 addEventListener("keydown", (e) => { if (e.key === "Escape") { closeTask(); setDrawer(false); } });
 function setDrawer(open) { document.body.classList.toggle("drawer", open); $("#drawerBtn").setAttribute("aria-expanded", open); if (open) $("#flow").focus?.(); }
 $("#drawerBtn").onclick = () => setDrawer(!document.body.classList.contains("drawer"));
 document.querySelectorAll("#mtabs button").forEach(b => b.onclick = () => {
   document.body.dataset.m = b.dataset.m; document.querySelectorAll("#mtabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
-  if (b.dataset.m === "office") requestAnimationFrame(fit);
+  if (b.dataset.m === "team") document.querySelector('[data-tab="teamp"]').click();
+  if (b.dataset.m === "chat" && !$("#chat").classList.contains("on")) document.querySelector('[data-tab="chat"]').click();
+  if (b.dataset.m === "office" || b.dataset.m === "team") requestAnimationFrame(fit);
 });
-$("#resetView").onclick = () => fit();
+$("#resetView").onclick = () => { lastRoom = null; fit(); };
 document.querySelectorAll("#viewbar [data-view]").forEach(b => b.onclick = () => setScene(b.dataset.view));
 
 let lastOk = 0;
@@ -960,14 +1140,18 @@ async function load() {
   const sig = L.agents.map(a => a.name + a.department).join();
   if (!layout || layout.sig !== sig) { buildLayout(); fit(); renderWho(); }
   const b = L.budget; $("#budget").textContent = `This month $${b.spent_this_month_usd.toFixed(4)} / $${b.monthly_budget_usd} · ${b.mode}`;
-  $("#legend").innerHTML = layout.rooms.filter(r => r.dept || r.id === "lobby" || r.id === "gm").map(r => `<button class="chip" onclick="openRoom('${esc(r.id)}')" aria-label="Open ${esc(r.name)}"><i style="background:${deptColor(r.dept || "Front desk")}"></i>${esc(r.dept || r.name.split(" ·")[0])}</button>`).join("");
+  $("#legend").innerHTML = layout.rooms.filter(r => r.dept || r.id === "lobby" || r.id === "gm").map(r => `<button class="chip" onclick="roomTap('${esc(r.id)}')" aria-label="Open ${esc(r.name)}"><i style="background:${deptColor(r.dept || "Front desk")}"></i>${esc(r.dept || r.name.split(" ·")[0])}</button>`).join("");
   const seen = JSON.parse(localStorage.getItem("seenReminders") || "[]");  // each reminder pops up once
   for (const s of L.steps.filter(s => s.kind === "reminder" && !seen.includes(s.id) && now() - s.ts < 3600)) {
     seen.push(s.id); const d = document.createElement("div"); d.textContent = "Reminder: " + s.detail;
     d.onclick = () => d.remove(); $("#toast").append(d); setTimeout(() => d.remove(), 30000);
   }
   localStorage.setItem("seenReminders", JSON.stringify(seen.slice(-200)));
-  renderFlow(); renderLinks(); renderSide(); renderJobs(); renderWall(); if ($("#todayp").classList.contains("on")) renderToday(); if (!$("#msgs").children.length) renderChat();
+  if (thinking) {  // planning ends when the secretary's plan step is on record for this request
+    const tk = L.tasks.find(x => x.text === thinking.text && x.created >= thinking.since - 2);
+    if (tk && (tk.status !== "running" || L.steps.some(st => st.task_id === tk.id && ["plan", "greeting", "brief"].includes(st.kind)))) { thinking = null; $("#thinking").hidden = true; }
+  }
+  renderFlow(); renderTeam(); renderSide(); renderLimits(); renderJobs(); renderWall(); if ($("#todayp").classList.contains("on")) renderToday(); if (!$("#msgs").children.length) renderChat();
 }
 setInterval(() => { $("#clock").textContent = new Date().toLocaleString([], {weekday: "short", hour: "2-digit", minute: "2-digit"}); }, 1000);
 load(); setInterval(load, 2000); requestAnimationFrame(draw);

@@ -49,6 +49,8 @@ class LLMResult:
     latency: float = 0.0
     tried: list[str] = field(default_factory=list)
     raw_tool_calls: list[dict] = field(default_factory=list)  # echoed back verbatim (Gemini thought signatures)
+    effort: str | None = None
+    cache_read: int = 0  # only when the provider reports it
 
 
 def _estimate_tokens(text: str) -> int:
@@ -76,6 +78,10 @@ class ModelRouter:
         self._down: dict[str, float] = {}  # provider -> retry-after timestamp
         self._ollama_ok: tuple[float, bool] | None = None
         self.mock_responder = None  # set by the secretary in mock mode
+        self.quota: dict[str, tuple[float, str]] = {}  # provider -> (time, message) of its last quota/limit error
+        from .policy import ModelPolicy
+        conf = (cfg.raw or {}).get("model_policy")
+        self.policy = ModelPolicy(conf, memory, self.is_free) if conf else None
 
     # ---- discovery -------------------------------------------------------
     def split(self, ref: str) -> tuple[str, str]:
@@ -157,12 +163,22 @@ class ModelRouter:
     # ---- main entry ------------------------------------------------------
     def complete(self, chain: list[str], messages: list[dict], tools: list[dict] | None = None,
                  json_mode: bool = False, cli_workdir: str | None = None, cli_write: bool = False,
-                 timeout: int = 180, private: bool = False, force_free: bool = False) -> LLMResult:
+                 timeout: int = 180, private: bool = False, force_free: bool = False, purpose: str = "hard",
+                 strong: bool = False, task_id: int | None = None, agent: str = "", skip_local: bool = False) -> LLMResult:
+        refs = self.full_chain(chain, private)
+        if self.policy:
+            planned, notes = self.policy.plan(refs, purpose, strong, task_id, skip_local)
+        else:
+            planned, notes = [(r, None, "") for r in refs], []
         if self.mock:
-            return self._mock(chain, messages, tools, json_mode)
-        tried: list[str] = []
+            res = self._mock([planned[0][0]] if planned else chain, messages, tools, json_mode)
+            if planned:
+                res.effort = planned[0][1]
+                self._record(task_id, agent, purpose, strong, planned[0][2], res, notes)
+            return res
+        tried: list[str] = list(notes)
         budget_exceeded = force_free or self.over_budget()
-        for ref in self.full_chain(chain, private):
+        for ref, effort, tier in planned:
             provider, model = self.split(ref)
             ok, why = self.provider_status(provider)
             if not ok:
@@ -178,7 +194,7 @@ class ModelRouter:
             start = time.time()
             try:
                 if spec["kind"] == "cli":
-                    res = self._cli(provider, spec, model, messages, tools, cli_workdir, cli_write, timeout)
+                    res = self._cli(provider, spec, model, messages, tools, cli_workdir, cli_write, timeout, effort)
                 else:
                     res = self._http(provider, spec, model, messages, tools, json_mode, timeout)
             except Exception as exc:  # noqa: BLE001 — any failure → next model
@@ -186,15 +202,26 @@ class ModelRouter:
                 tried.append(f"{ref}: error ({msg})")
                 cli_auth = spec.get("kind") == "cli" and any(
                     w in msg.lower() for w in ("auth", "not supported", "ineligible", "login"))
-                if cli_auth or any(code in msg for code in ("429", "401", "402", "403", "quota", "rate", "balance")):
+                if cli_auth or any(code in msg for code in ("429", "401", "402", "403", "quota", "rate", "balance", "limit")):
                     self._down[provider] = time.time() + 300
+                    self.quota[provider] = (time.time(), msg)  # a quota error moves on along the same or a lighter class only
                 continue
             res.model = ref
             res.latency = time.time() - start
             res.cost = self.cost(ref, res.tokens_in, res.tokens_out)
             res.tried = tried
+            res.effort = effort
+            self._record(task_id, agent, purpose, strong, tier, res, tried)
             return res
         raise AllModelsFailed("No model in the chain could answer:\n  " + "\n  ".join(tried))
+
+    def _record(self, task_id, agent, purpose, strong, tier, res, why) -> None:
+        if self.policy:
+            info = {"purpose": purpose, "model": res.model, "tier": tier, "effort": res.effort,
+                    "strong_requested": strong, "fallback": why[-6:]}
+            if res.cache_read:
+                info["cache_read_tokens"] = res.cache_read
+            self.policy.record(task_id, agent, info)
 
     # ---- http (OpenAI compatible) ---------------------------------------
     def _http(self, provider, spec, model, messages, tools, json_mode, timeout) -> LLMResult:
@@ -240,10 +267,12 @@ class ModelRouter:
         )
 
     # ---- cli (subscriptions) --------------------------------------------
-    def _cli(self, provider, spec, model, messages, tools, workdir, write, timeout) -> LLMResult:
-        prompt = _flatten(messages)
-        if tools:
-            prompt += "\n\n" + text_tool_protocol(tools)
+    def _cli(self, provider, spec, model, messages, tools, workdir, write, timeout, effort=None) -> LLMResult:
+        # fixed instructions and tool schemas first, the changing conversation last: the provider's prompt
+        # cache can reuse the stable prefix. Subscription caches are per account, never shared with others.
+        static = [m for m in messages if m.get("role") == "system"]
+        prompt = "\n\n".join(p for p in (_flatten(static), text_tool_protocol(tools) if tools else "",
+                                         _flatten([m for m in messages if m.get("role") != "system"])) if p)
         workdir = workdir or tempfile.gettempdir()
         model = "" if model in {"", "default"} else model
         if provider == "codex":
@@ -253,6 +282,8 @@ class ModelRouter:
                    "-s", "workspace-write" if write else "read-only", "-C", workdir, "-o", out_path]
             if model:
                 cmd += ["-m", model]
+            if effort:
+                cmd += ["-c", f'model_reasoning_effort="{effort}"']
             cmd.append("-")
             proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=timeout)
             text = open(out_path, encoding="utf-8").read().strip() if os.path.exists(out_path) else ""
@@ -276,6 +307,8 @@ class ModelRouter:
                    "Reply with the answer only.")
             cmd = [_cli_path(spec), "-p", ask, "--output-format", "json"]
             cmd += ["--mode", "accept-edits"] if write else ["--sandbox"]
+            if model and effort:  # agy model names carry the effort: gemini-4-carbon-low -> gemini-4-carbon-medium
+                model = re.sub(r"-(none|low|medium|high|xhigh|max)$", f"-{effort}", model)
             if model:
                 cmd += ["--model", model]
             try:
@@ -299,6 +332,8 @@ class ModelRouter:
                 cmd += ["--permission-mode", "acceptEdits"]
             if model:
                 cmd += ["--model", model]
+            if effort:
+                cmd += ["--effort", effort]
             proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=timeout, cwd=workdir)
             if proc.returncode != 0:
                 raise RuntimeError(f"claude exit {proc.returncode}: {(proc.stderr or proc.stdout)[-200:]}")
@@ -310,7 +345,8 @@ class ModelRouter:
                 tout = int(usage.get("output_tokens", 0))
                 if tin or tout:
                     calls = parse_text_tool_calls(text) if tools else []
-                    return LLMResult(text=text, model="", tool_calls=calls, tokens_in=tin, tokens_out=tout)
+                    return LLMResult(text=text, model="", tool_calls=calls, tokens_in=tin, tokens_out=tout,
+                                     cache_read=int(usage.get("cache_read_input_tokens", 0)))
             except (json.JSONDecodeError, AttributeError):
                 pass
         else:

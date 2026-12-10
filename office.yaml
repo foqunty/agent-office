@@ -30,6 +30,8 @@ providers:
   codex:      {kind: cli, command: codex, enable_env: USE_CODEX_CLI, company: openai}
   antigravity: {kind: cli, command: agy, path: "${HOME}/.gemini/bin/agy", enable_env: USE_ANTIGRAVITY_CLI, company: google}
   claude_cli: {kind: cli, command: claude, enable_env: USE_CLAUDE_CLI, company: anthropic}
+  # paid API, off unless model_policy.deepseek.enabled is true and DEEPSEEK_API_KEY is set
+  deepseek:   {kind: http, base_url: https://api.deepseek.com/v1, key_env: DEEPSEEK_API_KEY}
 
 # USD per 1M tokens [input, output]. free: true → counted as $0 (free tier / subscription / local)
 # Prices checked 05.12.2026 — verify on the official pages before relying on them.
@@ -53,5 +55,31 @@ pricing:
   nvidia/*:                       {in: 0, out: 0, free: true}   # free tier
   cloudflare/*:                   {in: 0, out: 0, free: true}   # 10k neurons/day free
 
+
+# Subscription model policy. Classes and efforts were read from the CLIs on 10.12.2026
+# (`codex debug models`, `claude --help`, `agy models`); re-check them when a CLI updates.
+model_policy:
+  purpose_tier: {route: light, classify: light, routine: light, hard: mid}   # strong: only by explicit user choice
+  effort: {light: low, mid: medium, strong: medium}
+  strong_max_effort: medium
+  strong_limit: {per_task: 1, per_day: 3}     # local count of strong-class calls, not the provider's quota
+  local_model: ollama/${OLLAMA_MODEL}         # tried first for these purposes; a bad plan retries without it
+  local_first: [classify, route]
+  paid_api_fallback: false                    # a quota error never moves a call to a paid API
+  tiers:
+    codex:       {light: [gpt-6-luna, gpt-5.6-luna], mid: [gpt-6.2-sol, gpt-6.1-sol, gpt-6-sol, gpt-6.1-terra], strong: [gpt-6.2-astra, gpt-6-astra]}
+    claude_cli:  {light: [haiku, claude-haiku-*], mid: [sonnet, claude-sonnet-*], strong: [opus, fable, claude-opus-*, claude-fable-*]}
+    antigravity: {light: [gemini-4-hydrogen-low, gemini-4-hydrogen-*], mid: [gemini-4-carbon-medium, gemini-4-carbon-*, claude-sonnet-5-5-*], strong: [gemini-4-neon-medium, gemini-4-neon-*, claude-opus-5-5-*, gemini-pro-orchestrator*]}
+  no_effort: {claude_cli: [haiku, claude-haiku-*]}   # effort flag not confirmed for these models; sent without it
+  efforts:   # levels each CLI accepts
+    codex: [low, medium, high, xhigh, max, ultra]
+    claude_cli: [low, medium, high, xhigh, max]
+    antigravity: [low, medium, high, xhigh]
+  deepseek:
+    enabled: false
+    purposes: [routine]      # delay-tolerant work only
+    off_peak: null           # discount hours not verified; e.g. {start: "16:30", end: "00:30", tz: UTC} from the official pricing page
+  batch:
+    enabled: false           # benchmark only; a paid run first prints the task count and estimated cost and asks
 
 # MCP servers live in mcp/servers.yaml

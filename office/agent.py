@@ -97,10 +97,14 @@ class Agent:
                                  "private": private or self.spec.private, "tainted": tainted})
         approvals: list[int] = []
         last_model = ""
+        row = mem.task(task_id) if task_id else None
+        purpose = "routine" if row and row["source"] in ("schedule", "trigger") else "hard"
+        strong = bool(task_id and task_id in getattr(self.office, "strong_tasks", set()))
         for _ in range(MAX_STEPS):
             over_daily = mem.agent_spend_today(self.spec.name) >= self.spec.budget_usd_per_day
             res = router.complete(self.spec.chain, messages, tools=schemas, private=ctx.extra["private"],
-                                  force_free=over_daily)
+                                  force_free=over_daily, purpose=purpose, strong=strong, task_id=task_id,
+                                  agent=self.spec.name)
             last_model = res.model
             mem.step(task_id, self.spec.name, "llm", (res.text or "(tool call)")[:500], res.model,
                      res.tokens_in, res.tokens_out, res.cost, res.latency)

@@ -20,6 +20,7 @@ class Office:
         load_all()
         self.mcp = MCPHub(self.cfg)
         self.secretary = Secretary(self)
+        self.strong_tasks: set[int] = set()  # tasks where the user picked the strongest model class
         if self.router.mock:
             from .mock import mock_responder
             self.router.mock_responder = lambda msgs, js: mock_responder(self, msgs, js)
@@ -27,8 +28,11 @@ class Office:
     def workers(self) -> list[AgentSpec]:
         return [a for a in self.cfg.agents.values() if a.enabled and a.name != "secretary"]
 
-    def ask(self, text: str, source: str = "user", task_id: int | None = None) -> OfficeAnswer:
-        return self.secretary.handle(text, source, task_id)
+    def ask(self, text: str, source: str = "user", task_id: int | None = None, to: str | None = None,
+            strong: bool = False) -> OfficeAnswer:
+        """to: a specialist the user picked (default: the secretary routes). strong: the user picked the
+        strongest model class for this task; the policy still caps effort and counts the calls."""
+        return self.secretary.handle(text, source, task_id, to, strong)
 
     def run_agent(self, name: str, task: str, source: str = "trigger") -> str:
         """Run one agent directly (used by proactive triggers)."""

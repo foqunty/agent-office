@@ -18,6 +18,7 @@ Gets a status report every 3 hours from all departments: what's done, what's blo
 - `list_reminders`
 - `ask_colleague`
 - `department_summary`
+- `office_brief`
 
 ## Permissions
 - Needs human approval: irreversible tools only (automatic)
