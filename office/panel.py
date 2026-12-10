@@ -121,6 +121,10 @@ def make_handler(office):
             m, path = office.memory, self.path.split("?")[0]
             if path in ("/", "/index.html"):
                 return self._send(200, UI.read_bytes(), "text/html")
+            if ma := re.fullmatch(r"/assets/([a-z_]+)\.(png|json)", path):  # sprite sheets; the pattern allows no paths
+                f = UI.parent / "assets" / f"{ma[1]}.{ma[2]}"
+                if f.is_file():
+                    return self._send(200, f.read_bytes(), "image/png" if ma[2] == "png" else "application/json")
             if path == "/api/agents":
                 return self._send(200, agent_rows(office))
             if path == "/api/live":  # one poll for the live office: who works, what flows, what is scheduled
@@ -192,6 +196,9 @@ def make_handler(office):
 
 
 def serve(office, port: int = 8765, scheduler: bool = True) -> None:
+    if os.environ.get("OFFICE_DEMO") == "1":
+        from .demo import seed
+        seed(office.memory)
     if scheduler:
         from .scheduler import start_background
         start_background(office)

@@ -807,3 +807,12 @@ def test_change_impact_finds_old_value_and_proposes_new_line():
     assert any("shipping.md" in f for f in files) and any("reply_templates.md" in f for f in files)
     assert all("13 days" not in h["now"] or "5 days" not in h["proposed"] for h in out["hits"])
     assert any(h["proposed"].endswith("within 5 days.") for h in out["hits"])
+
+
+def test_demo_scene_shows_each_state_once(office):
+    from office.demo import seed
+    from office.panel import today
+    seed(office.memory); seed(office.memory)  # second call is a no-op
+    r = today(office.memory)
+    assert len(office.memory.tasks(10)) == 4
+    assert len(r["decide"]) == 1 and len(r["follow"]) == 1 and len(r["ready"]) == 1
