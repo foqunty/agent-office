@@ -29,10 +29,11 @@ TOOLS = [
      "description": "Latest reports written by agents (e.g. general manager status).",
      "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer"}}}},
 ]
+TOOLS.append({**TOOLS[0], "name": "sekretere_gorev_ver", "title": "Give the secretary a task (the name the course brief uses)"})
 
 
 def _call(office, name: str, args: dict) -> str:
-    if name == "ask_secretary":
+    if name in ("ask_secretary", "sekretere_gorev_ver"):
         ans = office.ask(args["task"], source="mcp")
         return f"[{ans.status}] task #{ans.task_id} · agents: {', '.join(ans.agents) or '-'}\n\n{ans.text}"
     if name == "pending_approvals":

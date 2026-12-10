@@ -26,7 +26,10 @@ def from_task(mem, task_id: int) -> dict:
         raise ValueError("no such task")
     steps = mem.steps(task_id)
     plan = next((json.loads(s["detail"]) for s in steps if s["kind"] == "plan"), {})
-    tools = [{"agent": s["agent"], "tool": s["detail"].split("(", 1)[0], "ok": "→ error" not in s["detail"]}
+    from .tools import REGISTRY, load_all
+    load_all()
+    tools = [{"agent": s["agent"], "tool": (n := s["detail"].split("(", 1)[0]), "ok": "→ error" not in s["detail"],
+              "irreversible": bool(REGISTRY.get(n) and REGISTRY[n].irreversible)}
              for s in steps if s["kind"] == "tool" and "(" in (s["detail"] or "")]
     text = t["text"].split("\n\n(Your question:", 1)[0]
     return {"name": f"task-{task_id}", "input": scrub(text)[:500],
@@ -50,7 +53,28 @@ def replay(scn: dict) -> dict:
         diffs.append(f"answer language is not {exp['language']}: {ans.text[:60]!r}")
     if exp.get("text_startswith") and not ans.text.startswith(exp["text_startswith"]):
         diffs.append(f"answer starts {ans.text[:30]!r}, expected {exp['text_startswith']!r}")
+    diffs += check_tools(scn.get("tool_results") or [], office)
     return {"ok": not diffs, "diffs": diffs, "status": ans.status, "agents": ans.agents, "text": ans.text[:300]}
+
+
+def check_tools(recorded: list, office) -> list[str]:
+    """Mock agents call no tools, so the recorded calls are checked against today's code instead: each tool must
+    still exist and still belong to the agent that called it, and an irreversible one must still need approval."""
+    from .tools import REGISTRY, load_all
+    load_all()
+    out = []
+    for r in recorded:
+        name, agent = r.get("tool", ""), r.get("agent", "")
+        a = office.cfg.agents.get(agent)
+        if name not in REGISTRY:
+            out.append(f"tool {name!r} no longer exists")
+        elif a is None:
+            out.append(f"agent {agent!r} no longer exists")
+        elif name not in a.tools and agent != "secretary":
+            out.append(f"{agent} can no longer call {name}")
+        elif r.get("irreversible") and not REGISTRY[name].irreversible:
+            out.append(f"{name} no longer needs approval")
+    return out
 
 
 def save(scn: dict) -> str:

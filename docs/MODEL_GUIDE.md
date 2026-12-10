@@ -347,7 +347,7 @@ The Gemini CLI no longer serves individual accounts, so the office reaches the G
 | Gemini 4 Carbon | 93% | 9.2 s | 5.0 | prioritisation, calendar, reminder, tool call (83% each) |
 | Gemini 4 Hydrogen | 91% | 5.5 s | 5.0 | reminder extraction (33%) |
 
-- Neon is the best model in the whole benchmark at no extra cost.
+- Neon has the highest pass rate we measured (98%) at no extra cost; with 54 tasks its lead over the next models is inside the 95% interval, so treat it as a tie for the top, not a clear winner.
 - The subscription is the owner's paid plan, so the privacy rule treats it like the Claude and Codex subscriptions.
 
 ## Our fine-tuned model: fitkoc (Week 5)

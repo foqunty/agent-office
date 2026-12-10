@@ -193,6 +193,7 @@ def test_mcp_server(office):
     assert init["result"]["serverInfo"]["name"] == "agent-office"
     tools = handle(office, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]
     assert "ask_secretary" in [t["name"] for t in tools]
+    assert "sekretere_gorev_ver" in [t["name"] for t in tools]
     res = handle(office, {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
                           "params": {"name": "ask_secretary", "arguments": {"task": "bütçe durumu ne?"}}})
     assert "accountant" in res["result"]["content"][0]["text"]
@@ -1230,3 +1231,22 @@ def test_computer_agent_reads_freely_changes_only_with_approval(tmp_path, monkey
     assert root().name == "demo"
     cfg = load_config()
     assert cfg.agents["computer"].private
+
+
+def test_restart_recovers_interrupted_tasks_and_jobs():
+    mem = Memory(":memory:")
+    tid = mem.new_task("Draft a reply to Emma", "panel")
+    mem._exec("INSERT INTO jobs (created, kind, at, text, status) VALUES (0, 'reminder', '2026-12-10T09:00', 'x', 'running')")
+    assert mem.recover() == {"tasks": 1, "jobs": 1}
+    assert mem.task(tid)["status"] == "failed" and "Interrupted" in mem.task(tid)["result"]
+    assert mem._all("SELECT status FROM jobs")[0]["status"] == "scheduled"
+    assert mem.recover() == {"tasks": 0, "jobs": 0}
+
+
+def test_scenario_replay_checks_recorded_tool_calls():
+    from office.scenario import check_tools
+    office = Office(memory=Memory(":memory:"), mock=True)
+    ok = [{"agent": "gmail", "tool": "mail_send", "irreversible": True}]
+    assert check_tools(ok, office) == []
+    bad = [{"agent": "gmail", "tool": "gone_tool"}, {"agent": "gmail", "tool": "pc_run"}, {"agent": "nobody", "tool": "mail_send"}]
+    assert len(check_tools(bad, office)) == 3

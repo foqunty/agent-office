@@ -284,6 +284,14 @@ class Memory:
             r["attendees"] = json.loads(r["attendees"] or "[]")
         return rows
 
+    def recover(self) -> dict:
+        """After a crash or restart: a task left 'running' can no longer finish, so it fails with a clear note;
+        a one-off job left 'running' goes back to 'scheduled' so it fires again (sends still wait for approval)."""
+        t = self._exec("UPDATE tasks SET status='failed', result=COALESCE(result,'') || ? WHERE status='running'",
+                       ("Interrupted by a restart before it finished. Give the task again.",)).rowcount
+        j = self._exec("UPDATE jobs SET status='scheduled', last_status='interrupted' WHERE status='running'").rowcount
+        return {"tasks": t, "jobs": j}
+
     def claim_job(self, job_id: int, at: str, next_at: str | None) -> bool:
         """Atomically take a due job (one-off: scheduled -> running; daily: move `at` on). Only one caller wins."""
         if next_at:

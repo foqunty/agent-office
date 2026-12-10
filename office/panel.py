@@ -301,6 +301,9 @@ PUBLIC_HOST = ""
 def serve(office, port: int = 8765, scheduler: bool = True) -> None:
     global PUBLIC_HOST
     PUBLIC_HOST = public_host()
+    lost = office.memory.recover()
+    if lost["tasks"] or lost["jobs"]:
+        print(f"Recovered after a restart: {lost['tasks']} interrupted task(s) marked failed, {lost['jobs']} job(s) rescheduled")
     if os.environ.get("OFFICE_DEMO") == "1":
         from .demo import seed
         seed(office.memory)

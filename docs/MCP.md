@@ -28,7 +28,7 @@ The office's own MCP tools carry MCP tool annotations: the three status tools ar
 
 ## 2. The office as an MCP server
 
-Tools exposed: `ask_secretary` (give the secretary a task), `pending_approvals` (pending approvals),
+Tools exposed: `ask_secretary` (give the secretary a task; `sekretere_gorev_ver` is the same tool under the name the course brief uses), `pending_approvals` (pending approvals),
 `office_budget` (budget), `recent_reports` (latest agent reports).
 
 **Claude Code**

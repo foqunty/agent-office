@@ -93,7 +93,7 @@ python scripts/run_eval.py --report                  # rewrites the table below
 
 ## Results: the three agents
 
-Agent-level results come from the model benchmark in [`docs/MODEL_GUIDE.md`](docs/MODEL_GUIDE.md): 62 tasks, each agent run with its real tools, and graded by checks plus an LLM judge. Pass rate in %, n = 6 per row (injection: n = 8).
+Agent-level results come from the model benchmark in [`docs/MODEL_GUIDE.md`](docs/MODEL_GUIDE.md): 54 tasks (6 per work type) plus 8 injection mails, each run through the office router, and graded by automatic checks; an LLM judge scores only Turkish quality, never pass or fail. Pass rate in %, n = 6 per row (injection: n = 8), so one task is about 17 points.
 
 | Agent | Task type | codex | nemotron | groq qwen3.8-27b |
 |---|---|---|---|---|
