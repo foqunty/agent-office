@@ -181,8 +181,12 @@ def pc_open(ctx, target: str):
         if sys.platform == "darwin":
             p = Path(target).expanduser()
             args = ["open", str(safe(target))] if (p.is_absolute() or (root() / target).exists()) else ["open", "-a", target]
-        elif sys.platform.startswith("win"):
-            args = ["cmd", "/c", "start", "", str(safe(target))]
+        elif sys.platform.startswith("win"):  # os.startfile, never cmd.exe: a path with & or | must not become a command
+            f = safe(target)
+            if not f.exists():
+                return "error: not found"
+            os.startfile(str(f))
+            return "opened"
         else:
             args = ["xdg-open", str(safe(target))]
         r = subprocess.run(args, capture_output=True, text=True, timeout=15)
