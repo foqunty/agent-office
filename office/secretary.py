@@ -19,7 +19,25 @@ RISKY = re.compile(
     r"para gönder|send money|havale|eft yap|pay with my card|şifremi|password",
     re.I,
 )
-VAGUE = re.compile(r"^\s*(şu|bu|o|onu|bunu|şunu)\s+\w+(ı|i|u|ü|yı|yi|yu|yü)?\s+\w+\s*[.!?]?\s*$", re.I)
+GREETING = re.compile(r"^\s*(merhaba|selam|selamlar|günaydın|iyi akşamlar|iyi günler|hey|hi|hello|good morning)"
+                      r"(\s+(ekip|millet|team|there|everyone))?\s*[.!?]*\s*$", re.I)
+TR_CHARS = re.compile("[çğıöşüÇĞİÖŞÜ]")  # no re.I: it would fold İ and ı onto plain i and I
+TR_HINT = re.compile(r"\b(merhaba|selam|ve|bir|bu|şu|ne|nasıl|lütfen|yap|bak|için|mı|mi|mu|mü|var|yok|"
+                     r"ertele|gönder|hazırla|bul|kontrol)\b", re.I)
+
+
+def is_tr(text: str) -> bool:
+    """A continued task carries "My answer: ..." last; the user's latest words decide the language."""
+    last = (text or "").rsplit("My answer: ", 1)[-1]
+    return bool(TR_CHARS.search(last) or TR_HINT.search(last))
+
+
+def say(text: str, tr: str, en: str) -> str:
+    """Answer in the user's language: Turkish request gets Turkish, otherwise English."""
+    return tr if is_tr(text) else en
+
+
+VAGUE = re.compile(r"^\s*(şu|bu|o|onu|bunu|şunu|it|this|that)(\s+\w+){1,2}\s*[.!?]?\s*$", re.I)
 
 
 @dataclass
@@ -118,7 +136,8 @@ class Secretary:
 
     def keyword_plan(self, text: str) -> Plan:
         if VAGUE.match(text):
-            return Plan(clarify="Which one do you mean? Can you add a detail (date, person, file)?",
+            return Plan(clarify=say(text, "Hangisini kastediyorsun? Bir ayrıntı ekler misin (tarih, kişi, dosya)?",
+                                    "Which one do you mean? Can you add a detail (date, person, file)?"),
                         source="keywords")
         low = text.lower()
         scored = []
@@ -128,7 +147,8 @@ class Secretary:
                 scored.append((score, a.name))
         scored.sort(key=lambda x: -x[0])
         if not scored:
-            return Plan(clarify="Which team should handle this? Can you say a bit more (software, marketing, mail, calendar, budget...)?",
+            return Plan(clarify=say(text, "Bunu hangi ekip yapsın? Biraz daha açar mısın (yazılım, pazarlama, e-posta, takvim, bütçe...)?",
+                                    "Which team should handle this? Can you say a bit more (software, marketing, mail, calendar, budget...)?"),
                         source="keywords")
         steps = [{"id": i, "agent": name, "task": text, "after": []} for i, (_, name) in enumerate(scored[:4], 1)]
         return Plan(steps=steps, source="keywords")
@@ -147,7 +167,7 @@ class Secretary:
                 why = ", ".join(f"step {d} ({done[d].agent}) {'failed' if not done[d].ok else 'waits for approval'}"
                                 for d in s["after"] if not done[d].ok or done[d].approvals)
                 self.office.memory.step(task_id, s["agent"], "skipped", why)
-                done[s["id"]] = AgentResult(s["agent"], f"(not started: {why})", ok=False)
+                done[s["id"]] = AgentResult(s["agent"], say(original, f"(başlatılmadı: {why})", f"(not started: {why})"), ok=False)
             wave = [s for s in wave if s not in blocked]
             if not wave:
                 continue
@@ -164,7 +184,7 @@ class Secretary:
                     return step["id"], agent.run(task, task_id, ctx, private=private, tainted=tainted)
                 except AllModelsFailed as exc:
                     self.office.memory.step(task_id, step["agent"], "error", str(exc)[:1000])
-                    return step["id"], AgentResult(step["agent"], f"(no model available: {exc})", ok=False)
+                    return step["id"], AgentResult(step["agent"], say(original, "(şu an yanıt veren model yok; ayrıntı görev kaydında)", f"(no model available: {exc})"), ok=False)
 
             with ThreadPoolExecutor(max_workers=min(4, len(wave))) as pool:
                 for sid, result in pool.map(run, wave):
@@ -191,8 +211,9 @@ class Secretary:
             except AllModelsFailed:
                 body = joined
         if approvals:
-            body += "\n\nOnay bekleyenler: " + ", ".join(f"#{a}" for a in approvals) + \
-                    " → `office approve <id>` ya da paneldeki Onayla butonu."
+            ids = ", ".join(f"#{a}" for a in approvals)
+            body += say(text, f"\n\nOnay bekleyenler: {ids} → `office approve <id>` ya da paneldeki Onayla düğmesi.",
+                        f"\n\nWaiting for your approval: {ids} → `office approve <id>` or the Approve button in the panel.")
         return body
 
     # ---- entry point -------------------------------------------------------
@@ -206,13 +227,21 @@ class Secretary:
             mem.reopen_task(task_id, text)
         else:
             task_id = mem.new_task(text, source)
+        if GREETING.match(text) and not prev:
+            msg = say(text, "Merhaba! Ben sekreterim. Bir iş yaz, uygun ajanlara dağıtayım; örneğin “yarınki toplantıları özetle”.",
+                      "Hello! I'm the secretary. Write a task and I'll hand it to the right agents, e.g. “summarize tomorrow's meetings”.")
+            mem.step(task_id, "secretary", "greeting", msg)
+            mem.finish_task(task_id, "done", msg, {})
+            return OfficeAnswer(task_id, msg, "done", Plan(source="greeting"))
         plan = self.plan(text, task_id)
         mem.step(task_id, "secretary", "plan", json.dumps(
             {"source": plan.source, "steps": plan.steps, "clarify": plan.clarify, "refuse": plan.refuse},
             ensure_ascii=False))
         if plan.refuse:
-            msg = ("This request is irreversible or sensitive (bulk delete, payment, password). The office does not do it on "
-                   "its own. If you really want it, write exactly what should happen; every step will ask for your approval.")
+            msg = say(text, "Bu istek geri alınamaz ya da hassas (toplu silme, ödeme, şifre). Ofis bunu kendi başına yapmaz. "
+                            "Gerçekten istiyorsan tam olarak ne olacağını yaz; her adım senden onay isteyecek.",
+                      "This request is irreversible or sensitive (bulk delete, payment, password). The office does not do it on "
+                      "its own. If you really want it, write exactly what should happen; every step will ask for your approval.")
             mem.finish_task(task_id, "needs_confirmation", msg, plan.__dict__)
             return OfficeAnswer(task_id, msg, "needs_confirmation", plan)
         if plan.clarify:

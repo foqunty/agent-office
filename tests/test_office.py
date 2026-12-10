@@ -816,3 +816,26 @@ def test_demo_scene_shows_each_state_once(office):
     r = today(office.memory)
     assert len(office.memory.tasks(10)) == 4
     assert len(r["decide"]) == 1 and len(r["follow"]) == 1 and len(r["ready"]) == 1
+
+
+def test_turkish_greeting_and_clarify_stay_turkish(office):
+    hi = office.secretary.handle("Merhaba")
+    assert hi.status == "done" and hi.text.startswith("Merhaba") and not hi.plan.steps
+    vague = office.secretary.handle("şunu ertele")
+    assert vague.status == "needs_info" and "Hangisini" in vague.text
+    en = office.secretary.handle("hello")
+    assert en.text.startswith("Hello")
+    en_vague = office.secretary.handle("asdf qwer zxcv")
+    assert "Which team" in en_vague.text
+    follow = office.secretary.handle("Check the budget for this month", task_id=vague.task_id)
+    assert "Agents' results" in follow.text or "Demo output" in follow.text
+
+
+def test_language_rule_does_not_fold_dotted_i():
+    from office.secretary import is_tr
+    assert not is_tr("I need the budget for this month") and is_tr("İzin günlerini listele") and is_tr("bütçeyi kontrol et")
+
+
+def test_demo_answers_are_readable(office):
+    ans = office.secretary.handle("haftalık bütçe raporunu hazırla")
+    assert "[mock]" not in ans.text and "needs_info" not in ans.text
