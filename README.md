@@ -118,4 +118,4 @@ docs/ tests/ examples/
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Tried the quickstart on a fresh machine? Open an **Install test report** issue.
 
-[MIT](LICENSE)
+[MIT](LICENSE). Office sprites: [whoamnesia/agent-office](https://github.com/whoamnesia/agent-office) (MIT, see `ui/assets/LICENSE-agent-office.txt`).

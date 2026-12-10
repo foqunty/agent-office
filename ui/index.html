@@ -7,7 +7,7 @@
 <style>
 :root{--bg:#0B1220;--card:#111A2E;--card2:#162036;--ink:#F8FAFC;--muted:#94A3B8;--line:#24324A;--accent:#22C55E;--on-accent:#0B1220;--warn:#F59E0B;--bad:#EF4444;--info:#38BDF8;--r:12px;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:grid;grid-template-rows:auto auto 1fr;overflow:hidden;font-variant-numeric:tabular-nums}
+body{margin:0;font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:grid;grid-template-rows:auto 1fr;overflow:hidden;font-variant-numeric:tabular-nums}
 header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}
 header h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.1px;display:flex;align-items:center;gap:8px}
 header h1 b{color:var(--accent);font-weight:650}
@@ -15,15 +15,18 @@ header h1 b{color:var(--accent);font-weight:650}
 @keyframes pulse{50%{box-shadow:0 0 0 7px #22C55E00}}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--muted);white-space:nowrap}
 .grow{flex:1}
-#flow{display:flex;gap:8px;overflow-x:auto;padding:10px 18px;scrollbar-width:thin;border-bottom:1px solid var(--line)}
-.task{flex:0 0 auto;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;cursor:pointer;transition:border-color .2s var(--ease),transform .2s var(--ease)}
+#flow{display:flex;flex-direction:column;gap:8px;overflow:auto;padding:0 12px 10px;scrollbar-width:thin;flex:1 1 55%;min-height:0}
+#apprList .appr{flex-direction:column;align-items:stretch}#apprList .appr button{margin-top:4px}
+#apprList{overflow:auto;padding:0 12px 10px;font-size:12.5px;flex:1 1 45%;min-height:0}
+#detail{flex:1;overflow:auto;padding:4px 14px 12px;font-size:13px;border-top:1px solid var(--line)}#detail h3{font-size:12.5px;margin:8px 0 2px;color:var(--muted);font-weight:600}#detail pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;max-height:200px;overflow:auto}
+.task{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;cursor:pointer;transition:border-color .2s var(--ease),transform .2s var(--ease)}
 .task:hover{border-color:#3A4A66;transform:translateY(-1px)}
 .task.live{border-color:var(--accent)}
 .task .t{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .task .p{font-size:11.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:6px;align-items:center}
 .badge{font-size:10.5px;font-weight:600;border-radius:6px;padding:1px 6px;border:1px solid currentColor;text-transform:uppercase;letter-spacing:.4px}
 .s-done{color:var(--accent)}.s-running{color:var(--info)}.s-waiting_approval,.s-needs_confirmation,.s-needs_info,.s-partial{color:var(--warn)}.s-error,.s-failed{color:var(--bad)}
-main{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(360px,1fr);gap:12px;padding:12px 18px 14px;min-height:0}
+main{display:grid;grid-template-columns:minmax(230px,.75fr) minmax(0,1.9fr) minmax(340px,1fr);gap:12px;padding:12px 18px 14px;min-height:0}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .panel h2{font-size:13px;font-weight:600;color:var(--ink);margin:0;padding:11px 14px 8px;display:flex;align-items:center;gap:8px}
 .panel h2 svg{width:14px;height:14px;stroke:var(--muted)}
@@ -78,7 +81,7 @@ textarea{resize:vertical;min-height:58px;width:100%}
 #poster svg .draw{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 2.4s ease forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media (max-width:900px){body{overflow:auto;height:auto}main{grid-template-columns:1fr}#officeWrap{height:60vh}.right{grid-template-rows:auto auto}}
+@media (max-width:900px){body{overflow:auto;height:auto}main{grid-template-columns:1fr}#left{max-height:70vh}#officeWrap{height:60vh}.right{grid-template-rows:auto auto}}
 </style>
 </head>
 <body>
@@ -90,8 +93,11 @@ textarea{resize:vertical;min-height:58px;width:100%}
 </header>
 <div id="taskModal" role="dialog" aria-modal="true" aria-label="Task detail"><div class="box" id="taskBox"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="flow"><span class="muted">No tasks yet. Ask the secretary in the chat.</span></div>
 <main>
+  <aside class="panel" id="left" aria-label="Tasks and approvals">
+    <h2>Tasks</h2><div id="flow"><span class="muted">No tasks yet. Ask the secretary in the chat.</span></div>
+    <h2>Waiting for your approval</h2><div id="apprList"></div>
+  </aside>
   <section class="panel">
     <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>Office · live</h2>
     <div id="officeWrap"><canvas id="office"></canvas><div id="banner"></div><div id="legend"></div></div>
@@ -100,7 +106,7 @@ textarea{resize:vertical;min-height:58px;width:100%}
     <section class="panel">
       <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M8.6 7.4l6.8 9.2M9 6h6"/></svg>Connections</h2>
       <svg id="links" viewBox="0 0 400 260"></svg>
-      <div id="side"></div>
+      <div id="side"></div><div id="detail" hidden tabindex="-1" aria-live="polite"></div>
     </section>
     <section class="panel">
       <div class="tabs">
@@ -196,289 +202,281 @@ function liveMeeting() {
 }
 
 // ---- isometric office ------------------------------------------------------------------------
+// ---- office renderer: sprite atlases (ui/assets, MIT, see ui/assets/LICENSE-agent-office.txt) ----------
 const cv = $("#office"), ctx = cv.getContext("2d");
-let view = {x: 0, y: 0, z: 1}, layout = null, pos = {};
-const TW = 44, TH = 22;
+let view = {x: 0, y: 0, z: 2}, layout = null, pos = {};
+const TW = 32, TH = 16;
 const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
 function iso(x, y, z = 0) { return [(x - y) * TW / 2 * view.z + view.x, ((x + y) * TH / 2 - z) * view.z + view.y]; }
-function buildLayout() {
-  const depts = [...new Set(L.agents.filter(a => !["secretary", "general_manager"].includes(a.name)).map(a => a.department))].sort();
-  const rooms = [{id: "lobby", name: "Lobby · welcome wall", x: 0, y: 0, w: 7, h: 6, c: "#1C2740"},
-    {id: "gm", name: "General manager", x: 7, y: 0, w: 6, h: 6, c: "#1A2A3A"},
-    {id: "meet", name: "Meeting room", x: 13, y: 0, w: 8, h: 6, c: "#14302A"},
-    {id: "kitchen", name: "Break room", x: 21, y: 0, w: 7, h: 6}];
-  const cols = 4, RW = 7, RH = 5;
-  depts.map(d => ({id: "d:" + d, name: d, dept: d})).concat([{id: "server", name: "Server room"}])
-    .forEach((g, i) => rooms.push({...g, x: (i % cols) * RW, y: 6.6 + Math.floor(i / cols) * (RH + 0.6), w: RW, h: RH}));
-  const seats = {secretary: [3.5, 2.15], general_manager: [10.1, 1.95]};
-  for (const r of rooms.filter(r => r.dept)) {
-    L.agents.filter(a => a.department === r.dept && !seats[a.name]).forEach((a, k) => { seats[a.name] = [r.x + 1.4 + (k % 3) * 2.2, r.y + 1.6 + Math.floor(k / 3) * 2.2]; });
-  }
-  const W = Math.max(20, ...rooms.map(r => r.x + r.w)), H = Math.max(...rooms.map(r => r.y + r.h));
-  layout = {rooms, seats, W, H, sig: L.agents.map(a => a.name + a.department).join()};
+
+const SHEETS = {};
+async function loadSheet(name) {
+  const [meta, img] = await Promise.all([fetch(`/assets/${name}.json`).then(r => r.json()),
+    new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = `/assets/${name}.png`; })]);
+  SHEETS[name] = {meta, img};
 }
+const sheetsReady = Promise.all(["office", "chars", "fx"].map(loadSheet)).catch(() => null);
+function frameOf(name) {
+  for (const s of Object.values(SHEETS)) { const f = s.meta.frames[name]; if (f) return [s.img, f]; }
+  return null;
+}
+// draw a frame with its anchor at tile (tx, ty, z); flip mirrors it around the anchor
+function spr(name, tx, ty, z = 0, flip = false, anchor) {
+  const hit = frameOf(name); if (!hit) return;
+  const [img, f] = hit, an = anchor || f.anchor || {x: 0, y: 0}, k = view.z;
+  const [px, py] = iso(tx, ty, z);
+  const ox = an.x * f.sourceSize.w, oy = an.y * f.sourceSize.h;
+  const dx = f.spriteSourceSize.x - ox, dy = f.spriteSourceSize.y - oy;
+  if (!flip) return ctx.drawImage(img, f.frame.x, f.frame.y, f.frame.w, f.frame.h, Math.round(px + dx * k), Math.round(py + dy * k), f.frame.w * k, f.frame.h * k);
+  ctx.save(); ctx.translate(Math.round(px), Math.round(py)); ctx.scale(-1, 1);
+  ctx.drawImage(img, f.frame.x, f.frame.y, f.frame.w, f.frame.h, Math.round(dx * k), Math.round(dy * k), f.frame.w * k, f.frame.h * k);
+  ctx.restore();
+}
+function animFrames(key) { return SHEETS.chars?.meta.animations?.[key] || []; }
+
+// ---- floor plan: 20 x 16 tiles; back walls along y=0 and x=0, the front is an open dollhouse cut ------
+const FW = 20, FD = 16;
+const CARPET = {Communication: "frontend", Management: "director", Marketing: "qa", Operations: "devops", "R&D": "research", Security: "security", Software: "backend"};
+const PRESET = {Communication: "frontend", Management: "plan", Marketing: "docs", Operations: "general", "R&D": "explore", Security: "security", Software: "review"};
+const DECOR = ["deco_mug", "deco_plush", "deco_papers", "deco_frame", "deco_succulent", "deco_duck", "deco_sticky", "deco_mug_red", "deco_plush_bear"];
+const FPS = {idle: 1.6, walk: 8, sit: 0.5, type: 7, read: 1.2, think: 1.1, hand: 3, error: 4, joy: 6, coffee: 0.8, phone: 1.5, stretch: 0.5};
+
+function buildLayout() {
+  const tiles = Array.from({length: FD}, (_, y) => Array.from({length: FW}, (_, x) => (x * 7 + y * 3) % 5 === 0 ? "floor_wood_1" : "floor_wood_0"));
+  const area = (x0, y0, x1, y1, t) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) tiles[y][x] = t; };
+  area(0, 0, 4, 3, "floor_carpet_director"); area(5, 0, 10, 3, "floor_carpet_general"); area(11, 0, 15, 3, "floor_kitchen");
+  area(16, 0, 19, 3, "floor_server"); area(0, 11, 4, 15, "floor_carpet_research"); area(15, 11, 19, 15, "floor_carpet_lounge");
+  area(0, 5, 4, 9, "floor_marble");
+  const walls = [], glass = [], items = [], desks = [];
+  for (let x = 0; x < FW; x++) walls.push({s: x <= 10 ? "wall_x_solid" : "wall_x_window", x, y: 0});
+  for (let y = 0; y < FD; y++) if (y !== 5 && y !== 6) walls.push({s: "wall_y_window", x: 0, y});
+  const add = (s, x, y, w, d, extra = {}) => items.push({s, x, y, w, d, ...extra});
+  const gx = (y, x0, x1, door) => { for (let x = x0; x <= x1; x++) glass.push({s: x === door ? "glass_door_x" : "glass_x", x, y, axis: "x"}); };
+  const gy = (x, y0, y1) => { for (let y = y0; y <= y1; y++) glass.push({s: "glass_y", x, y, axis: "y"}); };
+  gx(4, 0, 4, 2); gy(5, 0, 3); gx(4, 5, 10, 7); gy(11, 0, 3); gx(4, 16, 19, 17); gy(16, 0, 3); gx(11, 0, 4, 3); gy(5, 11, 15);
+  // general manager's office
+  add("tv_dashboard", 0.4, 0, 2, 0.1, {layer: "wall"}); add("poster_2", 3.4, 0, 0.8, 0.1, {layer: "wall"});
+  add("plant_big", 0, 0, 1, 1); add("armchair", 0, 2.6, 1, 1);
+  desks.push({who: "general_manager", x: 1, y: 1.3, s: "desk_director", seat: [2.9, 0.75], facing: "sw", chair: "chair_front_coral", decor: ["deco_plush"]});
+  // meeting room with the live kanban
+  add("clock", 8.8, 0, 0.4, 0.1, {layer: "wall"}); add("calendar", 9.5, 0, 0.6, 0.1, {layer: "wall"});
+  add("meeting_table", 6, 1.3, 2.4, 1.4); for (const [x, y] of [[5.4, 1.6], [5.4, 2.3], [8.7, 1.6], [8.7, 2.3]]) add("stool", x, y, 0.6, 0.6);
+  add("plant_small", 10.2, 0.3, 0.5, 0.5);
+  // kitchen, server room
+  add("counter", 11, 0.1, 3, 0.8); add("fridge", 14.05, 0.1, 0.9, 0.8); add("cooler", 15.2, 0.2, 0.6, 0.6);
+  add("stool", 12.3, 2.4, 0.6, 0.6); add("stool", 13.4, 2.4, 0.6, 0.6); add("plant_cactus", 15.4, 3.2, 0.4, 0.4);
+  for (const [k, x] of [[0, 16.6], [1, 17.6], [0, 18.6]]) add(`server_${k}`, x, 0.1, 1, 0.9, {server: true});
+  add("terminal", 16.05, 2.2, 0.9, 0.7); add("terminal", 19.0, 2.2, 0.9, 0.7);
+  // reception: the secretary greets everyone who comes out of the lift
+  add("elevator", 0, 5, 0.2, 2, {layer: "wall"}); add("coat_rack", 0.25, 4.15, 0.5, 0.5);
+  add("plant_ficus", 0.1, 8.1, 0.8, 0.8); add("printer", 3.1, 9.2, 1, 0.8); add("outbox", 1, 9.2, 1, 0.8);
+  desks.push({who: "secretary", x: 2, y: 6.6, s: "desk_b", seat: [3, 6.05], facing: "sw", chair: "chair_front_teal", decor: ["deco_succulent"]});
+  // research corner and lounge
+  add("board_analytics", 0.4, 12, 2.4, 0.1); add("cabinet", 4.1, 13.9, 0.8, 0.6); add("plant_small", 0.2, 15.2, 0.5, 0.5); add("lamp_floor", 4.1, 15.1, 0.6, 0.6, {lamp: true});
+  add("aquarium_0", 15.2, 11.2, 1.6, 0.6, {aquarium: true}); add("armchair", 18.2, 11.1, 1, 1); add("rug", 14.9, 12.8, 3, 2, {layer: "floor"});
+  add("sofa_mustard", 15, 12.9, 2, 1); add("coffee_table", 15.4, 14.5, 1.2, 0.8); add("foosball", 11, 14, 2, 1); add("plant_big", 19, 15, 1, 1);
+  add("lamp_floor", 19.1, 12.4, 0.6, 0.6, {lamp: true}); add("cat_bed", 14, 14.4, 0.8, 0.8, {layer: "floor"});
+  add("bookshelf", 6.2, 14.8, 1.6, 0.45); add("vending", 8.6, 14.6, 1, 0.8);
+  for (const [x, y] of [[5.2, 4.6], [14.6, 4.6], [14.6, 9.4]]) add("plant_small", x, y, 0.5, 0.5);
+  // open space: back-to-back desk pairs, filled department by department
+  const team = L.agents.filter(a => !["secretary", "general_manager"].includes(a.name)).sort((a, b) => (a.department + a.name).localeCompare(b.department + b.name));
+  const slots = [];
+  for (const cx of [6, 8, 10, 12]) for (const pair of [5, 9]) {
+    slots.push({x: cx, y: pair + 1, s: "desk_b", seat: [cx + 1, pair + 0.45], facing: "sw", rows: [pair, pair + 1]});
+    slots.push({x: cx, y: pair + 2, s: "desk_a", seat: [cx + 1, pair + 3.55], facing: "ne", screen: true, rows: [pair + 2, pair + 3]});
+  }
+  const rooms = [{id: "gm", name: "General manager", x: 0, y: 0, w: 5, h: 4}, {id: "meet", name: "Meeting room", x: 5, y: 0, w: 6, h: 4},
+    {id: "kitchen", name: "Kitchen", x: 11, y: 0, w: 5, h: 4}, {id: "server", name: "Server room", x: 16, y: 0, w: 4, h: 4},
+    {id: "lobby", name: "Reception", x: 0, y: 4, w: 5, h: 7}, {id: "research", name: "Research corner", x: 0, y: 11, w: 5, h: 5},
+    {id: "lounge", name: "Lounge", x: 14, y: 11, w: 6, h: 5}];
+  team.forEach((a, i) => {
+    const sl = slots[i]; if (!sl) return;
+    const tag = PRESET[a.department] ? "" : "_teal";
+    desks.push({who: a.name, ...sl, chair: (sl.facing === "sw" ? "chair_front" : "chair_back") + (["", "_coral", "_mustard", "_teal"][hash(a.department) % 4] || tag), decor: [DECOR[(i * 3) % DECOR.length]]});
+    area(sl.x, sl.rows[0], sl.x + 1, sl.rows[1], "floor_carpet_" + (CARPET[a.department] || "general"));
+    let rm = rooms.find(r => r.dept === a.department);
+    if (!rm) rooms.push(rm = {id: "d:" + a.department, name: a.department, dept: a.department, x: sl.x, y: sl.rows[0], w: 2, h: 2});
+    const x1 = Math.max(rm.x + rm.w, sl.x + 2), y1 = Math.max(rm.y + rm.h, sl.rows[1] + 1);
+    rm.x = Math.min(rm.x, sl.x); rm.y = Math.min(rm.y, sl.rows[0]); rm.w = x1 - rm.x; rm.h = y1 - rm.y;
+  });
+  const seats = {}; for (const d of desks) seats[d.who] = d;
+  layout = {tiles, walls, glass, items, desks, rooms, seats, W: FW, H: FD, sig: L.agents.map(a => a.name + a.department).join(), shell: null};
+}
+
 function fit() {
   const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
-  cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
   if (!layout) return;
-  const w = (layout.W + layout.H) * TW / 2, h = (layout.W + layout.H) * TH / 2 + 60;
-  view.z = Math.min(r.width / w, r.height / h) * 0.95;
-  view.x = r.width / 2 - (layout.W - layout.H) * TW / 4 * view.z; view.y = 40 * view.z + (r.height - h * view.z) / 2;
+  const w = (FW + FD) * TW / 2, h = (FW + FD) * TH / 2 + 80;
+  view.z = Math.max(1, Math.round(Math.min(r.width / w, r.height / h) * 1.15 * 4) / 4);  // quarter steps keep pixels even
+  view.x = Math.round(r.width / 2 - (FW - FD) * TW / 4 * view.z); view.y = Math.round((r.height - (FW + FD) * TH / 2 * view.z) / 2 + 40 * view.z);
 }
-function poly(pts, fill, stroke) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); } }
-function box(x, y, w, d, hgt, top, side, z0 = 0) {
-  const z = z0 + hgt;
-  poly([iso(x, y + d, z0), iso(x + w, y + d, z0), iso(x + w, y + d, z), iso(x, y + d, z)], side);
-  poly([iso(x + w, y, z0), iso(x + w, y + d, z0), iso(x + w, y + d, z), iso(x + w, y, z)], shade(side, -22));
-  poly([iso(x, y, z), iso(x + w, y, z), iso(x + w, y + d, z), iso(x, y + d, z)], top);
+
+// ---- who is where, doing what --------------------------------------------------------------------
+const ST = {work: "#38BDF8", wait: "#F59E0B", error: "#EF4444", done: "#22C55E", unknown: "#94A3B8"};
+function statusOf(a, W) {
+  if (Date.now() - lastOk > 10000) return "unknown";
+  if (L.approvals.some(p => p.agent === a.name)) return "wait";
+  if (W[a.name]) return "work";
+  const last = L.steps.find(s => s.agent === a.name && ["end", "tool"].includes(s.kind));
+  if (last && now() - last.ts < 30) {
+    if (last.kind === "end") return last.detail === "ok" ? "done" : "error";
+    if (/→ error/.test(last.detail || "")) return "error";
+  }
+  return "idle";
 }
-function shade(hex, amt) { const n = parseInt(hex.slice(1, 7), 16); const f = (v) => Math.max(0, Math.min(255, v + amt)); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
-const flat = (x, y, w, d, fill, z = 0) => poly([iso(x, y, z), iso(x + w, y, z), iso(x + w, y + d, z), iso(x, y + d, z)], fill);
-function wallX(x0, x1, y, z0, z1, fill, stroke) { poly([iso(x0, y, z0), iso(x1, y, z0), iso(x1, y, z1), iso(x0, y, z1)], fill, stroke); }
-function wallY(x, y0, y1, z0, z1, fill, stroke) { poly([iso(x, y0, z0), iso(x, y1, z0), iso(x, y1, z1), iso(x, y0, z1)], fill, stroke); }
-const BREAK_SPOTS = [[23.4, 3.2], [25.8, 3.3], [24.5, 2.3], [24.6, 4.8], [22.3, 1.3], [23.2, 1.3], [26.6, 4.6]];
-function onBreak(name, W) {  // idle agents take a short coffee break now and then, like people do
-  if (W[name] || name === "secretary") return false;
+const BREAKS = [[11.6, 1.4, "ne"], [12.6, 1.5, "ne"], [14.5, 1.4, "ne"], [15.5, 1.3, "ne"], [15.5, 13.4, "sw"], [16.5, 13.4, "sw"], [10.5, 14.5, "se"], [13.5, 14.5, "nw"]];
+function onBreak(name, W) {  // idle people take a short coffee break now and then
+  if (W[name] || ["secretary", "general_manager"].includes(name)) return false;
   return ((now() / 420 + (hash(name) % 97) / 97) % 1) < 0.09;
 }
-function seatOf(name, meeting, W = {}) {
-  if (meeting && meeting.attendees.includes(name)) {
-    const k = meeting.attendees.indexOf(name), n = meeting.attendees.length, a = (k / n) * Math.PI * 2;
-    const ring = n > 8 && k % 2 ? 1.3 : 1;  // big meetings stand in two rings
-    return [17 + Math.cos(a) * 2.5 * ring, 3 + Math.sin(a) * 1.7 * ring];
+function target(a, meeting, W) {  // [x, y, facing, seated]
+  if (meeting && meeting.attendees.includes(a.name)) {
+    const k = meeting.attendees.indexOf(a.name), n = meeting.attendees.length, ang = k / n * Math.PI * 2;
+    return [7.2 + Math.cos(ang) * 2.1, 2 + Math.sin(ang) * 1.5, Math.sin(ang) > 0 ? "nw" : "se", false];
   }
-  if (onBreak(name, W)) return BREAK_SPOTS[hash(name) % BREAK_SPOTS.length];
-  return layout.seats[name] || [3, 4];
+  if (onBreak(a.name, W)) { const b = BREAKS[hash(a.name) % BREAKS.length]; return [b[0], b[1], b[2], false]; }
+  const d = layout.seats[a.name];
+  return d ? [d.seat[0], d.seat[1], d.facing, true] : [2.5, 8, "se", false];
 }
-function laptop(x, y, on, z) {
-  flat(x, y, 0.62, 0.32, "#9CA3AF", z + 0.3);
-  wallX(x, x + 0.62, y + 0.34, z + 0.3, z + 6.5, "#D4D8DE", "#9CA3AF");
-  const [lx, ly] = iso(x + 0.31, y + 0.34, z + 3.4); ctx.beginPath(); ctx.arc(lx, ly, 1.6 * view.z, 0, 7); ctx.fillStyle = on ? "#22D3EE" : "#F8FAFC"; ctx.fill();
+function animFor(st, seated, walking, onBreakNow) {
+  if (walking) return "walk";
+  if (onBreakNow) return "coffee";
+  if (!seated) return st === "wait" ? "hand" : "idle";
+  return {work: "type", wait: "hand", error: "error", done: "joy", unknown: "sit"}[st] || "sit";
 }
-function sign(x0, x1, y, z, h, text, accent, onY) {  // a plaque painted on a wall, text follows the wall
-  if (onY) wallY(y, x0, x1, z, z + h, "#FFFDF8", "#CFC4B2"); else wallX(x0, x1, y, z, z + h, "#FFFDF8", "#CFC4B2");
-  if (accent) { if (onY) wallY(y, x0, x0 + 0.18, z, z + h, accent); else wallX(x0, x0 + 0.18, y, z, z + h, accent); }
-  const [cx, cy] = onY ? iso(y, (x0 + x1) / 2, z + h / 2) : iso((x0 + x1) / 2, y, z + h / 2);
-  ctx.save(); ctx.translate(cx, cy); ctx.transform(1, onY ? -0.5 : 0.5, 0, 1, 0, 0);
-  ctx.font = `700 ${Math.max(8, h * 0.95 * view.z)}px system-ui`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#292524"; ctx.fillText(text, 0, 0); ctx.restore();
-}
+const SCREEN = {work: "screen_code", wait: "screen_wait", error: "screen_error", done: "screen_done", unknown: "screen_idle", idle: "screen_idle"};
 
-// ---- furniture: each item is drawn in depth order with the people ------------------------------
-const WOOD = "#C08A5A", WOOD_S = "#9A6B42";
-function desk(x, y, on) {
-  box(x, y, 1.3, 0.6, 9, WOOD, WOOD_S);
-  laptop(x + 0.33, y + 0.04, on, 9);
-  box(x + 1.05, y + 0.3, 0.12, 0.12, 2, "#F4F4F5", "#D4D4D8", 9);                       // mug
+// ---- the frame ----------------------------------------------------------------------------------
+function drawShell() {  // floor, walls and wall decor never move: drawn each frame straight from the atlas
+  for (let y = 0; y < FD; y++) for (let x = 0; x < FW; x++) spr(layout.tiles[y][x], x, y);
+  for (const it of layout.items.filter(i => i.layer === "floor")) spr(it.s, it.x, it.y);
+  for (const w of layout.walls) spr(w.s, w.x, w.y);
+  for (const it of layout.items.filter(i => i.layer === "wall")) spr(it.s, it.x, it.y);
 }
-function chair(x, y, c = "#3B4A63") { box(x, y, 0.5, 0.5, 5, c, shade(c, -10)); box(x, y, 0.5, 0.1, 8, c, shade(c, -16), 5); }
-function plant(x, y, big) {
-  box(x, y, 0.36, 0.36, big ? 7 : 5, "#5B5F66", "#7A7F87");
-  const [px, py] = iso(x + 0.18, y + 0.18, big ? 16 : 11), r = (big ? 9 : 6) * view.z;
-  for (const [dx, dy, c] of [[-0.6, 0.2, "#2F7D4A"], [0.6, 0.1, "#3C9A5C"], [0, -0.6, "#4FB36E"], [0, 0.3, "#3C9A5C"]]) {
-    ctx.beginPath(); ctx.arc(px + dx * r, py + dy * r, r * 0.75, 0, 7); ctx.fillStyle = c; ctx.fill();
-  }
+function slab() {  // the storey sits on a concrete slab with a glass band below, the rest of the tower
+  const P = (pts, c) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
+  P([iso(0, FD), iso(FW, FD), iso(FW, FD, -10), iso(0, FD, -10)], "#8C7F73");
+  P([iso(FW, 0), iso(FW, FD), iso(FW, FD, -10), iso(FW, 0, -10)], "#6F645B");
+  P([iso(0, FD, -10), iso(FW, FD, -10), iso(FW, FD, -70), iso(0, FD, -70)], "#6E9CB8");
+  P([iso(FW, 0, -10), iso(FW, FD, -10), iso(FW, FD, -70), iso(FW, 0, -70)], "#557F99");
+  ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 1; ctx.beginPath();
+  for (let i = 1; i < FW; i++) { ctx.moveTo(...iso(i, FD, -10)); ctx.lineTo(...iso(i, FD, -70)); }
+  for (let i = 1; i < FD; i++) { ctx.moveTo(...iso(FW, i, -10)); ctx.lineTo(...iso(FW, i, -70)); }
+  ctx.stroke();
 }
-function shelf(x, y, w) {
-  box(x, y, w, 0.35, 26, "#8B5E3C", "#7A5234");
-  const BOOKS = ["#C2410C", "#1D4ED8", "#15803D", "#A16207", "#7C2D12", "#0E7490"];
-  for (let row = 0; row < 3; row++) for (let i = 0; i < w * 5; i++) {
-    const bx = x + 0.06 + i * 0.19, z = 3 + row * 8;
-    if (bx + 0.14 > x + w) break;
-    poly([iso(bx, y + 0.35, z), iso(bx + 0.14, y + 0.35, z), iso(bx + 0.14, y + 0.35, z + 5 + (i * 7 + row) % 3), iso(bx, y + 0.35, z + 5 + (i * 7 + row) % 3)], BOOKS[(i * 5 + row * 3 + Math.round(x)) % 6]);
-  }
+function kanbanNotes() {  // the meeting-room board shows the real tasks: running / needs you / done
+  const cols = [[], [], []];
+  for (const tk of L.tasks.slice(0, 18)) cols[tk.status === "running" ? 0 : tk.status === "done" ? 2 : 1].push(tk);
+  spr("kanban", 5.4, 0);
+  const C = ["#9EC5FF", "#FFD36B", "#8EE3A8"];
+  cols.forEach((c, i) => c.slice(0, 4).forEach((tk, k) => {
+    const [px, py] = iso(5.75 + i * 0.85, 0, 46 - k * 7); ctx.fillStyle = C[i]; ctx.fillRect(Math.round(px), Math.round(py), Math.round(7 * view.z), Math.round(5 * view.z));
+  }));
 }
-function sofa(x, y) {
-  const c = "#4F6D9A";
-  box(x, y, 2.2, 0.8, 5, shade(c, 18), c); box(x, y, 2.2, 0.25, 11, c, shade(c, -8), 0);
-  box(x - 0.05, y, 0.25, 0.8, 8, c, shade(c, -8)); box(x + 2, y, 0.25, 0.8, 8, c, shade(c, -8));
-}
-function furniture(add, W, t) {
-  const sit = (name) => W[name];
-  // lobby: reception, waiting corner, water cooler
-  add(0.4 + 3.6 + 4.2, () => flat(0.4, 3.6, 2.8, 1.8, "#B8C4D6"));
-  add(2.4 + 3.3, () => { box(2.4, 2.6, 2.4, 0.7, 10, "#EFEAE2", "#2F3B52"); laptop(3.3, 2.62, sit("secretary"), 10); });
-  add(3.3 + 1.6, () => chair(3.25, 1.6, "#2F3B52"));
-  add(1.1 + 4.1, () => box(1.1, 3.9, 1, 0.5, 4, "#D6CFC2", "#B3AA9A"));
-  add(0.5 + 5.4, () => sofa(0.5, 4.75));
-  add(6 + 0.8, () => plant(6.2, 0.4, true)); add(0.4 + 0.5, () => plant(0.3, 0.5, true));
-  add(6 + 4.9, () => { box(5.9, 4.7, 0.45, 0.45, 12, "#E5E7EB", "#CBD5E1"); box(5.97, 4.77, 0.3, 0.3, 6, "#93C5FD", "#60A5FA", 12); });
-  // general manager
-  add(8.3 + 1.4, () => flat(8.2, 1.3, 3.8, 2.8, "#7A4E3A"));
-  add(7.5 + 0.4, () => shelf(7.5, 0.05, 1.8)); add(11 + 0.4, () => shelf(11, 0.05, 1.5));
-  add(9.85 + 1.5, () => chair(9.85, 1.3, "#1F2937"));
-  add(9 + 2.4 + 1.5, () => { box(9, 2.4, 2.2, 0.9, 10, "#6B4429", "#55351F"); laptop(9.8, 2.45, sit("general_manager"), 10); });
-  add(9.3 + 3.9, () => chair(9.3, 3.7, "#7C5A3A")); add(10.5 + 3.9, () => chair(10.5, 3.7, "#7C5A3A"));
-  add(12.4 + 5.3, () => plant(12.4, 5.2, true));
-  // meeting room
-  for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, cx = 17 + Math.cos(a) * 2.5 - 0.25, cy = 3 + Math.sin(a) * 1.7 - 0.25; add(cx + cy + 0.2, () => chair(cx, cy, "#475569")); }
-  add(15.4 + 2.2 + 2.6, () => box(15.4, 2.2, 3.2, 1.6, 10, "#F1EDE6", "#BFB6A6"));
-  add(13.4 + 5.4, () => plant(13.4, 5.2, true)); add(20.2 + 5.4, () => plant(20.2, 5.2, true));
-  // lobby extras: printer, fire extinguisher, door mat
-  add(5.2 + 0.9, () => { box(5.2, 0.3, 0.8, 0.6, 9, "#E5E7EB", "#9CA3AF"); flat(5.35, 0.4, 0.5, 0.3, "#FFFFFF", 9.3); });
-  add(0.3 + 5.5, () => box(0.12, 5.3, 0.22, 0.22, 7, "#DC2626", "#B91C1C", 4));
-  add(3 + 5.6, () => flat(2.9, 5.35, 1.6, 0.55, "#57534E", 0.1));
-  // break room: counter with coffee machine and sink, fridge, table
-  add(21.6 + 0.8, () => { box(21.6, 0.1, 4.2, 0.7, 10, "#E7E5E4", "#78716C"); box(21.9, 0.18, 0.55, 0.45, 9, "#1C1917", "#292524", 10);
-    const [cx, cy] = iso(22.15, 0.63, 15); ctx.beginPath(); ctx.arc(cx, cy, 1.5 * view.z, 0, 7); ctx.fillStyle = (t * 2 | 0) % 2 ? "#EF4444" : "#7F1D1D"; ctx.fill();
-    flat(23.6, 0.2, 0.9, 0.45, "#A8A29E", 10.2); });
-  add(26.1 + 0.9, () => box(26.1, 0.1, 0.9, 0.8, 32, "#F5F5F4", "#D6D3D1"));
-  for (const [cx, cy] of [[23.3, 2.75], [25.6, 2.75], [23.3, 4.35], [25.6, 4.35]]) add(cx + cy + 0.2, () => chair(cx, cy, "#A16207"));
-  add(23.9 + 3.6 + 1.4, () => box(23.9, 2.9, 1.5, 1.4, 9, "#FAFAF9", "#D6D3D1"));
-  add(27.3 + 5.5, () => plant(27.3, 5.3, true));
-  // server room: racks whose lights blink faster while agents work
-  const srv = layout.rooms.find(r => r.id === "server"), busy = Object.keys(W).length;
-  if (srv) for (let i = 0; i < 4; i++) for (const ry of [0.4, 2.6]) {
-    const rx = srv.x + 0.8 + i * 1.5, y0 = srv.y + ry;
-    add(rx + y0 + 1.2, () => { box(rx, y0, 1, 0.8, 30, "#374151", "#1F2937");
-      for (let row = 0; row < 5; row++) for (let j = 0; j < 4; j++) {
-        const on = (hash(`${i}${ry}${row}${j}`) + Math.floor(t * (busy ? 6 : 1.5))) % 3 !== 0;
-        const [lx, ly] = iso(rx + 0.15 + j * 0.2, y0 + 0.8, 4 + row * 5); ctx.fillStyle = on ? (j % 3 ? "#4ADE80" : "#FBBF24") : "#14532D"; ctx.fillRect(lx - 1, ly - 1, 2.2 * view.z + 0.5, 2.2 * view.z + 0.5);
-      } });
-  }
-  if (srv) add(srv.x + srv.w - 1 + srv.y + 4.6, () => box(srv.x + srv.w - 1.3, srv.y + 3.9, 0.9, 0.7, 18, "#CBD5E1", "#94A3B8"));
-  // departments: a desk and chair per person, a shelf and plants per room
-  for (const rm of layout.rooms.filter(r => r.dept)) {
-    add(rm.x + 0.4 + rm.y + 0.4, () => shelf(rm.x + 0.3, rm.y + 0.05, 1.1));
-    add(rm.x + rm.w - 0.5 + rm.y + 0.6, () => plant(rm.x + rm.w - 0.6, rm.y + 0.3, true));
-    add(rm.x + rm.w - 0.5 + rm.y + rm.h - 0.3, () => plant(rm.x + rm.w - 0.6, rm.y + rm.h - 0.6, false));
-  }
-  for (const a of L.agents) {
-    const s = layout.seats[a.name]; if (!s || ["secretary", "general_manager"].includes(a.name)) continue;
-    add(s[0] + s[1] - 0.5, () => chair(s[0] - 0.25, s[1] - 0.45));
-    add(s[0] + s[1] + 0.9, () => desk(s[0] - 0.65, s[1] + 0.3, sit(a.name)));
-  }
-}
-
-// ---- people: small full-body characters, same look as their avatar ------------------------------
-const PANTS = ["#2F3B52", "#3B3B45", "#4B5563", "#1F2937", "#5B4636"];
-function person(a, x, y0, s, walk, typing, t, seated) {
-  const y = seated ? y0 + s * 0.2 : y0;
-  const h = hash(a.name), skin = SKIN[h % 5], hair = HAIR[(h >> 3) % 6], shirt = deptColor(a.department), st = (h >> 6) % 4;
-  const sw = walk ? Math.sin(t * 11) * s * 0.07 : 0, rr = (X, Y, w, hh, r, c) => { ctx.beginPath(); ctx.roundRect(X, Y, w, hh, r); ctx.fillStyle = c; ctx.fill(); };
-  if (!seated) { ctx.beginPath(); ctx.ellipse(x, y, s * 0.24, s * 0.08, 0, 0, 7); ctx.fillStyle = "rgba(40,30,20,.22)"; ctx.fill(); }
-  if (!seated) {
-  rr(x - s * 0.13, y - s * 0.4 - sw, s * 0.11, s * 0.4, s * 0.04, PANTS[(h >> 5) % 5]);
-  rr(x + s * 0.02, y - s * 0.4 + sw, s * 0.11, s * 0.4, s * 0.04, PANTS[(h >> 5) % 5]);
-  rr(x - s * 0.15, y - s * 0.05 - sw, s * 0.14, s * 0.06, s * 0.03, "#1F2937"); rr(x + s * 0.01, y - s * 0.05 + sw, s * 0.14, s * 0.06, s * 0.03, "#1F2937"); }
-  const ty = typing ? Math.sin(t * 14) * s * 0.025 : 0;
-  if (seated) {  // forearms on the desk, hands tapping the keyboard while working
-    rr(x - s * 0.2, y - s * 0.74, s * 0.4, s * 0.38, s * 0.1, shirt);
-    rr(x - s * 0.27, y - s * 0.68, s * 0.1, s * 0.24, s * 0.05, shade(shirt, -25)); rr(x + s * 0.17, y - s * 0.68, s * 0.1, s * 0.24, s * 0.05, shade(shirt, -25));
-    const k1 = typing ? Math.max(0, Math.sin(t * 16)) * s * 0.04 : 0, k2 = typing ? Math.max(0, Math.sin(t * 16 + 2)) * s * 0.04 : 0;
-    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(x - s * 0.14, y - s * 0.44 - k1, s * 0.055, 0, 7); ctx.arc(x + s * 0.14, y - s * 0.44 - k2, s * 0.055, 0, 7); ctx.fill();
-  } else {
-  rr(x - s * 0.27, y - s * 0.7 + ty, s * 0.1, s * 0.3, s * 0.05, shade(shirt, -25)); rr(x + s * 0.17, y - s * 0.7 - ty, s * 0.1, s * 0.3, s * 0.05, shade(shirt, -25));
-  rr(x - s * 0.2, y - s * 0.74, s * 0.4, s * 0.38, s * 0.1, shirt); }
-  rr(x - s * 0.05, y - s * 0.74, s * 0.1, s * 0.07, s * 0.02, skin);
-  const hy = y - s * 0.9 + (seated && !typing ? Math.sin(t * 1.3 + (h % 7)) * s * 0.01 : 0), hr = s * 0.18;
-  if (st === 1) rr(x - hr * 1.1, hy - hr * 0.2, hr * 2.2, hr * 1.5, hr * 0.5, hair);       // long hair behind the head
-  ctx.beginPath(); ctx.arc(x, hy, hr, 0, 7); ctx.fillStyle = skin; ctx.fill();
-  ctx.beginPath(); ctx.fillStyle = hair;
-  if (st === 2) { ctx.arc(x, hy - hr * 1.05, hr * 0.5, 0, 7); ctx.fill(); ctx.beginPath(); }  // bun
-  ctx.arc(x, hy - hr * 0.1, hr * 1.04, Math.PI * (st === 3 ? 1.1 : 1.0), Math.PI * (st === 3 ? 1.9 : 2.0)); ctx.fill();
-  ctx.fillStyle = "#2b2a33"; ctx.beginPath(); ctx.arc(x - hr * 0.38, hy + hr * 0.15, hr * 0.12, 0, 7); ctx.arc(x + hr * 0.38, hy + hr * 0.15, hr * 0.12, 0, 7); ctx.fill();
-  if (typing && seated) { const g = ctx.createRadialGradient(x, hy, 0, x, hy, hr * 1.6); g.addColorStop(0, `rgba(103,232,249,${0.18 + Math.sin(t * 9) * 0.05})`); g.addColorStop(1, "rgba(103,232,249,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, hy, hr * 1.6, 0, 7); ctx.fill(); }
-  if ((h >> 9) % 3 === 0) { ctx.strokeStyle = "#2b2a33"; ctx.lineWidth = Math.max(1, s * 0.02); ctx.beginPath(); ctx.arc(x - hr * 0.38, hy + hr * 0.15, hr * 0.28, 0, 7); ctx.moveTo(x + hr * 0.66, hy + hr * 0.15); ctx.arc(x + hr * 0.38, hy + hr * 0.15, hr * 0.28, 0, 7); ctx.stroke(); ctx.lineWidth = 1; }
-}
-
+let lastT = performance.now();
 function draw() {
-  if (!layout) return requestAnimationFrame(draw);
-  const r = cv.getBoundingClientRect(), hour = new Date().getHours(), night = hour < 7 || hour >= 20;
-  ctx.clearRect(0, 0, r.width, r.height);
-  ctx.fillStyle = "#0E1628"; ctx.fillRect(0, 0, r.width, r.height);
-  const W = working(), meeting = liveMeeting(), t = REDUCE.matches ? 0 : performance.now() / 1000;
-  // floors: corridor first, then each room
-  const B = [iso(0, 0), iso(layout.W, 0), iso(layout.W, layout.H), iso(0, layout.H)];
-  poly(B.map(([x, y]) => [x, y + 10 * view.z]), "#070B14");                                   // building shadow
-  flat(0, 0, layout.W, layout.H, "#D2C9B9");
-  const FLOOR = {lobby: ["#DCD5C9", "#C9C1B2", "tile"], gm: ["#A87B52", "#936942", "plank"], meet: ["#9FB5AA", "#93A99E", "carpet"], kitchen: ["#E6DFD3", "#D3CABB", "tile"], server: ["#A3ACB7", "#929BA6", "tile"]};
-  for (const rm of layout.rooms) {
-    const [base, ln, kind] = FLOOR[rm.id] || ["#CDA77E", "#BC966D", "plank"];
-    flat(rm.x, rm.y, rm.w, rm.h, base);
-    ctx.strokeStyle = ln; ctx.beginPath();
-    if (kind === "plank") for (let i = 0.45; i < rm.h; i += 0.45) { ctx.moveTo(...iso(rm.x, rm.y + i)); ctx.lineTo(...iso(rm.x + rm.w, rm.y + i)); }
-    if (kind === "tile") { for (let i = 1; i < rm.w; i++) { ctx.moveTo(...iso(rm.x + i, rm.y)); ctx.lineTo(...iso(rm.x + i, rm.y + rm.h)); } for (let i = 1; i < rm.h; i++) { ctx.moveTo(...iso(rm.x, rm.y + i)); ctx.lineTo(...iso(rm.x + rm.w, rm.y + i)); } }
-    ctx.stroke();
+  if (!layout || !SHEETS.chars) return requestAnimationFrame(draw);
+  const r = cv.getBoundingClientRect(), hour = new Date().getHours(), night = hour < 7 || hour >= 20, dusk = hour === 19 || hour === 7;
+  const tNow = performance.now(), dt = Math.min(0.1, (tNow - lastT) / 1000); lastT = tNow;
+  const t = REDUCE.matches ? 0 : tNow / 1000;
+  ctx.imageSmoothingEnabled = false;
+  const g = ctx.createLinearGradient(0, 0, 0, r.height);
+  g.addColorStop(0, night ? "#141a33" : dusk ? "#f2a679" : "#9cc7e6"); g.addColorStop(1, night ? "#2a2440" : dusk ? "#5d4a72" : "#e9dcc8");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, r.width, r.height);
+  slab(); drawShell(); kanbanNotes();
+  const W = working(), meeting = liveMeeting(), items = [];
+  const put = (d, f) => items.push({d, f});
+  for (const it of layout.items) {
+    if (it.layer) continue;
+    const s = it.server ? `server_${(Math.floor(t * (Object.keys(W).length ? 3 : 1)) + Math.round(it.x)) % 2}` : it.aquarium ? `aquarium_${Math.floor(t * 1.5) % 2}` : it.s;
+    put(it.x + it.w / 2 + it.y + it.d / 2, () => spr(s, it.x, it.y));
   }
-  // walls: tall outer walls with windows, low glass partitions inside
-  const sky = night ? "#1B2747" : "#A9D3F0", FULL = 40;
-  for (const rm of layout.rooms) {
-    if (rm.y === 0) {
-      wallX(rm.x, rm.x + rm.w, 0, 0, FULL, "#EFE9DE", "#D9CFBF");
-      if (rm.id !== "lobby") for (let i = rm.x + 1.1; i + 1.2 < rm.x + rm.w - 0.4; i += 2.3) { if (rm.id === "meet" && i > 14 && i < 18.5) continue; wallX(i, i + 1.3, 0, 10, 27, sky, "#B9AE9C"); wallX(i + 0.63, i + 0.67, 0, 10, 27, "#B9AE9C"); }
-    } else wallX(rm.x, rm.x + rm.w, rm.y, 0, 13, "rgba(200,225,240,.35)", "#9FB3C3");
-    if (rm.x === 0) {
-      wallY(0, rm.y, rm.y + rm.h, 0, FULL, "#E2DACB", "#CFC4B2");
-      if (rm.y > 0) for (let i = rm.y + 1; i + 1.3 < rm.y + rm.h; i += 2.4) wallY(0, i, i + 1.3, 10, 27, sky, "#B9AE9C");
-    } else wallY(rm.x, rm.y, rm.y + rm.h, 0, 13, "rgba(200,225,240,.35)", "#9FB3C3");
+  for (const gl of layout.glass) put(gl.axis === "x" ? gl.x + 0.5 + gl.y : gl.x + gl.y + 0.5, () => spr(gl.s, gl.x, gl.y));
+  const owner = {}; for (const a of L.agents) owner[a.name] = a;
+  for (const d of layout.desks) {
+    const dw = d.s === "desk_director" ? 2.4 : 2, dd = d.s === "desk_director" ? 1.2 : 1, dz = d.x + dw / 2 + d.y + dd / 2;
+    put(dz, () => {
+      spr(d.s, d.x, d.y);
+      const a = owner[d.who];
+      if (d.screen && a) { const sc = SCREEN[a._st || "idle"], n = sc === "screen_code" ? 3 : sc === "screen_done" ? 1 : 2; spr(`${sc}_${Math.floor(t * 2) % n}`, d.x, d.y, 0, false, frameOf(d.s)[1].anchor); }
+      for (const deco of d.decor) { const [px, py] = d.s === "desk_b" ? [d.x + 1.65, d.y + 0.35] : [d.x + 0.35, d.y + 0.45]; spr(deco, px, py, 13); }
+    });
+    if (d.chair) put(d.seat[0] + d.seat[1] + (d.facing === "ne" ? 0.06 : -0.06), () => spr(d.chair, d.seat[0] - 0.5, d.seat[1] - 0.5));
   }
-  for (const rm of layout.rooms) {  // name plaques: on the partition for departments, high on the wall for the top rooms
-    if (rm.y > 0) sign(rm.x + 1.6, rm.x + rm.w - 1.6, rm.y, 14, 9, rm.name, rm.dept ? deptColor(rm.dept) : "#64748B");
-    else if (rm.id === "lobby") sign(1.2, 4.6, 0, 28, 8, "Reception", "#64748B", true);
-    else if (rm.id === "meet") sign(18.3, 20.6, 0, 30, 7, rm.name, "#64748B");
-    else sign(rm.x + 1.4, rm.x + rm.w - 1.4, 0, 30, 7, rm.name, "#64748B");
-  }
-  { const [cx, cy] = iso(0, 5.2, 30), cr = 7 * view.z, d = new Date();                  // wall clock with the real time
-    ctx.beginPath(); ctx.ellipse(cx, cy, cr * 0.75, cr, 0, 0, 7); ctx.fillStyle = "#FFFDF8"; ctx.fill(); ctx.strokeStyle = "#57534E"; ctx.lineWidth = 1.5; ctx.stroke();
-    for (const [ang, len] of [[(d.getHours() % 12 + d.getMinutes() / 60) / 12, 0.5], [d.getMinutes() / 60, 0.8]]) { const A = ang * Math.PI * 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.sin(A) * cr * 0.75 * len, cy - Math.cos(A) * cr * len); ctx.stroke(); }
-    ctx.lineWidth = 1; }
-  wallX(14.4, 17.8, 0, 11, 29, "#FAFAF9", "#A8A29E");                                         // whiteboard
-  ctx.strokeStyle = "#2563EB"; ctx.beginPath(); ctx.moveTo(...iso(14.8, 0, 24)); ctx.lineTo(...iso(16.2, 0, 24)); ctx.moveTo(...iso(14.8, 0, 20)); ctx.lineTo(...iso(17, 0, 20)); ctx.stroke();
-  ctx.strokeStyle = "#16A34A"; ctx.beginPath(); ctx.moveTo(...iso(14.8, 0, 16)); ctx.lineTo(...iso(15.8, 0, 16)); ctx.stroke();
-  L.wall.forEach((p, i) => {                                                                   // welcome posters on the lobby wall
-    const [px, py] = iso(0.7 + i * 1.15, 0, 26), s = 20 * view.z, a = byName(p.name);
-    ctx.fillStyle = "#FFFDF8"; ctx.fillRect(px - s / 2, py - s, s, s * 1.25); ctx.strokeStyle = "#8B5E3C"; ctx.lineWidth = 2; ctx.strokeRect(px - s / 2, py - s, s, s * 1.25); ctx.lineWidth = 1;
-    if (a) ctx.drawImage(avatarImg(a), px - s * 0.4, py - s * 0.9, s * 0.8, s * 0.8);
-  });
-  // furniture and people, back to front
-  const items = []; const add = (d, f) => items.push({d, f});
-  furniture(add, W, t);
   for (const a of L.agents) {
-    const target = seatOf(a.name, meeting, W); pos[a.name] = pos[a.name] || target.slice();
-    const seated = !meeting?.attendees.includes(a.name) && !onBreak(a.name, W) && !!layout.seats[a.name];
-    const p = pos[a.name], dx = target[0] - p[0], dy = target[1] - p[1], dist = Math.hypot(dx, dy);
-    const step = Math.min(dist, 0.035); if (dist > 0.001) { p[0] += dx / dist * step; p[1] += dy / dist * step; }
-    add(p[0] + p[1] + 0.01, () => {
-      const [x, y] = iso(p[0], p[1]), s = 46 * view.z;
-      person(a, x, y, s, dist > 0.05, W[a.name] && dist < 0.05, t, seated && dist < 0.05);
-      a._xy = [x, y - s * 0.55, s * 0.9];
+    const st = statusOf(a, W); a._st = st;
+    const [tx, ty, facing, seated] = target(a, meeting, W);
+    const p = pos[a.name] ||= {x: tx, y: ty, f: facing, t: Math.random() * 10};
+    const dx = tx - p.x, dy = ty - p.y, dist = Math.hypot(dx, dy), walking = dist > 0.05;
+    if (walking) { const stp = Math.min(dist, (REDUCE.matches ? 50 : 2.2) * dt); p.x += dx / dist * stp; p.y += dy / dist * stp;
+      const sx = dx - dy, sy = dx + dy; p.f = sy > 0 ? (sx > 0 ? "se" : "sw") : (sx > 0 ? "ne" : "nw"); } else p.f = facing;
+    const anim = animFor(st, seated && !walking, walking, !walking && onBreak(a.name, W));
+    const preset = a.name === "general_manager" ? "director" : a.name === "secretary" ? "general_1" : `${PRESET[a.department] || "general"}_${hash(a.name) % 3}`;
+    const back = p.f === "ne" || p.f === "nw", key = `${preset}/${back ? "back" : "front"}/${anim}`;
+    let frames = animFrames(key); if (!frames.length) frames = animFrames(`${preset}/${back ? "back" : "front"}/idle`);
+    p.t += dt * (FPS[anim] || 2);
+    const fr = frames[Math.floor(REDUCE.matches ? 0 : p.t) % Math.max(1, frames.length)];
+    put(p.x + p.y + 0.001, () => {
+      const [fx, fy] = iso(p.x, p.y);
+      if (!seated || walking) spr("shadow", p.x, p.y, 0, false, {x: 0.5, y: 0.5});
+      if (ST[st]) { ctx.strokeStyle = ST[st]; ctx.lineWidth = Math.max(1, view.z * 0.8); ctx.beginPath(); ctx.ellipse(fx, fy, 9 * view.z, 4.5 * view.z, 0, 0, 7); ctx.stroke(); }
+      if (fr) spr(fr, p.x, p.y, 0, p.f === "sw" || p.f === "ne", {x: 12 / 24, y: 34 / 36});
+      a._xy = [fx, fy - 17 * view.z, 34 * view.z]; a._top = fy - 36 * view.z;
     });
   }
   items.sort((u, v) => u.d - v.d).forEach(i => i.f());
-  if (night) { ctx.fillStyle = "rgba(15,25,60,.22)"; ctx.fillRect(0, 0, r.width, r.height); }
-  // overlays: delegations, names, speech bubbles
+  if (night || dusk) {  // dim the room, then light lamps and screens back up
+    ctx.fillStyle = night ? "rgba(16,18,48,.45)" : "rgba(60,30,60,.18)"; ctx.fillRect(0, 0, r.width, r.height);
+    ctx.globalCompositeOperation = "lighter";
+    const glow = (x, y, z, rad, c) => { const [gx, gy] = iso(x, y, z), R = rad * view.z, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, R); gr.addColorStop(0, c); gr.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gr; ctx.fillRect(gx - R, gy - R, R * 2, R * 2); };
+    for (const [x, y] of [[3, 3], [8, 2], [14, 2], [8, 7], [13, 7], [3, 9], [8, 12], [16, 12], [3, 13], [18, 6]]) glow(x, y, 50, 70, "rgba(255,190,120,.16)");
+    for (const it of layout.items) if (it.lamp) glow(it.x + 0.3, it.y + 0.3, 48, 60, "rgba(255,190,120,.3)"); else if (it.server) glow(it.x + 0.5, it.y + 1, 26, 26, "rgba(110,240,150,.25)");
+    for (const d of layout.desks) if (d.screen) glow(d.x + 1, d.y + 0.3, 22, 22, "rgba(150,180,255,.25)");
+    ctx.globalCompositeOperation = "source-over";
+  }
+  // overlays at screen resolution: delegations, status icons, name tags, department signs
   for (const e of edges(FRESH)) {
     const f = pos[e.from], to = pos[e.to]; if (!f || !to) continue;
-    const A = iso(f[0], f[1], 40), Bp = iso(to[0], to[1], 40), k = (t * 0.6 + e.ts) % 1;
-    ctx.strokeStyle = "#16A34A99"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...Bp); ctx.stroke(); ctx.setLineDash([]);
-    const x = A[0] + (Bp[0] - A[0]) * k, y = A[1] + (Bp[1] - A[1]) * k - Math.sin(k * Math.PI) * 18 * view.z;
-    ctx.fillStyle = "#FFFDF8"; ctx.strokeStyle = "#B45309"; ctx.fillRect(x - 7, y - 5, 14, 10); ctx.strokeRect(x - 7, y - 5, 14, 10);
-    ctx.beginPath(); ctx.moveTo(x - 7, y - 5); ctx.lineTo(x, y + 1); ctx.lineTo(x + 7, y - 5); ctx.stroke();
+    const A = iso(f.x, f.y, 44), B = iso(to.x, to.y, 44), k = (t * 0.6 + e.ts) % 1;
+    ctx.strokeStyle = "rgba(255,214,107,.55)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.stroke(); ctx.setLineDash([]);
+    const x = A[0] + (B[0] - A[0]) * k, y = A[1] + (B[1] - A[1]) * k - Math.sin(k * Math.PI) * 14 * view.z;
+    const fd = frameOf("item_doc"); if (fd) { const [img, fr2] = fd; ctx.drawImage(img, fr2.frame.x, fr2.frame.y, fr2.frame.w, fr2.frame.h, x - fr2.frame.w * view.z / 2, y - fr2.frame.h * view.z / 2, fr2.frame.w * view.z, fr2.frame.h * view.z); }
   }
-  ctx.textAlign = "center";
+  const ICON = {work: `icon_think_${Math.floor(t * 1.1) % 3}`, wait: "icon_alert", error: "icon_error", done: "icon_done", unknown: "icon_bulb"};
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
   for (const a of L.agents) {
     if (!a._xy) continue;
-    const [x, y, s] = a._xy, head = y - s * 0.55, show = W[a.name] || selected === a.name || hover === a.name;
-    if (selected === a.name) { ctx.strokeStyle = "#F8FAFC"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y + s * 0.6, s * 0.35, s * 0.12, 0, 0, 7); ctx.stroke(); ctx.lineWidth = 1; }
-    if (W[a.name]) {
-      const txt = (W[a.name].kind + ": " + (W[a.name].detail || "")).replace(/\s+/g, " ").slice(0, 38) + "…";
-      ctx.font = `500 ${Math.max(10, 11 * view.z)}px system-ui`;
-      const tw = ctx.measureText(txt).width + 16, bx = x - tw / 2, by = head - 34;
-      ctx.fillStyle = "#FFFDF8"; ctx.strokeStyle = "#CBBFA9"; ctx.beginPath(); ctx.roundRect(bx, by, tw, 20, 10); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x - 5, by + 20); ctx.lineTo(x, by + 26); ctx.lineTo(x + 5, by + 20); ctx.fill();
-      ctx.fillStyle = "#292524"; ctx.fillText(txt, x, by + 14);
-    } else if (show || (view.z > 0.9 && !meeting)) {
-      ctx.font = `600 ${Math.max(10, 11 * view.z)}px system-ui`;
-      const tw = ctx.measureText(a.title).width + 12;
-      ctx.fillStyle = "rgba(28,25,23,.78)"; ctx.beginPath(); ctx.roundRect(x - tw / 2, head - 22, tw, 17, 8); ctx.fill();
-      ctx.fillStyle = "#FAFAF9"; ctx.fillText(a.title, x, head - 10);
+    const [x] = a._xy, top = a._top, st = a._st, bob = REDUCE.matches ? 0 : Math.round(Math.sin(t * 3 + hash(a.name)) * 1.5);
+    if (ICON[st]) { const fi = frameOf(ICON[st]); if (fi) { const [img, f] = fi, k = Math.max(1.5, view.z); ctx.drawImage(img, f.frame.x, f.frame.y, f.frame.w, f.frame.h, Math.round(x + 4 * view.z), Math.round(top - f.frame.h * k + bob - (st === "wait" ? 4 : 0)), f.frame.w * k, f.frame.h * k); } }
+    const show = selected === a.name || hover === a.name || (view.z >= 1.75 && (st !== "idle" || view.z >= 2.5));  // names when close, busy people first
+    if (!show) continue;
+    ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    const name = a.title.length > 16 ? a.title.slice(0, 15) + "." : a.title, tw = ctx.measureText(name).width + 18, ty = top - 4;
+    ctx.fillStyle = selected === a.name ? "rgba(255,214,107,.95)" : "rgba(24,20,32,.86)"; ctx.beginPath(); ctx.roundRect(Math.round(x - tw / 2), Math.round(ty - 14), tw, 15, 4); ctx.fill();
+    ctx.fillStyle = ST[st] || "#7C7A8A"; ctx.beginPath(); ctx.arc(Math.round(x - tw / 2 + 8), Math.round(ty - 6.5), 3, 0, 7); ctx.fill();
+    ctx.fillStyle = selected === a.name ? "#1b1622" : "#F5F1E8"; ctx.fillText(name, Math.round(x + 5), Math.round(ty - 3));
+    if (W[a.name] && (selected === a.name || hover === a.name)) {
+      const txt = (W[a.name].detail || "").replace(/\s+/g, " ").slice(0, 44);
+      ctx.font = "500 11px system-ui"; const bw = ctx.measureText(txt).width + 14;
+      ctx.fillStyle = "#FFF8EC"; ctx.beginPath(); ctx.roundRect(Math.round(x - bw / 2), Math.round(ty - 36), bw, 18, 6); ctx.fill();
+      ctx.fillStyle = "#2a2230"; ctx.fillText(txt, Math.round(x), Math.round(ty - 23));
     }
+  }
+  if (view.z < 2.5) for (const rm of layout.rooms) {  // team signs from afar; up close the name tags take over
+    const [sx, sy] = iso(rm.x + rm.w / 2, rm.y + rm.h / 2, rm.dept ? 34 : 56);
+    ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace"; const tw = ctx.measureText(rm.name).width + 14;
+    ctx.fillStyle = "rgba(24,20,32,.72)"; ctx.beginPath(); ctx.roundRect(Math.round(sx - tw / 2), Math.round(sy - 12), tw, 15, 3); ctx.fill();
+    ctx.fillStyle = rm.dept ? deptColor(rm.dept) : "#E9E2D3"; ctx.fillRect(Math.round(sx - tw / 2), Math.round(sy - 12), 3, 15);
+    ctx.fillStyle = "#F5F1E8"; ctx.fillText(rm.name, Math.round(sx + 1), Math.round(sy - 1));
   }
   ctx.textAlign = "left";
   const b = $("#banner");
   if (meeting) { b.style.display = "block"; b.textContent = `Meeting · ${meeting.attendees.length === L.agents.length ? "everyone" : meeting.attendees.map(label).join(", ")} · ${meeting.text}`.slice(0, 140); } else b.style.display = "none";
-  if (REDUCE.matches) setTimeout(() => requestAnimationFrame(draw), 2000); else requestAnimationFrame(draw);  // still picture, refreshed with the data
+  if (REDUCE.matches) setTimeout(() => requestAnimationFrame(draw), 2000); else requestAnimationFrame(draw);
 }
+sheetsReady.then(() => { if (layout) fit(); });
+
 let hover = null;
 cv.addEventListener("mousemove", (e) => {
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
@@ -500,13 +498,12 @@ function openRoom(id) {
   const room = layout.rooms.find(r => r.id === id); if (!room) return;
   const ags = roomAgents(id), names = new Set(ags.map(a => a.name)), W = working();
   const rows = ags.map(a => { const w = W[a.name], wait = L.approvals.filter(p => p.agent === a.name).length;
-    const state = wait ? "waiting for approval" : w ? "working: " + (w.detail || "").slice(0, 70) : a.enabled === false ? "disabled" : "idle";
+    const state = Date.now() - lastOk > 10000 ? "unknown (no live data)" : wait ? "waiting for approval" : w ? "working: " + (w.detail || "").slice(0, 70) : a.enabled === false ? "disabled" : "idle";
     return `<div class="card"><div><b>${esc(a.title)}</b><br><span class="muted">${esc(state)}</span></div>${w && w.task_id ? `<button onclick="openTask(${w.task_id})">Open task</button>` : ""}</div>`; }).join("");
   const outs = L.steps.filter(s => s.kind === "output" && names.has(s.agent)).map(s => { let o = {}; try { o = JSON.parse(s.detail); } catch (e) {} return `<div class="card"><div><b>${esc(o.type || "output")}</b> ${esc(o.subject || o.path || "")}</div>${s.task_id ? `<button onclick="openTask(${s.task_id})">Open</button>` : ""}</div>`; }).join("");
   const ids = [...new Set(L.steps.filter(s => names.has(s.agent) && s.task_id).map(s => s.task_id))];
   const tasks = L.tasks.filter(x => ids.includes(x.id)).map(x => `<div class="card"><div>#${x.id} ${esc(x.text)}<br><span class="badge s-${esc(x.status)}">${esc(x.status.replace("_", " "))}</span></div><button onclick="openTask(${x.id})">Open</button></div>`).join("");
-  $("#taskBox").innerHTML = `<b>${esc(room.name)}</b>${rows ? `<h3>People</h3>${rows}` : ""}<h3>Recent tasks</h3>${tasks || '<div class="muted">No recent tasks here.</div>'}${outs ? `<h3>Outputs</h3>${outs}` : ""}<div class="row"><button onclick="closeTask()">Close</button></div>`;
-  $("#taskModal").style.display = "flex";
+  showDetail(`<b>${esc(room.name)}</b>${rows ? `<h3>People</h3>${rows}` : ""}<h3>Recent tasks</h3>${tasks || '<div class="muted">No recent tasks here.</div>'}${outs ? `<h3>Outputs</h3>${outs}` : ""}<div class="row"><button onclick="closeTask()">Close</button></div>`);
 }
 let drag = null;
 cv.addEventListener("mousedown", (e) => { drag = [e.clientX - view.x, e.clientY - view.y]; });
@@ -551,9 +548,16 @@ function renderSide() {
     : `<div class="muted">Click someone on the map or in the graph.</div>`;
   const appr = L.approvals.length ? L.approvals.map(p => `<div class="appr"><div><b>#${p.id}</b> ${esc(label(p.agent))} → <code>${esc(p.tool)}</code><pre style="white-space:pre-wrap;max-height:120px;overflow:auto;margin:4px 0;font-size:12px">${esc(String(p.args))}</pre></div><div><button onclick="decide('approve',${p.id})">Approve</button> <button onclick="decide('reject',${p.id})">Reject</button></div></div>`).join("") + (L.decided || []).map(p => `<div class="appr"><div><b>#${p.id}</b> ${esc(label(p.agent))} → <code>${esc(p.tool)}</code><br><span class="muted">${esc(String(p.result || "").slice(0, 100))}</span></div><span class="badge s-${p.status === "approved" ? "done" : p.status === "running" ? "running" : "failed"}">${esc(p.status)}</span></div>`).join("")
     : `<div class="muted">No approvals waiting.</div>`;
-  $("#side").innerHTML = card + (cur && cur.task_id ? `<button style="margin-top:6px" onclick="openTask(${cur.task_id})">Open current task #${cur.task_id}</button>` : "") + `<h2 style="padding:10px 0 4px">Waiting for your approval</h2>` + appr;
+  $("#side").innerHTML = card + (cur && cur.task_id ? `<button style="margin-top:6px" onclick="openTask(${cur.task_id})">Open current task #${cur.task_id}</button>` : "");
+  $("#apprList").innerHTML = appr;
 }
-async function decide(kind, id) { await fetch(`/api/${kind}/${id}`, {method: "POST"}); load(); }
+async function decide(kind, id) {  // show what really happened: a failed or already-decided approval is not a success
+  let msg;
+  try { const r = await fetch(`/api/${kind}/${id}`, {method: "POST"}); const j = await r.json(); msg = r.ok ? String(j.result || j.error) : `Failed (${r.status}): ${j.error || ""}`; }
+  catch (e) { msg = "Not sent: connection lost. Nothing was approved."; }
+  const d = document.createElement("div"); d.textContent = `#${id}: ${msg}`.slice(0, 240); d.onclick = () => d.remove(); $("#toast").append(d); setTimeout(() => d.remove(), 12000);
+  load();
+}
 
 // ---- right bottom: chat, meeting, auto task, welcome wall --------------------------------------
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
@@ -645,14 +649,18 @@ async function openTask(id) {
   const appr = d.approvals.map(a => `<div class="card"><div><b>#${a.id}</b> ${esc(a.tool)} <span class="badge s-${apprBadge(a.status)}">${esc(a.status)}</span><pre>${esc(a.args)}</pre>${a.result ? `<span class="muted">${esc(a.result.slice(0, 200))}</span>` : ""}</div>${a.status === "pending" ? `<div><button class="main" onclick="decide('approve',${a.id}).then(()=>openTask(${id}))">Approve</button> <button onclick="decide('reject',${a.id}).then(()=>openTask(${id}))">Reject</button></div>` : ""}</div>`).join("");
   const outs = d.outputs.map(s => { let o = {}; try { o = JSON.parse(s.detail); } catch (e) {} return `<div class="card"><div><b>${esc(o.type || "output")}</b> ${esc(o.subject || "")} ${o.to ? "→ " + esc(o.to) : ""}<br><span class="muted">${esc(o.path || "")}</span></div></div>`; }).join("");
   const steps = d.steps.filter(s => !["start", "end"].includes(s.kind)).map(s => `${label(s.agent)} · ${s.kind}${s.model ? " · " + s.model : ""}${s.cost ? ` · $${(+s.cost).toFixed(4)}` : ""}: ${(s.detail || "").slice(0, 160)}`).join("\n");
-  $("#taskBox").innerHTML = `<div class="row" style="justify-content:space-between"><b>Task #${t.id}</b><span class="badge s-${esc(t.status)}">${esc(t.status.replace("_", " "))}</span></div>
+  showDetail(`<div class="row" style="justify-content:space-between"><b>Task #${t.id}</b><span class="badge s-${esc(t.status)}">${esc(t.status.replace("_", " "))}</span></div>
     <p>${esc(t.text)}</p>${t.result ? `<pre>${esc(t.result)}</pre>` : ""}
     ${t.status === "needs_info" ? `<div class="row"><input id="taskReply" class="grow" aria-label="Your answer" placeholder="Answer the question"><button class="main" onclick="sendChat($('#taskReply').value.trim(),'secretary',${t.id});closeTask()">Answer</button></div>` : ""}
     ${appr ? `<h3>Approvals</h3>${appr}` : ""}${outs ? `<h3>Outputs</h3>${outs}` : ""}
-    <h3>Trace</h3><pre>${esc(steps) || "no steps"}</pre><div class="row"><button onclick="closeTask()">Close</button></div>`;
-  $("#taskModal").style.display = "flex";
+    <h3>Trace</h3><pre>${esc(steps) || "no steps"}</pre><div class="row"><button onclick="closeTask()">Close</button></div>`);
 }
-function closeTask() { $("#taskModal").style.display = "none"; }
+// wide screens: detail opens in the right column; phones: as a dialog
+function showDetail(html) {
+  if (innerWidth > 900) { $("#detail").innerHTML = html; $("#detail").hidden = false; $("#links").style.display = "none"; $("#side").style.display = "none"; $("#detail").focus(); }
+  else { $("#taskBox").innerHTML = html; $("#taskModal").style.display = "flex"; }
+}
+function closeTask() { $("#taskModal").style.display = "none"; $("#detail").hidden = true; $("#links").style.display = ""; $("#side").style.display = ""; }
 $("#taskModal").addEventListener("click", (e) => { if (e.target.id === "taskModal") closeTask(); });
 addEventListener("keydown", (e) => { if (e.key === "Escape") closeTask(); });
 
