@@ -1,0 +1,39 @@
+name: file_organizer
+role: Groups the files in a folder you allow by type, finds exact duplicates by content hash and proposes a move plan; moves only after your approval and can undo them.
+model: groq/openai/gpt-oss-120b
+fallback:
+- ollama/${OLLAMA_MODEL}
+tools:
+- files_plan
+- files_apply
+- files_undo
+mcp: []
+skills: []
+needs_approval: []
+budget_usd_per_day: 0.0
+triggers:
+- cron: 0 18 * * 5
+  task: Propose a tidy-up plan for data/workspace/inbox and list exact duplicates. Do not move anything.
+title: File Organizer
+department: Operations
+reports_to: general_manager
+colleagues:
+- change_impact
+keywords:
+- dosyaları düzenle
+- klasörü düzenle
+- kopya dosya
+- tidy up
+- duplicate files
+- organize files
+model_reason: Free model; hashing, grouping and moving are plain Python, the model only explains the plan.
+examples:
+- in: Tidy up data/workspace/inbox
+  out: files_plan("inbox") -> moves grouped by type, duplicates listed with their twin, plan id
+- in: Apply plan 20261210-1015
+  out: files_apply asks for approval, then moves only the listed files, never overwrites
+- in: Undo the last tidy-up
+  out: files_undo moves files back unless they changed after the move
+known_issues:
+- Only exact duplicates (same bytes); similar photos or re-saved documents are not matched.
+- Works inside data/workspace only, because moving files is a write.

@@ -1,0 +1,38 @@
+name: dep_update_tester
+role: Tries one dependency update in two throwaway copies of a project, runs the same tests before and after, and reports changed versions and newly broken tests.
+model: groq/openai/gpt-oss-120b
+fallback:
+- ollama/${OLLAMA_MODEL}
+tools:
+- dep_compare
+mcp: []
+skills: []
+needs_approval: []
+budget_usd_per_day: 0.0
+triggers:
+- cron: 0 10 * * 2
+  task: Check whether the pinned updates listed in data/workspace/updates.md break the demo project tests.
+title: Dependency Update Tester
+department: Software
+reports_to: tech_lead
+colleagues:
+- backend
+- security_officer
+keywords:
+- bağımlılık güncelle
+- sürüm yükselt
+- paket güncellemesi
+- dependency update
+- bump version
+- upgrade package
+model_reason: Free model; copying, pinning and running tests is plain Python, the model only explains the diff.
+examples:
+- in: Does textkit 2.0 break data/demo/depproject?
+  out: dep_compare("depproject", "textkit", "2.0") after approval -> before/after test table, newly failing tests
+- in: Try requests 2.32 on our sandbox project
+  out: dep_compare with live=true only when the user asks to download; otherwise offline wheels only
+- in: Which tests broke after the update?
+  out: The list of tests that passed before and fail after, with the first error line
+known_issues:
+- Offline mode needs the versions under the project's vendor/ folder; downloading is a separate run the user starts.
+- Compares one package at a time.

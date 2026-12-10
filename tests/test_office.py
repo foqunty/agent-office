@@ -27,7 +27,7 @@ def office():
 
 def test_sixteen_agents_with_secretary():
     cfg = load_config()
-    assert len(cfg.agents) == 17
+    assert len(cfg.agents) == 20
     assert "secretary" in cfg.agents
     for a in cfg.agents.values():
         assert a.model and a.role and a.prompt, a.name
@@ -839,3 +839,51 @@ def test_language_rule_does_not_fold_dotted_i():
 def test_demo_answers_are_readable(office):
     ans = office.secretary.handle("haftalık bütçe raporunu hazırla")
     assert "[mock]" not in ans.text and "needs_info" not in ans.text
+
+
+# ---- file organizer, dependency update tester, backup verifier -----------------------------------
+def _ctx(office, agent):
+    return ToolContext(office.memory, office.router, office.cfg, agent)
+
+
+def test_file_organizer_plans_moves_undoes_without_overwrite(office, tmp_path, monkeypatch):
+    import shutil
+    from office.tools import files as fs
+    ws, out = tmp_path / "ws", tmp_path / "out"
+    shutil.copytree(fs.ROOT / "data" / "demo" / "messy", ws / "inbox"); out.mkdir()
+    monkeypatch.setattr(fs, "WORKSPACE", ws); monkeypatch.setattr(fs, "OUT", out)
+    plan = REGISTRY["files_plan"].fn(None, "inbox")
+    dups = {m["src"]: m["reason"] for m in plan["moves"] if m["reason"].startswith("exact")}
+    assert len(dups) == 2 and not (ws / "inbox" / "documents").exists()  # the plan moves nothing
+    (ws / "inbox" / "code").mkdir(); (ws / "inbox" / "code" / "script.py").write_text("someone else's file")
+    res = REGISTRY["files_apply"].fn(None, plan["plan_id"])
+    assert any("already exists" in r for r in res["report"])
+    assert (ws / "inbox" / "code" / "script.py").read_text() == "someone else's file"  # never overwritten
+    assert (ws / "inbox" / "script.py").exists()
+    assert (ws / "inbox" / "documents" / "notes.md").exists()
+    (ws / "inbox" / "sheets" / "budget.csv").write_text("changed after the move")
+    undo = REGISTRY["files_undo"].fn(None, plan["plan_id"])
+    assert (ws / "inbox" / "notes.md").exists() and not (ws / "inbox" / "budget.csv").exists()
+    assert any("changed after the move" in r for r in undo["report"])
+    assert REGISTRY["files_apply"].irreversible and REGISTRY["files_undo"].irreversible
+
+
+def test_dep_update_tester_finds_newly_broken_test():
+    out = REGISTRY["dep_compare"].fn(None, "depproject", "textkit", "2.0")
+    assert out["from"] == "1.0" and out["before"] == {"passed": 2, "total": 2}
+    assert [b["test"] for b in out["newly_broken"]] == ["test_app.AppTest.test_slug"] and out["after"]["passed"] == 1
+    assert "not in vendor" in REGISTRY["dep_compare"].fn(None, "depproject", "textkit", "3.0")
+    assert REGISTRY["dep_compare"].irreversible
+
+
+def test_backup_verifier_good_and_broken(tmp_path):
+    good = tmp_path / "good.db"
+    m = Memory(good); tid = m.new_task("demo task for Alfred", "user"); m.set_pref("tone", "short")
+    m.request_approval(tid, "gmail", "mail_send", {"to": "alfred@example.com"})
+    rep = REGISTRY["backup_verify"].fn(None, str(good))
+    assert rep["ok"] and rep["counts"] == {"tasks": 1, "approvals": 1, "prefs": 1}
+    bad = tmp_path / "bad.db"
+    data = good.read_bytes(); bad.write_bytes(data[:100] + b"\x00garbage" * 200 + data[2000:])
+    rep2 = REGISTRY["backup_verify"].fn(None, str(bad))
+    assert rep2["ok"] is False
+    assert good.read_bytes() == data  # the source is only copied, never opened for writing

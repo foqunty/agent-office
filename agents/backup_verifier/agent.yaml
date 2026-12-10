@@ -1,0 +1,37 @@
+name: backup_verifier
+role: Restores a SQLite backup of the office memory into a temporary folder and checks integrity, schema and that tasks, approvals and settings can be read; never writes to the live database.
+model: ollama/${OLLAMA_MODEL}
+fallback:
+- claude_cli/haiku
+tools:
+- backup_verify
+mcp: []
+skills: []
+needs_approval: []
+budget_usd_per_day: 0.0
+private: true
+triggers:
+- cron: 0 8 * * 1
+  task: Verify the newest backup in memory/backups and report its date, checks and record counts.
+title: Backup Restore Verifier
+department: Security
+reports_to: security_officer
+colleagues:
+- accountant
+keywords:
+- yedek
+- geri yükle
+- yedeği doğrula
+- backup
+- restore test
+- verify backup
+model_reason: The backup holds private memory, so only local or subscription models may read the report.
+examples:
+- in: Is memory/backups/office-2026-12-01.db usable?
+  out: backup_verify -> integrity ok, schema matches, 42 tasks, 7 approvals, 5 settings, backup date
+- in: Check the newest backup
+  out: The same report for the newest file in memory/backups
+- in: The backup file is half the usual size, is it broken?
+  out: integrity_check result and which tables could not be read
+known_issues:
+- Checks readability and schema, not whether the data is the latest you wanted.
