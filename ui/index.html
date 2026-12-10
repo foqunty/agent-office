@@ -422,7 +422,10 @@ const Y = (n) => n + FD - 16;
 const GX = -13, GXE = FW + 15, GARDEN_PATH = (x, y) => (x === -3 || x === -2) && y >= 10 || (y === 14 || y === 15) && x >= -11 && x < -3
   || (x === FW + 1 || x === FW + 2) && y >= 10 || (y === 14 || y === 15) && x > FW + 2 && x <= FW + 12;  // west and east gardens, joined by the front pavement
 const BACK = -11, SD = 16, WH = FD + SD, DOOR = [10, 11], SX0 = -16, SX1 = FW + 16;  // the road runs past both frame edges
-const ROAD = [Y(20), Y(24)], CROSS = [10, 12], LANES = [{y: Y(21.3), v: 2.6, s: "xp"}, {y: Y(22.7), v: -2.2, s: "xn"}];
+const ROAD = [Y(20), Y(24)], CROSS = [10, 12], BCROSS = [10, 12], SIDE = [SX0, FW + 13], GRX = SX0, GRY = -14;  // side roads join the back and front roads; GRX/GRY: walk grid origin
+const LANES = [{y: Y(21.3), v: 2.6, s: "xp", cw: [CROSS[0], CROSS[1], ROAD[0], ROAD[1]]}, {y: Y(22.7), v: -2.2, s: "xn", cw: [CROSS[0], CROSS[1], ROAD[0], ROAD[1]]},
+  {y: -6.5, v: 2.4, s: "xp", cw: [BCROSS[0], BCROSS[1], -11, -2]}, {y: -4.1, v: -2.0, s: "xn", cw: [BCROSS[0], BCROSS[1], -11, -2]},
+  {x: SIDE[0] + 0.7, v: 2.0, s: "yp"}, {x: SIDE[1] + 1.3, v: -1.8, s: "yn"}];  // x lanes run along a road, y lanes down a side road
 const S = (x, y, f) => ({x, y: Y(y), f});
 const VENUE = {
   cafe: {counter: S(14.6, 29.5, "ne"), queue: [S(15.6, 29.6, "nw"), S(16.6, 29.65, "nw"), S(17.6, 29.7, "nw"), S(18.6, 29.75, "nw")], line: [], serve: 0,
@@ -434,6 +437,9 @@ function buildStreet() {
   const st = [], props = [];
   for (let y = BACK; y < WH; y++) for (let x = SX0; x < SX1; x++) {
     if (y >= 0 && y < FD && x >= 0 && x < FW) continue;  // the office itself
+    if (x >= SIDE[0] && x < SIDE[0] + 2 || x >= SIDE[1] && x < SIDE[1] + 2) { if (y >= -2 && y < ROAD[0]) { st.push({s: "asphalt", x, y}); continue; } }
+    if ((x === SIDE[0] + 2 || x === SIDE[1] - 1 || x === SIDE[1] + 2) && y >= -2 && y < ROAD[0]) { st.push({s: "paving_1", x, y}); continue; }  // a pavement beside each side road
+    if (y < -2 && x >= BCROSS[0] && x < BCROSS[1]) { st.push({s: "crosswalk", x, y}); continue; }
     if (y < 0) { st.push({s: y === -8 || y === -3 ? "asphalt_line_x" : y === -5 ? "asphalt_dash_x" : y < -3 ? "asphalt" : (x * 3 - y) % 7 === 0 ? "paving_1" : "paving_0", x, y: y < -8 ? y : y}); continue; }
     const t = y < FD || y >= Y(30) ? `grass_${(x * 7 + y * 13 & 0xff) % 3}`
       : y >= ROAD[0] && y < ROAD[1] ? (x >= CROSS[0] && x < CROSS[1] ? "crosswalk" : y === ROAD[0] + 2 ? "asphalt_dash_x" : y === ROAD[0] ? "asphalt_line_x" : "asphalt")
@@ -447,11 +453,13 @@ function buildStreet() {
   add("simit_cart", 2.2, Y(25.6), 1.6, 0.9, {own: true});
   for (const x of [-10, -4, 2, 8, 14, 20, 26, 32, 38, 44]) add("lamppost", x + 0.5, Y(19.5), 0.4, 0.4, {point: true, lamp: true});
   for (const x of [-7, -1, 5.6, 21, 27, 33, 39, 45]) add("lamppost", x + 0.5, Y(24.5), 0.4, 0.4, {point: true, lamp: true});
-  for (const [x, y] of [[-14, 2], [-11, 5], [-8, 1.4], [-5, 4.6], [-2.4, 2], [FW + 2.6, 2.4], [FW + 6, 5.2], [FW + 9.4, 1.6], [FW + 12.6, 4.4], [FW + 15, 1.2],
+  for (let x = -26; x < SX1 + 10; x += 6) if (x < BCROSS[0] - 1 || x > BCROSS[1]) add("lamppost", x + 0.5, -11.15, 0.4, 0.4, {point: true, lamp: true});  // the back road's north pavement
+  for (let y = -8; y < WH; y += 6) { add("lamppost", SIDE[0] - 0.6, y + 0.5, 0.4, 0.4, {point: true, lamp: true}); add("lamppost", SIDE[1] + 2.6, y + 0.5, 0.4, 0.4, {point: true, lamp: true}); }
+  for (const [x, y] of [[-11, 2.6], [-11, 5], [-8, 1.4], [-5, 4.6], [-2.4, 2], [FW + 2.6, 2.4], [FW + 6, 5.2], [FW + 9.4, 1.6], [FW + 11, 4.4], [FW + 10.6, 1.2],
     ...[-12, -4, 4, 12, 20, 28, 36, 44].map(x => [x, -0.6]), ...[-15, -7, 1, 9, 17, 25, 33, 41].map(x => [x + 0.5, -9.6])])
     add(["tree_linden", "tree_maple", "tree_oak", "tree_birch"][(x * 7 + y * 3 & 0xff) % 4], x + 0.5, y, 0.6, 0.6, {point: true, back: true});
   for (const x of [-13, -9, -3, 1, 6, 9, 21, 25, 30, 34, 38, 43]) add(["tree_linden", "tree_maple", "tree_oak", "tree_birch"][(x + 20) % 4], x + 0.5, Y(30.7), 0.6, 0.6, {point: true});
-  for (const [x, y] of [[-6, 9.6], [-7.4, 10.4], [-5.6, 11.4], [-12, 10], [-10.8, 9.2], [-12, 17.4], [-10.6, 18.4], [-12.4, 19.4], [-7, 18.6], [FW + 3, 11], [FW + 8, 17], [FW + 13, 9.5], [FW + 5, 10], [FW + 6.2, 9.2], [FW + 10, 18], [FW + 11.2, 19], [FW + 14, 16.4], [FW + 4.4, 18.6]]) add(["tree_pine", "tree_oak", "tree_linden"][(x + 30) % 3], x + 0.5, y + 0.5, 0.6, 0.6, {point: true});
+  for (const [x, y] of [[-6, 9.6], [-7.4, 10.4], [-5.6, 11.4], [-12, 10], [-10.8, 9.2], [-12, 17.4], [-10.6, 18.4], [-12.4, 19.4], [-7, 18.6], [FW + 3, 11], [FW + 8, 17], [FW + 10.8, 8.6], [FW + 5, 10], [FW + 6.2, 9.2], [FW + 10, 18], [FW + 11.2, 19], [FW + 9.2, 16.4], [FW + 4.4, 18.6]]) add(["tree_pine", "tree_oak", "tree_linden"][(x + 30) % 3], x + 0.5, y + 0.5, 0.6, 0.6, {point: true});
   add("bench", 3, Y(17.4), 2, 1); add("trash", 8.6, Y(19.3), 0.4, 0.4, {point: true}); add("bike_rack", 15.6, Y(17.2), 1, 1); add("planter", 18.2, Y(17.4), 1, 1);
   add("bench", 22.4, Y(26.6), 2, 1); add("planter", 0.2, Y(28.4), 1, 1);
   add("bench", -10, 12.9, 2, 1, {back: true}); add("bench", -6.6, 12.9, 2, 1, {back: true}); add("bush", -4.6, 11.2, 0.6, 0.6, {point: true}); add("bush_red", -8, 17, 0.6, 0.6, {point: true});
@@ -469,21 +477,24 @@ function buildStreet() {
     seat("garden3", "garden", FW + 6, 13.4, "sw"), seat("garden4", "garden", FW + 9.5, 13.4, "sw"),
   ];
   // walk grid at half tiles: furniture, glass and the office front block; the door, glass doors and the crosswalk stay open
-  const N = 2, gw = (GXE - GX) * N, gh = WH * N, block = new Uint8Array(gw * gh);
-  const box = (x, y, w, d) => { x -= GX; for (let j = Math.max(0, Math.floor(y * N)); j < Math.min(gh, Math.ceil((y + d) * N)); j++) for (let i = Math.max(0, Math.floor(x * N)); i < Math.min(gw, Math.ceil((x + w) * N)); i++) block[j * gw + i] = 1; };
-  box(GX, 0, -GX, 8); box(FW, 0, GXE - FW, 8); box(-0.25, 0, 0.5, FD); box(FW - 0.25, 0, 0.5, FD);  // no ground behind the gardens; the side walls
+  const N = 2, gw = (GXE - GRX) * N, gh = (WH - GRY) * N, block = new Uint8Array(gw * gh);
+  const box = (x, y, w, d) => { x -= GRX; y -= GRY; for (let j = Math.max(0, Math.floor(y * N)); j < Math.min(gh, Math.ceil((y + d) * N)); j++) for (let i = Math.max(0, Math.floor(x * N)); i < Math.min(gw, Math.ceil((x + w) * N)); i++) block[j * gw + i] = 1; };
+  box(GX, 0, -GX, 8); box(FW, 0, 12, 8); box(0, -0.25, FW, 0.5);  // the back wall; box(-0.25, 0, 0.5, FD); box(FW - 0.25, 0, 0.5, FD);  // no ground behind the gardens; the side walls
   for (const it of layout.items) if (!it.layer) box(it.x, it.y, it.w, it.d);
   for (const d of layout.desks) box(d.x, d.y, d.s === "desk_director" ? 2.4 : 2, d.s === "desk_director" ? 1.2 : 1);
   for (const g of layout.glass) if (!/door/.test(g.s)) g.axis === "x" ? box(g.x, g.y - 0.2, 1, 0.4) : box(g.x - 0.2, g.y, 0.4, 1);
   box(0, FD - 0.25, DOOR[0], 0.5); box(DOOR[1], FD - 0.25, FW - DOOR[1], 0.5);
-  for (const p of props) if (p.y >= 0 && p.x >= GX && p.x < GXE) p.point ? box(p.x - p.w / 2, p.y - p.d / 2, p.w, p.d) : box(p.x, p.y, p.w, p.back ? 0.4 : p.d);  // a bench blocks only its back, so the seat stays reachable
-  box(GX, ROAD[0], CROSS[0] - GX, ROAD[1] - ROAD[0]); box(CROSS[1], ROAD[0], GXE - CROSS[1], ROAD[1] - ROAD[0]);  // cross only at the crosswalk
-  box(GX, Y(30), GXE - GX, 2);  // the verge
+  for (const p of props) if (p.y >= GRY && p.x >= GRX && p.x < GXE) p.point ? box(p.x - p.w / 2, p.y - p.d / 2, p.w, p.d) : box(p.x, p.y, p.w, p.back ? 0.4 : p.d);  // a bench blocks only its back, so the seat stays reachable
+  box(GRX, ROAD[0], CROSS[0] - GRX, ROAD[1] - ROAD[0]); box(CROSS[1], ROAD[0], GXE - CROSS[1], ROAD[1] - ROAD[0]);  // cross only at the crosswalks
+  box(GRX, -11, BCROSS[0] - GRX, 9); box(BCROSS[1], -11, GXE - BCROSS[1], 9);
+  for (const x0 of SIDE) box(x0, -2, 2, ROAD[1] + 2);  // no walking down the side roads
+  for (const b of BLD) box(b.fx, b.fy, b.fw, b.fd);
+  box(GRX, Y(30), GXE - GRX, 2);  // the verge
   for (const v of Object.values(VENUE)) box(v.npc.x - 0.4, v.npc.y - 0.3, 0.8, 0.6);
   layout.grid = {N, gw, gh, block};
 }
 function findPath(from, to) {  // A* on the half-tile grid, 8 directions without cutting corners; start and goal always open
-  const {N, gw, gh, block} = layout.grid, cell = (p) => [Math.min(gw - 1, Math.max(0, Math.floor((p[0] - GX) * N))), Math.min(gh - 1, Math.max(0, Math.floor(p[1] * N)))];
+  const {N, gw, gh, block} = layout.grid, cell = (p) => [Math.min(gw - 1, Math.max(0, Math.floor((p[0] - GRX) * N))), Math.min(gh - 1, Math.max(0, Math.floor((p[1] - GRY) * N)))];
   const [sx, sy] = cell(from), [ex, ey] = cell(to), S0 = sy * gw + sx, E = ey * gw + ex;
   const open = (i) => i === S0 || i === E || !block[i];
   const g = new Float32Array(gw * gh).fill(Infinity), came = new Int32Array(gw * gh).fill(-1), done = new Uint8Array(gw * gh);
@@ -502,7 +513,7 @@ function findPath(from, to) {  // A* on the half-tile grid, 8 directions without
     }
   }
   const end = came[E] >= 0 || E === S0 ? E : best;  // goal walled in: walk to the nearest reachable cell, never through glass
-  const pts = []; for (let i = end; i !== S0 && i >= 0; i = came[i]) pts.push([(i % gw + 0.5) / N + GX, (Math.floor(i / gw) + 0.5) / N]);
+  const pts = []; for (let i = end; i !== S0 && i >= 0; i = came[i]) pts.push([(i % gw + 0.5) / N + GRX, (Math.floor(i / gw) + 0.5) / N + GRY]);
   pts.reverse(); if (end === E && pts.length) pts[pts.length - 1] = to; else pts.push(to); return pts;
 }
 // errands run in the browser only: no purchase, no model call. New work ends them.
@@ -512,8 +523,9 @@ function claimSeat(kinds, who) {
 }
 function releaseSeat(who) { for (const s of layout.seatList) if (s.who === who) s.who = null; }
 function leaveLine(who) { for (const v of Object.values(VENUE)) v.line = v.line.filter(n => n !== who); }
-function startErrand(name, kind) {  // kind: "cafe_sit" | "cafe_go" | "simit" | "garden"
+function startErrand(name, kind) {  // kind: "cafe_sit" | "cafe_go" | "simit" | "garden" | "home"
   if (errands[name] || ["secretary"].includes(name)) return false;
+  if (kind === "home") { const h = HOMES[hash(name) % HOMES.length]; errands[name] = {kind, phase: "to_door", door: h, item: null, until: 0}; return true; }
   if (kind === "garden") { const free = layout.seatList.filter(x => x.kind === "garden" && !x.who), seat = free[hash(name) % (free.length || 1)]; if (seat) seat.who = name; if (!seat) return false; errands[name] = {kind, phase: "to_seat", item: null, seat, until: 0}; return true; }
   const venue = kind === "simit" ? "simit" : "cafe"; VENUE[venue].line.push(name);
   errands[name] = {kind, venue, phase: "queue", item: null, seat: null, until: 0};
@@ -524,6 +536,8 @@ function errandTarget(a, p, W) {  // [x, y, facing, seated, item] for an agent o
   const e = errands[a.name]; if (!e) return null;
   if (W[a.name] || L.approvals.some(x => x.agent === a.name)) { endErrand(a.name); return null; }  // work came in: back to the desk
   const v = VENUE[e.venue], tNow = performance.now(), at = (q) => Math.hypot(p.x - q.x, p.y - q.y) < 0.15;
+  if (e.phase === "to_door") { if (at(e.door)) { e.phase = "inside"; e.until = tNow + 15000; } return [e.door.x, e.door.y, "ne", false, null]; }
+  if (e.phase === "inside") { if (tNow < e.until) return [e.door.x, e.door.y, "ne", false, null, false, true]; e.phase = "back"; }  // inside the house: not drawn
   if (e.phase === "queue") {
     const k = v.line.indexOf(a.name), spot = k === 0 ? v.counter : v.queue[Math.min(k - 1, v.queue.length - 1)];
     if (k === 0 && at(v.counter)) { if (!v.serve) v.serve = tNow + 2500; if (tNow > v.serve) {
@@ -605,13 +619,14 @@ function drawNPC(v, put, t) {  // stands behind the counter; reaches out while s
 // cars keep to their lane from one end of the road to the other (both ends lie outside the frame),
 // keep a gap, and wait at the crosswalk while someone is on it
 const CAR_KINDS = ["car_red", "car_taxi", "car_blue", "car_white", "car_graphite"];
-let cars = [0, 1, 2, 3].map(i => ({id: i, lane: i % 2, s: CAR_KINDS[i], x: i % 2 ? SX1 - 2 : SX0 + 2, wait: i * 2.5, passes: 0}));
+let cars = [0, 1, 0, 1, 2, 3, 4, 5].map((lane, i) => ({id: i, lane, s: CAR_KINDS[i % 5], x: 0, wait: 0.1 + i * 2.2, passes: 0}));
+const laneEnds = (L0) => L0.x !== undefined ? [-2.5, ROAD[0] + 0.5] : [SX0 + 2, SX1 - 2];
 function carStep(c, dt) {
-  const L0 = LANES[c.lane], dir = Math.sign(L0.v), start = dir > 0 ? SX0 + 2 : SX1 - 2, end = dir > 0 ? SX1 - 2 : SX0 + 2;
+  const L0 = LANES[c.lane], dir = Math.sign(L0.v), [a0, a1] = laneEnds(L0), start = dir > 0 ? a0 : a1, end = dir > 0 ? a1 : a0;
   if (c.wait > 0) { c.wait -= dt; if (c.wait <= 0) c.x = start; return; }
   const ahead = cars.some(o => o !== c && o.lane === c.lane && o.wait <= 0 && (o.x - c.x) * dir > 0 && (o.x - c.x) * dir < 3.2);
-  const walkers = Object.values(pos).some(p => p.x > CROSS[0] - 0.3 && p.x < CROSS[1] + 0.3 && p.y > ROAD[0] - 0.2 && p.y < ROAD[1] + 0.2);
-  const line = dir > 0 ? CROSS[0] - 1.6 : CROSS[1] + 1.6, before = (line - c.x) * dir;
+  const w = L0.cw, walkers = w && Object.values(pos).some(p => p.x > w[0] - 0.3 && p.x < w[1] + 0.3 && p.y > w[2] - 0.2 && p.y < w[3] + 0.2);
+  const line = w && (dir > 0 ? w[0] - 1.6 : w[1] + 1.6), before = (line - c.x) * dir;
   if (ahead || (walkers && before > 0 && before < 2.5)) return;
   c.x += L0.v * dt;
   if ((c.x - end) * dir >= 0) { c.passes++; c.wait = 1.5 + Math.random() * 4; c.x = start; window.__carLog?.push([c.id, c.s, performance.now()]); }
@@ -720,6 +735,18 @@ function makeBuilding(b, seed) {  // one building in art pixels; returns the day
   return {day: cv1, night: cv2, ax: ox / W, ay: oy / Hh, W, Hh};
 }
 const PLAZA = {x0: -1, y0: -23.4, x1: 13, y1: -17.6, pots: [[0.2, -18.4], [4.4, -22.6], [12.2, -18.4]], bench: [6.8, -19.2]};  // a small square off the pavement
+// doors on the back street that agents walk into on a break (apartments in the middle, shops at their last pane)
+const HOMES = BLD.filter(b => b.fy + b.fd > -14 && b.fy + b.fd < -11 && b.fx > GRX + 1 && b.fx + b.fw < GXE - 1)
+  .map(b => ({x: b.k === "apt" ? b.fx + b.fw * 0.5 : b.fx + b.fw - 0.45, y: b.fy + b.fd + 0.35}));
+// trees on every lawn and in the park around the block: five kinds, jittered, never on a pavement, a plot or the square
+const TREES = (() => { const out = [], kinds = ["tree_pine", "tree_oak", "tree_linden", "tree_maple", "tree_birch"], inR = (x, y, x0, y0, x1, y1) => x > x0 && x < x1 && y > y0 && y < y1;
+  for (let gx = -54; gx < SX1 + 44; gx += 2.6) for (let gy = -60; gy < WH + 26; gy += 2.6) {
+    const x = gx + (rnd(gx, gy) - 0.5) * 1.4, y = gy + (rnd(gy, gx) - 0.5) * 1.4;
+    if (inR(x, y, -33.5, -37.5, SX1 + 14, WH + 7)) {  // the block and its kerb: only its lawns
+      const lawn = inR(x, y, -31, -35, SX1 + 12, -14.4) || inR(x, y, -31, -10.4, -22.9, WH + 2) || inR(x, y, FW + 20, -10.4, SX1 + 12, WH + 2);
+      if (!lawn || BLD.some(b => inR(x, y, b.x - 0.9, b.y - 0.9, b.x + b.w + 0.5, b.y + b.d + 2.4)) || inR(x, y, PLAZA.x0 - 0.8, PLAZA.y0 - 0.8, PLAZA.x1 + 0.6, PLAZA.y1 + 0.8)) continue; }
+    out.push([x, y, kinds[Math.floor(rnd(x * 3, y * 5) * kinds.length)]]); }
+  return out; })();
 sheetsReady.then(() => BLD.forEach((b, i) => {
   const m = makeBuilding(b, i + 1), f = {frame: {x: 0, y: 0, w: m.W, h: m.Hh}, sourceSize: {w: m.W, h: m.Hh}, spriteSourceSize: {x: 0, y: 0}, anchor: {x: m.ax, y: m.ay}};
   SHEETS[`nb_${i}`] = {img: m.day, meta: {frames: {[`nb_${i}`]: f}}}; SHEETS[`nb_${i}_night`] = {img: m.night, meta: {frames: {[`nb_${i}_night`]: f}}};
@@ -737,8 +764,11 @@ function surroundings() {
   R(-32, -36, SX1 + 13, WH + 3, "#BDB6A8"); R(-31.4, -35.4, SX1 + 12.4, WH + 2.4, "#D2CBBE");  // the block's kerb and pavement
   R(SX0 - 0.3, BACK - 0.3, SX1 + 0.3, WH + 0.3, "#B3AB9C");      // a kerb where the tiled ground starts
   const GRASS = "#A7BC8A";  // lawns on the open ground; the pavement strips along the streets and in front of the doors stay
-  R(-31.4, -35.4, SX1 + 12.4, BACK - 1.6, GRASS);              // behind the back street's pavement
-  R(-31.4, BACK - 1.6, SX0 - 1.3, WH + 2.4, GRASS); R(SX1 + 1.3, BACK - 1.6, SX1 + 12.4, WH + 2.4, GRASS);  // the west and east sides
+  R(-31.4, -35.4, SX1 + 12.4, -14, GRASS);                     // behind the back street's pavement
+  R(-31.4, -11, -22.6, WH + 2.4, GRASS); R(FW + 19.6, -11, SX1 + 12.4, WH + 2.4, GRASS);  // the west and east lawns
+  const r = cv.getBoundingClientRect(), m = 60 * view.z, vis = (x, y) => { const [sx, sy] = iso(x, y); return sx > -m && sx < r.width + m && sy > -m && sy < r.height + m * 3; };
+  const pave = (x0, x1, y0, y1) => { for (let x = x0; x < x1; x++) for (let y = y0; y < y1; y++) if (vis(x, y)) spr((x * 3 + y) % 7 ? "paving_0" : "paving_1", x, y); };
+  pave(-31, SX1 + 12, -14, -11); pave(-22, SX0, -11, WH + 2); pave(SX1, FW + 20, -11, WH + 2);  // pavements on every side that faces a road
   LIT.length = 0;
   NIGHTSPR.length = 0;
   for (const b of BLD) R(b.fx - 0.4, b.fy - 0.4, b.fx + b.fw + 0.4, b.fy + b.fd + 0.9, "#C6BFB2");  // each building on its plinth
@@ -753,6 +783,7 @@ function surroundings() {
   items.push([PLAZA.bench[0] + PLAZA.bench[1], () => spr("bench", PLAZA.bench[0], PLAZA.bench[1])]);
   for (const [x, y, n] of [[-29.5, -33.5, "bush"], [-9, -33, "bush_red"], [1.5, -30.5, "bush"], [17, -32.5, "bush"], [29, -27, "bush_red"],
     [42, -33, "bush"], [55, -26, "bush"], [-24, -20.5, "bush"], [-30.5, 4.5, "bush_red"], [56.5, 8, "bush"], [53, 20, "bush_red"]]) items.push([x + y, () => spr(n, x, y)]);
+  for (const [x, y, k] of TREES) if (vis(x, y)) items.push([x + y, () => { const [sx, sy] = iso(x + 0.55, y); ctx.fillStyle = SHADOW; ctx.beginPath(); ctx.ellipse(Math.round(sx), Math.round(sy), 14 * view.z, 6 * view.z, 0, 0, 7); ctx.fill(); spr(k, x, y); }]);
   for (const [, draw] of items.sort((a, c) => a[0] - c[0])) draw();
 }
 function treeShadows() {  // the same light as the blocks, under every street and garden tree
@@ -771,7 +802,7 @@ function drawStreet(put, t, dt) {
   for (const s of layout.seatList) if (s.kind === "outdoor") put(s.x + s.y - 0.05, () => spr(s.f === "ne" ? "chair_back" : "chair_front_mustard", s.x - 0.5, s.y - 0.5));
   for (const v of Object.values(VENUE)) drawNPC(v, put, t);
   for (const c of cars) { if (!REDUCE.matches) carStep(c, dt); if (c.wait > 0) continue;
-    const L0 = LANES[c.lane]; put(c.x + L0.y, () => spr(`${c.s}_${L0.s}`, c.x, L0.y)); }
+    const L0 = LANES[c.lane], [cx, cy] = L0.x !== undefined ? [L0.x, c.x] : [c.x, L0.y]; put(cx + cy, () => spr(`${c.s}_${L0.s}`, cx, cy)); }
 }
 
 
@@ -935,10 +966,10 @@ function draw(schedule = true) {
   }
   for (const a of L.agents) {
     const st = statusOf(a, W); a._st = st;
-    if (!meeting && st === "idle" && onBreak(a.name, W) && !a._broke) { a._broke = true; startErrand(a.name, ["cafe_sit", "cafe_go", "simit", "garden"][hash(a.name) % 4]); }
+    if (!meeting && st === "idle" && onBreak(a.name, W) && !a._broke) { a._broke = true; startErrand(a.name, ["cafe_sit", "cafe_go", "simit", "garden", "home"][hash(a.name) % 5]); }
     if (!onBreak(a.name, W)) a._broke = false;
     const p0 = pos[a.name], er = p0 && !meeting ? errandTarget(a, p0, W) : null;
-    const [tx, ty, facing, seated, held, sipping] = er || target(a, meeting, W);
+    const [tx, ty, facing, seated, held, sipping, inside] = er || target(a, meeting, W);
     const p = pos[a.name] ||= {x: tx, y: ty, f: facing, t: Math.random() * 10};
     const goal = `${tx.toFixed(2)},${ty.toFixed(2)}`;
     if (p.goal !== goal) { p.goal = goal; p.path = findPath([p.x, p.y], [tx, ty]); }
@@ -956,6 +987,7 @@ function draw(schedule = true) {
     const fr = frames[Math.floor(REDUCE.matches ? 0 : p.t) % Math.max(1, frames.length)];
     put(p.x + p.y + 0.001, () => {
       const [fx, fy] = iso(p.x, p.y);
+      if (inside && !walking) { a._xy = [fx, fy - 17 * view.z, 34 * view.z]; a._top = fy - 36 * view.z; return; }
       if (!seated || walking) spr("shadow", p.x, p.y, 0, false, {x: 0.5, y: 0.5});
       if (st === "work" || st === "wait" || st === "error") { ctx.strokeStyle = ST[st]; ctx.lineWidth = Math.max(1, view.z * 0.8); ctx.beginPath(); ctx.ellipse(fx, fy, 9 * view.z, 4.5 * view.z, 0, 0, 7); ctx.stroke(); }
       if (fr) spr(fr, p.x, p.y, 0, p.f === "sw" || p.f === "ne", {x: 12 / 24, y: 34 / 36});
@@ -1151,7 +1183,7 @@ function renderSide() {
     : `<div class="muted">No approvals waiting.</div>`;
   const er = a && errands[a.name], breakBtns = a && a.name !== "secretary" && !cur
     ? `<div class="row" style="margin-top:6px"><span class="muted">Break (demo, nothing is bought):</span>${er ? `<span class="chip">${esc({cafe_sit: "coffee outside", cafe_go: "coffee to go", simit: "simit", garden: "garden bench"}[er.kind])} · ${esc(er.phase)}</span>`
-      : `<button onclick="sendOut('cafe_sit')">Coffee outside</button><button onclick="sendOut('cafe_go')">Coffee to go</button><button onclick="sendOut('simit')">Simit</button><button onclick="sendOut('garden')">Garden bench</button>`}</div>` : "";
+      : `<button onclick="sendOut('cafe_sit')">Coffee outside</button><button onclick="sendOut('cafe_go')">Coffee to go</button><button onclick="sendOut('simit')">Simit</button><button onclick="sendOut('garden')">Garden bench</button><button onclick="sendOut('home')">Visit a shop</button>`}</div>` : "";
   const acts = a ? `<div class="row" style="margin-top:6px">${a.name !== "secretary" ? `<button class="main" onclick="giveTask('${a.name}')">Give task to ${esc(a.title)}</button>` : `<button class="main" onclick="giveTask('secretary')">Ask the secretary</button>`}${a.name === "general_manager" ? `<button onclick="openBrief()">Manager's summary</button>` : ""}${cur && cur.task_id ? `<button onclick="openTask(${cur.task_id})">Open current task #${cur.task_id}</button>` : ""}</div>` : "";
   $("#side").innerHTML = a ? `<div style="background:var(--card2);border-radius:var(--r);padding:10px 12px;margin-top:8px">${card}${acts}${breakBtns}</div>` : "";
   $("#apprList").innerHTML = appr;
@@ -1166,7 +1198,7 @@ function sendOut(kind) { if (selected && startErrand(selected, kind)) { if (kind
 function pickAgent(name, fromList) {  // one selection for list and map; the camera follows to the person
   selected = name; renderSide(); renderTeam(); if (fromList) flash = {name, t: performance.now()};
   const p = pos[name]; if (!p) return;
-  const want = p.y >= FD - 1 ? "street" : "office"; if (scene !== want) setScene(want);
+  const want = p.y >= FD - 1 || p.y < 0 ? "street" : "office"; if (scene !== want) setScene(want);
   const r = cv.getBoundingClientRect(), sheet = document.body.dataset.m === "team" && innerWidth <= 720, cy = sheet ? r.height * 0.22 : r.height / 2, [sx, sy] = iso(p.x, p.y);
   if (sheet || sx < 40 || sy < 40 || sx > r.width - 40 || sy > r.height - 40) { view.x += r.width / 2 - sx; view.y += cy - sy; }
 }

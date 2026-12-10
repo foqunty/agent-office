@@ -1,0 +1,10 @@
+# Render Blueprint: the public portfolio demo (mock models, synthetic data; see README, Public demo on Render)
+services:
+  - type: web
+    name: agents-workflow
+    runtime: docker
+    plan: free
+    branch: main
+    envVars:
+      - key: OFFICE_PUBLIC_DEMO
+        value: "1"

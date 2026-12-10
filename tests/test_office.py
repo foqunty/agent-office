@@ -1194,3 +1194,8 @@ def test_public_host_only_in_the_public_demo(monkeypatch):
     monkeypatch.setenv("OFFICE_PUBLIC_HOST", "*.onrender.com")
     with pytest.raises(SystemExit):
         public_host()
+    monkeypatch.delenv("OFFICE_PUBLIC_HOST")  # on Render the host comes from Render itself, still only in the demo
+    monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME", "agents-workflow-x1.onrender.com")
+    assert public_host() == "agents-workflow-x1.onrender.com"
+    monkeypatch.delenv("OFFICE_PUBLIC_DEMO")
+    assert public_host() == ""

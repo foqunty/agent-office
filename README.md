@@ -42,13 +42,10 @@ Real use: put any keys you have in `.env` (all optional), run `make up`, and che
 
 ## Public demo on Render
 
-New Web Service, then GitHub, repository `agents-workflow`, branch `main`, runtime Docker (the repo's `Dockerfile`).
-Set these environment variables and deploy:
-
-| Variable | Value |
-|---|---|
-| `OFFICE_PUBLIC_DEMO` | `1` |
-| `OFFICE_PUBLIC_HOST` | your service host, e.g. `agents-workflow.onrender.com` (one exact name, no wildcard) |
+New, then Blueprint, repository `agents-workflow`, branch `main`: `render.yaml` sets up a free Docker web service with
+`OFFICE_PUBLIC_DEMO=1`. By hand: New Web Service, GitHub, the same repository and branch, runtime Docker, and that one
+variable. The panel takes its host from Render's `RENDER_EXTERNAL_HOSTNAME`; set `OFFICE_PUBLIC_HOST` (one exact name,
+no wildcard) only for a custom domain.
 
 The image already sets mock models, synthetic data, no `.env`, its own `memory/demo.db` and `data/demo-out`, and reads
 Render's `PORT`. The panel answers only on localhost and that one host, and accepts POSTs only from

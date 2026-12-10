@@ -279,7 +279,10 @@ def make_handler(office):
 def public_host() -> str:
     """OFFICE_PUBLIC_HOST: one exact host name (e.g. agents-workflow.onrender.com) the panel also answers on. Only in the
     public demo (mock models, synthetic data, no .env, its own database and output folder); never with real data."""
-    host = os.environ.get("OFFICE_PUBLIC_HOST", "").strip().lower()
+    host = os.environ.get("OFFICE_PUBLIC_HOST", "")
+    if not host and os.environ.get("OFFICE_PUBLIC_DEMO") == "1":  # on Render the service's own host name, set by Render
+        host = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")
+    host = host.strip().lower()
     if not host:
         return ""
     if not re.fullmatch(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+", host):
