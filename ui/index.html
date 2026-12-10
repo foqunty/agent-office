@@ -651,6 +651,38 @@ function towerFit(b) {
   const ax = b.x + (w - m) / 2, ay = b.y + d - m, H = (f.anchor.y * f.sourceSize.h - f.spriteSourceSize.y) * s - m * TH;
   return {ax, ay, m, s, H};
 }
+// The row behind the office is built from the atlas storey frames the way agent-office stacks its own tower
+// (render/building.ts @131c504): tower_lobby at z 0, then per storey tower_slab at lobbyH + i * storeyH and the facade
+// slabH above it, a roof on top. Mirrored so the lobby door faces the back road; scaled so the 16 x 20 tile floor fits
+// the plot; facades recoloured warm. Low and mid heights keep the office the centre of the scene.
+const MAN = {lobbyH: 52, storeyH: 66, slabH: 8};
+const HOUSE = {"-27,-18": [2, "brick", "tower_slab"], "-22,-31": [4, "blue", "tower_roof"], "-20,-19": [1, "cream", "tower_roof"],
+  "-8,-18": [3, "olive", "tower_slab"], "-2,-18": [2, "brick", "tower_roof"], "5,-18": [3, "cream", "tower_slab"], "6,-28": [4, "olive", "tower_roof"],
+  "11,-19": [1, "blue", "tower_roof"], "24,-18": [3, "brick", "tower_slab"], "31,-18": [2, "cream", "tower_roof"], "38,-18": [3, "olive", "tower_slab"],
+  "44,-18": [2, "blue", "tower_roof"], "51,-18": [3, "brick", "tower_slab"]};  // plot -> [storeys, facade tint, roof frame]
+const TINT = {brick: "#B4654B", cream: "#E3CDA0", olive: "#8C9258", blue: "#6E8797"};
+for (const b of BLD) if (HOUSE[`${b.x},${b.y}`]) { b.house = HOUSE[`${b.x},${b.y}`]; delete b.tower; }
+function houseFit(b) {
+  const [, , w, d] = b.t[0], s = Math.min(w / 16, d / 20), fw = 16 * s, fd = 20 * s;  // mirrored: 16 tiles along x, 20 along y
+  return {ax: b.x + (w - fw) / 2, ay: b.y + d - fd, fw, fd, s, H: (MAN.lobbyH + b.house[0] * MAN.storeyH) * s};
+}
+sheetsReady.then(() => {  // warm copies of tower_facade: the same pixels, hue and saturation from the tint, alpha kept
+  const hit = frameOf("tower_facade"); if (!hit) return;
+  const [img, f] = hit;
+  for (const [k, c] of Object.entries(TINT)) {
+    const cv2 = document.createElement("canvas"); cv2.width = f.frame.w; cv2.height = f.frame.h; const x = cv2.getContext("2d");
+    x.drawImage(img, f.frame.x, f.frame.y, f.frame.w, f.frame.h, 0, 0, f.frame.w, f.frame.h);
+    x.globalCompositeOperation = "color"; x.globalAlpha = 0.85; x.fillStyle = c; x.fillRect(0, 0, f.frame.w, f.frame.h);
+    x.globalCompositeOperation = "destination-in"; x.globalAlpha = 1; x.drawImage(img, f.frame.x, f.frame.y, f.frame.w, f.frame.h, 0, 0, f.frame.w, f.frame.h);
+    SHEETS[`tint_${k}`] = {img: cv2, meta: {frames: {[`tower_facade~${k}`]: {...f, frame: {x: 0, y: 0, w: f.frame.w, h: f.frame.h}}}}};
+  }
+});
+const PLANTS = Object.fromEntries(["pa_plant", "pa_plant_b", "pa_large_plant"].map(n => { const i = new Image(); i.src = `/assets/${n}.png`; return [n, i]; }));  // pixel-agents furniture
+function plant(n, x, y, k = 0.5) {  // a front-view pot standing on the pavement at tile (x, y), bottom centre
+  const i = PLANTS[n]; if (!i.complete || !i.naturalWidth) return;
+  const [px, py] = iso(x, y), w = i.naturalWidth * k * view.z, h = i.naturalHeight * k * view.z;
+  ctx.drawImage(i, Math.round(px - w / 2), Math.round(py - h), Math.round(w), Math.round(h));
+}
 const NIGHTSPR = [];  // the atlas night overlays, drawn after the dusk tint
 const LIT = [], NIGHT = /[?&]night\b/.test(location.search);  // ?night previews the night view at any hour  // window quads that glow warm at night, refilled each frame
 const rnd = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -662,10 +694,23 @@ function surroundings() {
   R(SX0 - 0.3, BACK - 0.3, SX1 + 0.3, WH + 0.3, "#B3AB9C");      // a kerb where the tiled ground starts
   LIT.length = 0;
   NIGHTSPR.length = 0;
-  const foot = (b) => { const t = b.tower && towerFit(b); return t ? [t.ax, t.ay, t.m, t.m, t.H] : [b.x, b.y, b.t[0][2], b.t[0][3], b.t[b.t.length - 1][4]]; };
+  const foot = (b) => { if (b.house) { const h = houseFit(b); return [h.ax, h.ay, h.fw, h.fd, h.H]; }
+    const t = b.tower && towerFit(b); return t ? [t.ax, t.ay, t.m, t.m, t.H] : [b.x, b.y, b.t[0][2], b.t[0][3], b.t[b.t.length - 1][4]]; };
   for (const b of BLD) { const [x, y, w, d] = foot(b); R(x - 0.5, y - 0.5, x + w + 0.5, y + d + 0.5, "#C6BFB2"); }  // each building on its plinth
   for (const b of BLD) { const [x, y, w, d, H] = foot(b), L = H * SUN; P([iso(x + w, y), iso(x + w + L, y), iso(x + w + L, y + d), iso(x + w, y + d)], SHADOW); }
   for (const b of [...BLD].sort((u, v) => { const [a, c] = foot(u), [e, g] = foot(v); return a + c - e - g; })) {
+    if (b.house) {
+      const {ax, ay, fw, fd, s} = houseFit(b), [n, tint, roof] = b.house;
+      spr("tower_lobby", ax, ay, 0, true, null, s);
+      for (let i = 0; i < n; i++) { const z = MAN.lobbyH + i * MAN.storeyH;
+        spr("tower_slab", ax, ay, z * s, true, null, s);
+        spr(frameOf(`tower_facade~${tint}`) ? `tower_facade~${tint}` : "tower_facade", ax, ay, (z + MAN.slabH) * s, true, null, s);
+        NIGHTSPR.push(["tower_facade_lit", ax, ay, s, (z + MAN.slabH) * s]); }
+      spr(roof, ax, ay, (MAN.lobbyH + n * MAN.storeyH) * s, true, null, s);
+      const fy = ay + fd + 0.35, big = fw > 5.4;  // pots either side of the front, on the pavement
+      plant(big ? "pa_large_plant" : "pa_plant", ax + 0.5, fy); plant(big ? "pa_large_plant" : "pa_plant_b", ax + fw - 0.5, fy);
+      continue;
+    }
     const tf = b.tower && towerFit(b);
     if (tf) { spr(b.tower, tf.ax, tf.ay, 0, false, null, tf.s); NIGHTSPR.push([b.tower + "_night", tf.ax, tf.ay, tf.s]); continue; }
     let z0 = 0;
@@ -955,7 +1000,7 @@ function draw(schedule = true) {
   items.sort((u, v) => u.d - v.d).forEach(i => i.f());
   if (night || dusk) {  // dim the room, then light lamps and screens back up
     ctx.fillStyle = night ? "rgba(16,18,48,.45)" : "rgba(60,30,60,.18)"; ctx.fillRect(0, 0, r.width, r.height);
-    if (night) for (const [n, x, y, s] of NIGHTSPR) spr(n, x, y, 0, false, null, s);
+    if (night) for (const [n, x, y, s, z = 0] of NIGHTSPR) spr(n, x, y, z, n === "tower_facade_lit", null, s);
     if (night) for (const {q, c} of LIT) { ctx.fillStyle = c; ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.fill(); }  // some windows on the street stay lit
     ctx.globalCompositeOperation = "lighter";
     const glow = (x, y, z, rad, c) => { const [gx, gy] = iso(x, y, z), R = rad * view.z, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, R); gr.addColorStop(0, c); gr.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gr; ctx.fillRect(gx - R, gy - R, R * 2, R * 2); };
