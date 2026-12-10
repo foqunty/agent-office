@@ -17,7 +17,7 @@ Follows viral Instagram reels/sounds/formats and reports to the content creator 
 
 ## Permissions
 - Needs human approval: irreversible tools only (automatic)
-- Skills: `instagram-edit` · MCP servers: none (built-in tools)
+- Skills: `instagram-edit`, `last30days:last30days` · MCP servers: none (built-in tools)
 
 ## Proactive behaviour
 - 0 */6 * * *: Scan trends and write a short report for the content creator: top 3 formats, hook lines, length, sound. Save with write_report.

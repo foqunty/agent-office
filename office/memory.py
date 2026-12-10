@@ -108,8 +108,14 @@ class Memory:
             (task_id, time.time(), agent, kind, model, detail[:4000], tokens_in, tokens_out, cost, latency),
         )
 
-    def tasks(self, limit: int = 50) -> list[dict]:
-        return self._all("SELECT * FROM tasks ORDER BY id DESC LIMIT ?", (limit,))
+    def tasks(self, limit: int = 50, q: str = "", status: str = "") -> list[dict]:
+        """demo: a mock model wrote the answer; real: a real model did; last_ts: newest step (stuck checks)."""
+        return self._all(
+            "SELECT t.*, EXISTS(SELECT 1 FROM steps s WHERE s.task_id=t.id AND s.kind='model' AND s.detail LIKE '%\"model\": \"mock/%') demo, "
+            "EXISTS(SELECT 1 FROM steps s WHERE s.task_id=t.id AND s.kind='model' AND s.detail NOT LIKE '%\"model\": \"mock/%') real, "
+            "(SELECT MAX(ts) FROM steps s WHERE s.task_id=t.id) last_ts FROM tasks t "
+            "WHERE (?='' OR t.text LIKE ? OR CAST(t.id AS TEXT)=?) AND (?='' OR t.status=?) ORDER BY t.id DESC LIMIT ?",
+            (q, f"%{q}%", q.lstrip("#"), status, status, limit))
 
     def reopen_task(self, task_id: int, text: str) -> None:
         self._exec("UPDATE tasks SET status='running', text=? WHERE id=?", (text, task_id))

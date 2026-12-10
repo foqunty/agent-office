@@ -20,7 +20,7 @@ Splits software work between frontend and backend, defines the API contract, rev
 
 ## Permissions
 - Needs human approval: irreversible tools only (automatic)
-- Skills: none · MCP servers: `filesystem`, `thinking`, `github`, `git`
+- Skills: `archify`, `superpowers:systematic-debugging`, `agent-skills:code-review-and-quality` · MCP servers: `filesystem`, `thinking`, `github`, `git`
 
 ## Proactive behaviour
 - 0 18 * * *: Check commit rules and repo health for the projects in data/workspace and the office repo itself. Warn if no commit today would break the 3-day rule.

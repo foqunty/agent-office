@@ -22,7 +22,13 @@ def department_summary(ctx, hours: int = 3):
 
 
 @tool("office_brief", "Office brief from stored records: counts, at most three items that need the user (reason, "
-      "next step, task id, last specialist step), ready outputs. Read-only: approves, retries and starts nothing.", {})
+      "next step, task id, last specialist step), ready outputs. Read-only: approves, retries and starts nothing.", {},
+      untrusted=True)
 def office_brief(ctx):
     from office.briefing import brief
-    return brief(ctx.memory)
+    b = brief(ctx.memory)
+    ids = {i["task_id"] for i in b["top"] + b["ready"] if i.get("task_id")}
+    private = {n for n, a in ctx.cfg.agents.items() if a.private}
+    if any(s["agent"] in private for t in ids for s in ctx.memory.steps(t)):
+        ctx.extra["private"] = True  # step text from mail or chat agents keeps the rest of this task private
+    return b

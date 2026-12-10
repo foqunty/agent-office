@@ -13,7 +13,10 @@ tools:
 - html_check
 mcp:
 - filesystem
-skills: []
+skills:
+- taste-skill:design-taste-frontend
+- ui-ux-pro-max:ui-ux-pro-max
+- unslop-anything:unslop-anything
 needs_approval: []
 budget_usd_per_day: 0.5
 triggers:

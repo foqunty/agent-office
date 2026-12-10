@@ -19,7 +19,7 @@ Owns the Instagram strategy: weekly content plan, coordinates trend watcher, and
 
 ## Permissions
 - Needs human approval: irreversible tools only (automatic)
-- Skills: none · MCP servers: `memory`
+- Skills: `marketing-skills:copywriting`, `marketing-skills:social`, `humanizer:humanizer` · MCP servers: `memory`
 
 ## Proactive behaviour
 - 0 10 * * 1: Weekly content plan: 3 posts with goal, format, hook, best day/time, based on the latest trend report. Save with write_report.

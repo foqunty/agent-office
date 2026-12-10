@@ -19,7 +19,7 @@ Produces Instagram post ideas, captions, hooks, hashtags and shot lists based on
 
 ## Permissions
 - Needs human approval: irreversible tools only (automatic)
-- Skills: `instagram-edit` · MCP servers: none (built-in tools)
+- Skills: `instagram-edit`, `marketing-skills:social`, `humanizer:humanizer` · MCP servers: none (built-in tools)
 
 ## Proactive behaviour
 - 0 12 * * 2,4: Create 2 post drafts from the latest marketing plan and trend report (caption, hook, hashtags, shot list) and save them with ig_draft_post.

@@ -13,7 +13,10 @@ tools:
 - ask_colleague
 mcp:
 - memory
-skills: []
+skills:
+- marketing-skills:copywriting
+- marketing-skills:social
+- humanizer:humanizer
 needs_approval: []
 budget_usd_per_day: 0.5
 triggers:

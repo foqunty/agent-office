@@ -86,10 +86,10 @@ def run_jobs(office, now: dt.datetime | None = None) -> list[str]:
         if at > now:
             continue
         nxt = None
-        if job["repeat"] == "daily":  # next run after now, so a missed day does not fire twice
-            nxt = at
+        if job["repeat"] in ("daily", "weekly"):  # next run after now, so a missed day does not fire twice
+            nxt, step = at, dt.timedelta(days=1 if job["repeat"] == "daily" else 7)
             while nxt <= now:
-                nxt += dt.timedelta(days=1)
+                nxt += step
         if not mem.claim_job(job["id"], job["at"], nxt.isoformat(timespec="minutes") if nxt else None):
             continue  # another tick took it
         if job["kind"] == "meeting":

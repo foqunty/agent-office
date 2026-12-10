@@ -5,6 +5,7 @@ import datetime as dt
 import json
 import time
 import os
+import urllib.parse
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -42,8 +43,8 @@ def new_job(office, body: dict) -> tuple[int, dict]:
     kind, at, text = body.get("kind"), str(body.get("at") or ""), str(body.get("text") or "").strip()
     repeat = body.get("repeat") or ""
     attendees = body.get("attendees") or []
-    if kind not in ("task", "meeting") or not AT.match(at) or not text or len(text) > 1000 or repeat not in ("", "daily"):
-        return 400, {"error": "need kind task|meeting, at YYYY-MM-DDTHH:MM, text (1-1000 chars), repeat ''|daily"}
+    if kind not in ("task", "meeting") or not AT.match(at) or not text or len(text) > 1000 or repeat not in ("", "daily", "weekly"):
+        return 400, {"error": "need kind task|meeting, at YYYY-MM-DDTHH:MM, text (1-1000 chars), repeat ''|daily|weekly"}
     try:
         dt.datetime.fromisoformat(at)  # the regex lets 2026-02-30 through
     except ValueError:
@@ -108,6 +109,15 @@ def today(m) -> dict:
     return out
 
 
+def live_tasks(m) -> list[dict]:
+    """The latest 12, plus any older task that still needs the user or failed, so it stays one tap away."""
+    recent = m.tasks(12)
+    seen = {t["id"] for t in recent}
+    att = [t for t in m.tasks(200) if t["id"] not in seen and t["status"] in
+           ("waiting_approval", "needs_info", "needs_confirmation", "running", "failed", "partial", "error")]
+    return recent + att[:12]
+
+
 def make_handler(office):
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):  # quiet
@@ -141,8 +151,8 @@ def make_handler(office):
             if path == "/api/live":  # one poll for the live office: who works, what flows, what is scheduled
                 snap = budget_snapshot(m, office.cfg)
                 return self._send(200, {"agents": agent_rows(office), "steps": m.recent_steps(80),
-                                        "tasks": m.tasks(12), "approvals": m.approvals("pending"), "decided": [r for r in m.approvals(None) if r["status"] != "pending"][:4],
-                                        "jobs": m.jobs(30), "wall": welcome_wall(office),
+                                        "tasks": live_tasks(m), "approvals": m.approvals("pending"), "decided": [r for r in m.approvals(None) if r["status"] != "pending"][:4],
+                                        "jobs": m.jobs(30), "wall": welcome_wall(office), "mode": "demo" if office.router.mock else "live",
                                         "budget": {k: snap[k] for k in ("spent_this_month_usd", "monthly_budget_usd",
                                                                         "remaining_usd", "mode")}})
             if path == "/api/today":
@@ -156,8 +166,9 @@ def make_handler(office):
                 return self._send(200, {"strong_today": used, "strong_per_day": lim.get("per_day", 3),
                                         "strong_per_task": lim.get("per_task", 1),
                                         "provider_quota": {p: {"ts": ts, "error": e[:160]} for p, (ts, e) in office.router.quota.items()}})
-            if path == "/api/tasks":
-                return self._send(200, m.tasks(40))
+            if path == "/api/tasks":  # history: search by text or #id, filter by status
+                qs = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+                return self._send(200, m.tasks(100, (qs.get("q") or [""])[0][:200], (qs.get("status") or [""])[0][:40]))
             if mt := re.fullmatch(r"/api/task/(\d+)", path):
                 tid = int(mt[1])
                 return self._send(200, {"task": m.task(tid), "steps": m.steps(tid),
@@ -212,8 +223,12 @@ def make_handler(office):
             if path == "/api/jobs":
                 code, out = new_job(office, body)
                 return self._send(code, out)
-            if mt := re.fullmatch(r"/api/jobs/(\d+)/cancel", path):
-                office.memory.update_job(int(mt[1]), status="cancelled")
+            if mt := re.fullmatch(r"/api/jobs/(\d+)/(cancel|pause|resume)", path):
+                want = {"cancel": ("scheduled", "paused"), "pause": ("scheduled",), "resume": ("paused",)}[mt[2]]
+                job = next((j for j in office.memory.jobs(500) if j["id"] == int(mt[1])), None)
+                if not job or job["status"] not in want:
+                    return self._send(409, {"error": f"job is {job['status'] if job else 'missing'}"})
+                office.memory.update_job(job["id"], status={"cancel": "cancelled", "pause": "paused", "resume": "scheduled"}[mt[2]])
                 return self._send(200, {"ok": True})
             if mt := re.fullmatch(r"/api/task/(\d+)/scenario", path):  # draft only; nothing is written
                 from .scenario import from_task
@@ -228,6 +243,24 @@ def make_handler(office):
                     return self._send(200, {"saved": saved, **replay(body)})
                 except (ValueError, KeyError, FileExistsError) as exc:
                     return self._send(400, {"error": str(exc) or "a scenario with this name exists"})
+            if mt := re.fullmatch(r"/api/task/(\d+)/(cancel|retry)", path):
+                m = office.memory
+                t = m.task(int(mt[1]))
+                if not t:
+                    return self._send(404, {"error": "no such task"})
+                if mt[2] == "cancel":  # stops it and turns down what it was waiting to send
+                    if t["status"] not in ("running", "needs_info", "needs_confirmation", "waiting_approval"):
+                        return self._send(409, {"error": f"task is {t['status']}"})
+                    for a in m.approvals("pending"):
+                        if a["task_id"] == t["id"]:
+                            office.reject(a["id"])
+                    m.step(t["id"], "user", "cancel", "cancelled from the panel")
+                    m.finish_task(t["id"], "cancelled", "Cancelled by the user.")
+                    return self._send(200, {"task_id": t["id"], "status": "cancelled"})
+                if t["status"] not in ("failed", "partial", "error", "cancelled", "running"):
+                    return self._send(409, {"error": f"task is {t['status']}"})
+                ans = office.ask(t["text"], source="retry")  # a fresh run; the old record stays as it was
+                return self._send(200, {"task_id": ans.task_id, "status": ans.status, "text": ans.text, "retry_of": t["id"]})
             if mt := re.fullmatch(r"/api/(approve|reject)/(\d+)", path):
                 fn = office.approve if mt[1] == "approve" else office.reject
                 return self._send(200, {"result": fn(int(mt[2]))})

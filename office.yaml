@@ -83,3 +83,10 @@ model_policy:
     enabled: false           # benchmark only; a paid run first prints the task count and estimated cost and asks
 
 # MCP servers live in mcp/servers.yaml
+
+# Skills offered to agents besides the repo's skills/ folder. Only SKILL.md text is read; hooks, commands and
+# MCP servers of a Claude plugin are never loaded, and a plugin turned off in Claude settings is never offered.
+skill_sources:
+  folders: [~/.claude/skills]
+  plugin_cache: ~/.claude/plugins/cache
+  claude_settings: ~/.claude/settings.json

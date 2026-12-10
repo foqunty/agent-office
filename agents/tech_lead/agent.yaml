@@ -18,7 +18,10 @@ mcp:
 - thinking
 - github
 - git
-skills: []
+skills:
+- archify
+- superpowers:systematic-debugging
+- agent-skills:code-review-and-quality
 needs_approval: []
 budget_usd_per_day: 0.5
 triggers:

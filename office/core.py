@@ -1,6 +1,8 @@
 """The Office object: config + memory + model router + secretary + approvals."""
 from __future__ import annotations
 
+import os
+
 import json
 
 from .agent import Agent
@@ -19,6 +21,9 @@ class Office:
         self.router = ModelRouter(self.cfg, self.memory, mock=mock)
         load_all()
         self.mcp = MCPHub(self.cfg)
+        if not os.environ.get("OFFICE_NO_DOTENV"):  # tests and demos never read the home folder
+            from .tools import core as tcore
+            tcore.SKILL_SOURCES = self.cfg.raw.get("skill_sources") or {}
         self.secretary = Secretary(self)
         self.strong_tasks: set[int] = set()  # tasks where the user picked the strongest model class
         if self.router.mock:

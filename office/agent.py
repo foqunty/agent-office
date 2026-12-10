@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 
 from .config import AgentSpec
 from .tools import REGISTRY, ToolContext, load_all
-from .tools.core import list_skills
+from .tools.core import SKILL_CAP, list_skills, pick_skills, skill_files
 
 MAX_STEPS = 8
 
@@ -69,6 +69,10 @@ class Agent:
             team = [self.office.cfg.agents[c] for c in self.spec.colleagues if c in self.office.cfg.agents]
             parts.append("# Your team (use ask_colleague when you need them; don't do their job)\n"
                          + "\n".join(f"- {c.name}: {c.title} — {c.role}" for c in team))
+        if self.spec.name in ("secretary", "general_manager"):  # they pick the specialist, so they see every list
+            cat = [f"- {a.name}: {', '.join(a.skills)}" for a in self.office.cfg.agents.values() if a.skills and a.enabled]
+            if cat:
+                parts.append("# Specialists and the skills they load when a task needs them\n" + "\n".join(cat))
         if skills:
             parts.append("# Skills you can load with load_skill (only when needed)\n"
                          + "\n".join(f"- {k}: {v}" for k, v in skills.items()))
@@ -91,6 +95,10 @@ class Agent:
         names = self.tool_names()
         schemas = [REGISTRY[n].schema() for n in names]
         user = task if not context else f"{task}\n\n# Results from other agents so far\n{context}"
+        for name, why in pick_skills(task, self.spec.skills) if self.spec.skills else []:
+            mem.step(task_id, self.spec.name, "skill", f"unavailable: {name} ({why})" if why else f"loaded skill {name}")
+            if not why:  # SKILL.md text only; a plugin's hooks, commands and MCP servers never come along
+                user += f"\n\n# Skill {name} (loaded for this task)\n" + skill_files()[name][0].read_text(encoding="utf-8", errors="replace")[:SKILL_CAP]
         messages = [{"role": "system", "content": self.system_prompt()}, {"role": "user", "content": user}]
         ctx = ToolContext(memory=mem, router=router, cfg=self.office.cfg, agent=self.spec.name, task_id=task_id,
                           extra={"office": self.office, "depth": depth,

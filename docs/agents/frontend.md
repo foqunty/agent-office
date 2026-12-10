@@ -19,7 +19,7 @@ Builds UI (HTML/CSS/JS, React) in sandbox projects under data/workspace via the 
 
 ## Permissions
 - Needs human approval: irreversible tools only (automatic)
-- Skills: none · MCP servers: `filesystem`
+- Skills: `taste-skill:design-taste-frontend`, `ui-ux-pro-max:ui-ux-pro-max`, `unslop-anything:unslop-anything` · MCP servers: `filesystem`
 
 ## Proactive behaviour
 - 0 10 * * 1: Weekly UI review of projects in data/workspace: accessibility, responsive layout, obvious bugs. Report findings; do not change code.

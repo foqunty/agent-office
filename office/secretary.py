@@ -231,6 +231,8 @@ class Secretary:
         to: a specialist the user picked; the task skips routing but keeps every approval and history rule."""
         mem = self.office.memory
         prev = mem.task(task_id) if task_id else None
+        if prev and GREETING.match(text) and not to:  # a greeting is never an answer to an open question
+            prev = task_id = None
         if prev and prev["status"] == "needs_info":
             mem.step(task_id, "user", "reply", text)
             text = f"{prev['text']}\n\n(Your question: {prev['result']} My answer: {text})"

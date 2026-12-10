@@ -1019,6 +1019,10 @@ def test_manager_brief_shows_failed_approval_and_ready_with_the_right_tasks(offi
     assert f"{b['counts']['open']} açık iş" in ans.text  # its own request is not counted as open work
     assert not [s for s in office.memory.steps(ans.task_id) if s["kind"] in ("llm", "model")]
     assert office.memory.approvals("pending")  # the manager never decides for the user
+    from office.tools import REGISTRY, ToolContext
+    ctx = ToolContext(memory=office.memory, router=office.router, cfg=office.cfg, agent="general_manager", extra={})
+    REGISTRY["office_brief"].run(ctx, {})
+    assert REGISTRY["office_brief"].untrusted and ctx.extra["private"]  # the Gmail draft's steps keep the task private
 
 
 def test_direct_task_reaches_the_chosen_agent_and_keeps_the_guard(office):
@@ -1029,3 +1033,85 @@ def test_direct_task_reaches_the_chosen_agent_and_keeps_the_guard(office):
     with pytest.raises(ValueError):
         office.ask("x", to="nobody")
     assert office.ask("Yarınki toplantıları özetle").plan.source != "direct"
+
+
+def test_greeting_to_an_open_question_is_only_a_greeting(office):
+    """A 'Merhaba' sent while a task waits for an answer neither joins that task nor reaches any specialist."""
+    tid = office.memory.new_task("Plan the launch", "user")
+    office.memory.finish_task(tid, "needs_info", "Which team should do it?", {})
+    ans = office.ask("Merhaba", task_id=tid)
+    assert ans.plan.source == "greeting" and ans.task_id != tid
+    assert office.memory.task(tid)["status"] == "needs_info"
+    assert {s["agent"] for s in office.memory.steps(ans.task_id)} == {"secretary"}
+
+
+def test_panel_history_marks_demo_output_and_cancel_retry_work(office):
+    """History search, the demo/real flag, cancel (which turns down the pending send) and retry, over HTTP."""
+    import threading
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+    from office.panel import make_handler
+    from office.demo import seed
+    seed(office.memory)
+    office.ask("Bu hafta için kısa bir Instagram metni hazırla", to="content_creator")
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(office))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    get = lambda p: json.loads(urllib.request.urlopen(base + p).read())  # noqa: E731
+    post = lambda p: urllib.request.urlopen(urllib.request.Request(base + p, data=b"{}", method="POST"))  # noqa: E731
+    try:
+        hits = get("/api/tasks?q=Instagram")
+        assert hits and all("instagram" in t["text"].lower() for t in hits)
+        assert any(t["demo"] and not t["real"] for t in hits)  # mock models: shown as demo output
+        waiting = [a for a in office.memory.approvals("pending")][0]
+        assert get("/api/tasks?status=waiting_approval")[0]["id"] == waiting["task_id"]
+        post(f"/api/task/{waiting['task_id']}/cancel")
+        assert office.memory.task(waiting["task_id"])["status"] == "cancelled"
+        assert office.memory.approval(waiting["id"])["status"] == "rejected"  # nothing is sent for a cancelled task
+        new = json.loads(post(f"/api/task/{waiting['task_id']}/retry").read())
+        assert new["retry_of"] == waiting["task_id"] and new["task_id"] != waiting["task_id"]
+    finally:
+        srv.shutdown()
+
+
+def test_paused_job_waits_and_weekly_job_moves_a_week(office):
+    import datetime as dt
+    from office.panel import new_job
+    from office.scheduler import run_jobs
+    past = (dt.datetime.now() - dt.timedelta(minutes=1)).isoformat(timespec="minutes")
+    jid = new_job(office, {"kind": "task", "at": past, "text": "Haftalık özet", "repeat": "weekly"})[1]["id"]
+    office.memory.update_job(jid, status="paused")
+    assert run_jobs(office) == []  # a paused plan never fires
+    office.memory.update_job(jid, status="scheduled")
+    assert len(run_jobs(office)) == 1
+    nxt = dt.datetime.fromisoformat(next(j for j in office.memory.jobs() if j["id"] == jid)["at"])
+    assert dt.timedelta(days=6) < nxt - dt.datetime.now() <= dt.timedelta(days=7)
+
+
+def test_skills_load_by_task_and_never_from_a_disabled_plugin(office, tmp_path):
+    import json
+    from office.tools import core as tcore
+    cache = tmp_path / "cache"
+    for market, plugin, name in [("m", "taste-skill", "design-taste-frontend"), ("m", "ui-ux-pro-max", "ui-ux-pro-max"),
+                                 ("m", "unslop-anything", "unslop-anything")]:
+        d = cache / market / plugin / "1.0" / "skills" / name
+        d.mkdir(parents=True)
+        (d / "SKILL.md").write_text(f"---\nname: {name}\ndescription: test {name}\n---\nUSE-{name}\n")
+    (tmp_path / "settings.json").write_text(json.dumps({"enabledPlugins": {
+        "taste-skill@m": False, "ui-ux-pro-max@m": True, "unslop-anything@m": True}}))
+    src = {"plugin_cache": str(cache), "claude_settings": str(tmp_path / "settings.json")}
+    allowed = office.cfg.agents["frontend"].skills
+    picked = dict(tcore.pick_skills("Panel arayüz tasarımını düzelt", allowed, src))
+    assert "taste-skill:design-taste-frontend" not in tcore.skill_files(src)  # turned off: never offered
+    assert picked == {"ui-ux-pro-max:ui-ux-pro-max": "", "unslop-anything:unslop-anything": ""}
+    assert tcore.pick_skills("merhaba", allowed, src) == []
+    assert tcore.skill_why_missing("taste-skill:design-taste-frontend", src) == "plugin installed but turned off"
+    old, tcore.SKILL_SOURCES = tcore.SKILL_SOURCES, src
+    try:
+        ans = office.ask("Frontend için arayüz tasarımını düzelt", to="frontend")
+        st = [s["detail"] for s in office.memory.steps(ans.task_id) if s["kind"] == "skill"]
+        assert "loaded skill ui-ux-pro-max:ui-ux-pro-max" in st and not any("taste-skill" in x and x.startswith("loaded") for x in st)
+        hi = office.ask("merhaba")
+        assert not [s for s in office.memory.steps(hi.task_id) if s["kind"] == "skill"]
+    finally:
+        tcore.SKILL_SOURCES = old

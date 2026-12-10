@@ -16,7 +16,7 @@ Checks our repos and agent setup for leaked keys, risky permissions and prompt-i
 
 ## Permissions
 - Needs human approval: irreversible tools only (automatic)
-- Skills: none · MCP servers: none (built-in tools)
+- Skills: `security-audit` · MCP servers: none (built-in tools)
 
 ## Proactive behaviour
 - 0 8 * * 1: Scan the projects in data/workspace for leaked keys and missing security basics, save with write_report.

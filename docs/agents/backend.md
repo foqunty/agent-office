@@ -20,7 +20,7 @@ Builds APIs, databases and scripts in sandbox projects via the Codex CLI.
 
 ## Permissions
 - Needs human approval: irreversible tools only (automatic)
-- Skills: none · MCP servers: `filesystem`
+- Skills: `superpowers:systematic-debugging`, `agent-skills:code-review-and-quality` · MCP servers: `filesystem`
 
 ## Proactive behaviour
 - 0 11 * * 1: Weekly backend health check of data/workspace projects with repo_scan: leaked keys, missing tests, missing .env.example. Report.

@@ -10,7 +10,10 @@
 body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:grid;grid-template-rows:auto 1fr;overflow:hidden;font-variant-numeric:tabular-nums}
 header{display:flex;align-items:center;gap:16px;height:52px;padding:0 16px;background:#000}
 header h1{font-size:15px;margin:0;font-weight:700;letter-spacing:-.2px;display:flex;align-items:center;gap:5px}
-.hd{font-size:12px;color:var(--muted);white-space:nowrap}
+.hd{font-size:12px;color:var(--muted);white-space:nowrap}.hd.mode{color:var(--warn);font-weight:600}
+#taskFind{padding:0 12px 8px;flex-wrap:nowrap}#taskFind input{flex:1;min-width:0;border:0;background:var(--card2);border-radius:999px}#taskFind select{width:96px;border:0;background:var(--card2);border-radius:999px}
+.tag{font-size:11px;font-weight:600;border-radius:999px;padding:0 7px;background:var(--card3);color:var(--muted)}.tag.demo{color:var(--warn)}.tag.real{color:var(--accent)}
+details.step{border-top:1px solid var(--line);padding:6px 0}details.step summary{cursor:pointer;font-size:12.5px}details.step pre{margin-top:6px}
 #giveBtn{border-radius:999px;padding:7px 18px;font-weight:700}
 header h1 b{color:var(--accent);font-weight:650}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
@@ -32,7 +35,7 @@ main{display:grid;grid-template-columns:minmax(230px,.62fr) minmax(0,2.4fr) minm
 .panel h2{font-size:15px;font-weight:700;color:var(--ink);margin:0;padding:14px 16px 8px;display:flex;align-items:center;gap:8px;letter-spacing:-.2px}
 .panel h2 svg{width:14px;height:14px;stroke:var(--muted)}
 #officeWrap{position:relative;flex:1;min-height:0}
-#office{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#office{width:100%;height:100%;display:block;cursor:grab;touch-action:none;image-rendering:pixelated}
 #office:active{cursor:grabbing}
 #legend{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:75%}
 @media (max-width:1180px){#legend{flex-wrap:nowrap;overflow-x:auto;max-width:calc(100% - 24px);scrollbar-width:none}}
@@ -131,7 +134,7 @@ textarea{resize:vertical;min-height:58px;width:100%}
 <body data-m="office">
 <header>
   <h1>Agent <b>Office</b></h1>
-  <span class="hd" id="clock">…</span><span class="hd" id="conn" role="status" aria-live="polite">Connecting…</span>
+  <span class="hd" id="clock">…</span><span class="hd" id="conn" role="status" aria-live="polite">Connecting…</span><span class="hd mode" id="mode" hidden></span>
   <span class="grow"></span>
   <span class="hd" id="budget">…</span>
   <button type="button" class="only-narrow" id="drawerBtn" aria-controls="left" aria-expanded="false">Tasks</button>
@@ -142,7 +145,10 @@ textarea{resize:vertical;min-height:58px;width:100%}
 <div id="toast" role="status" aria-live="polite"></div>
 <main>
   <aside class="panel" id="left" aria-label="Tasks and approvals">
-    <h2>Tasks</h2><div id="flow"><span class="muted">No tasks yet. Ask the secretary in the chat.</span></div>
+    <h2>Tasks</h2>
+    <div class="row" id="taskFind"><input id="taskQ" type="search" placeholder="Search tasks or #id" aria-label="Search all tasks" autocomplete="off">
+      <select id="taskSt" aria-label="Filter by status"><option value="">All</option><option value="waiting_approval">Waiting for approval</option><option value="running">Running</option><option value="failed">Failed</option><option value="partial">Partly done</option><option value="needs_info">Asked you</option><option value="cancelled">Cancelled</option><option value="done">Done</option></select></div>
+    <div id="flow"><span class="muted">No tasks yet. Ask the secretary in the chat.</span></div>
     <h2>Waiting for your approval</h2><div id="apprList"></div>
   </aside>
   <section class="panel" id="mapPanel">
@@ -183,7 +189,7 @@ textarea{resize:vertical;min-height:58px;width:100%}
         <div id="meetList"></div>
       </div>
       <div class="pane" id="auto">
-        <div class="row"><input type="datetime-local" id="autoAt" aria-label="Run at"><select id="autoRepeat" aria-label="Repeat"><option value="">once</option><option value="daily">every day</option></select></div>
+        <div class="row"><input type="datetime-local" id="autoAt" aria-label="Run at"><select id="autoRepeat" aria-label="Repeat"><option value="">once</option><option value="daily">every day</option><option value="weekly">every week</option></select></div>
         <textarea id="autoText" aria-label="Auto task" maxlength="1000" placeholder="e.g. Summarize today's mails and list tomorrow's meetings."></textarea>
         <div class="row"><button class="main" id="autoBtn">Add auto task</button><span id="autoMsg" class="muted">runs through the secretary, approvals still apply</span></div>
         <div id="autoList"></div>
@@ -294,13 +300,15 @@ function frameOf(name) {
   return null;
 }
 // draw a frame with its anchor at tile (tx, ty, z); flip mirrors it around the anchor
+let DPX = 1; const snap = (v) => Math.round(v * DPX) / DPX;
 function spr(name, tx, ty, z = 0, flip = false, anchor) {
   const hit = frameOf(name); if (!hit) return;
   const [img, f] = hit, an = anchor || f.anchor || {x: 0, y: 0}, k = view.z;
   const [px, py] = iso(tx, ty, z);
   const ox = an.x * f.sourceSize.w, oy = an.y * f.sourceSize.h;
   const dx = f.spriteSourceSize.x - ox, dy = f.spriteSourceSize.y - oy;
-  if (!flip) return ctx.drawImage(img, f.frame.x, f.frame.y, f.frame.w, f.frame.h, Math.round(px + dx * k), Math.round(py + dy * k), f.frame.w * k, f.frame.h * k);
+  if (!flip) { const x0 = snap(px + dx * k), y0 = snap(py + dy * k);  // edges on device pixels: crisp at any zoom, no seams between tiles
+    return ctx.drawImage(img, f.frame.x, f.frame.y, f.frame.w, f.frame.h, x0, y0, snap(px + dx * k + f.frame.w * k) - x0, snap(py + dy * k + f.frame.h * k) - y0); }
   ctx.save(); ctx.translate(Math.round(px), Math.round(py)); ctx.scale(-1, 1);
   ctx.drawImage(img, f.frame.x, f.frame.y, f.frame.w, f.frame.h, Math.round(dx * k), Math.round(dy * k), f.frame.w * k, f.frame.h * k);
   ctx.restore();
@@ -308,7 +316,7 @@ function spr(name, tx, ty, z = 0, flip = false, anchor) {
 function animFrames(key) { return SHEETS.chars?.meta.animations?.[key] || []; }
 
 // ---- floor plan: 20 x 16 tiles; back walls along y=0 and x=0, the front is an open dollhouse cut ------
-const FW = 31, FD = 21;
+const FW = 31, BK = 5, FD = 21 + BK;  // BK rows at the back: the studio, built after the old plan is moved forward
 const CARPET = {Communication: "frontend", Management: "director", Marketing: "qa", Operations: "devops", "R&D": "research", Security: "security", Software: "backend"};
 const PRESET = {Communication: "frontend", Management: "plan", Marketing: "docs", Operations: "general", "R&D": "explore", Security: "security", Software: "review"};
 const DECOR = ["deco_mug", "deco_plush", "deco_papers", "deco_frame", "deco_succulent", "deco_duck", "deco_sticky", "deco_mug_red", "deco_plush_bear"];
@@ -319,13 +327,12 @@ const DEPT_ROOM = {Management: [12, 0, 5], Security: [18, 0, 5], Software: [6, 7
 const SPARE_ROOMS = [[18, 14, 14]];
 
 function buildLayout() {
-  const tiles = Array.from({length: FD}, (_, y) => Array.from({length: FW}, (_, x) => (x * 7 + y * 3) % 5 === 0 ? "floor_wood_1" : "floor_wood_0"));
+  const D0 = FD - BK, tiles = Array.from({length: D0}, (_, y) => Array.from({length: FW}, (_, x) => (x * 7 + y * 3) % 5 === 0 ? "floor_wood_1" : "floor_wood_0"));
   const area = (x0, y0, x1, y1, t) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) tiles[y][x] = t; };
   area(0, 0, 5, 4, "floor_carpet_director"); area(6, 0, 11, 4, "floor_carpet_general"); area(24, 0, 27, 4, "floor_kitchen");
   area(28, 0, 30, 4, "floor_server"); area(0, 5, 5, 13, "floor_marble"); area(0, 14, 5, 20, "floor_carpet_research"); area(24, 7, 30, 18, "floor_carpet_lounge");
   const walls = [], glass = [], items = [], desks = [], seen = new Set();
-  for (let x = 0; x < FW; x++) walls.push({s: x <= 11 ? "wall_x_solid" : "wall_x_window", x, y: 0});
-  for (let y = 0; y < FD; y++) if (y !== 5 && y !== 6) walls.push({s: "wall_y_window", x: 0, y});
+
   const add = (s, x, y, w, d, extra = {}) => items.push({s, x, y, w, d, ...extra});
   const pane = (g) => { const k = `${g.axis}${g.x},${g.y}`; if (!seen.has(k)) { seen.add(k); glass.push(g); } };
   const gx = (y, x0, x1, door) => { for (let x = x0; x <= x1; x++) pane({s: x === door ? "glass_door_x" : "glass_x", x, y, axis: "x"}); };
@@ -343,7 +350,7 @@ function buildLayout() {
   for (const [k, x] of [[0, 28.05], [1, 29.05], [0, 30.0]]) add(`server_${k}`, x, 0.1, 0.95, 0.9, {server: true});
   add("terminal", 28.1, 2.6, 0.9, 0.7);
   // reception at the lift, library behind it
-  add("elevator", 0, 5, 0.2, 2, {layer: "wall"}); add("coat_rack", 0.25, 7.4, 0.5, 0.5);
+  add("coat_rack", 0.25, 7.4, 0.5, 0.5);
   add("plant_ficus", 0.1, 12.6, 0.8, 0.8); add("printer", 3.6, 12.6, 1, 0.8); add("outbox", 1.4, 12.6, 1, 0.8);
   desks.push({who: "secretary", x: 2, y: 8.6, s: "desk_b", seat: [3, 8.05], facing: "sw", chair: "chair_front_teal", decor: ["deco_succulent"]});
   gx(14, 0, 5, 1); gy(6, 14, 18);
@@ -351,6 +358,7 @@ function buildLayout() {
   add("lamp_floor", 5.0, 18.2, 0.6, 0.6, {lamp: true}); add("plant_small", 0.3, 18.4, 0.5, 0.5);
   // lounge on the right, game corner next to it
   gy(24, 7, 11); gy(24, 14, 18);
+  gx(D0, 0, FW - 1, DOOR[0]);  // the street front: one glass wall, its only door faces the crosswalk
   add("aquarium_0", 25.2, 7.2, 1.6, 0.6, {aquarium: true}); add("armchair", 29.2, 7.6, 1, 1); add("rug", 25.2, 9.6, 3, 2, {layer: "floor"});
   add("sofa_mustard", 25.5, 9.9, 2, 1); add("coffee_table", 25.9, 11.4, 1.2, 0.8); add("cat_bed", 28.6, 11.6, 0.8, 0.8, {layer: "floor"});
   add("lamp_floor", 30.1, 9.4, 0.6, 0.6, {lamp: true}); add("plant_big", 29.8, 17.8, 1, 1); add("armchair", 26, 16, 1, 1); add("lamp_floor", 25.1, 17.6, 0.6, 0.6, {lamp: true});
@@ -379,6 +387,21 @@ function buildLayout() {
     ags.slice(0, 4).forEach((a, i) => desks.push({who: a.name, ...slots[i], chair: (slots[i].facing === "sw" ? "chair_front" : "chair_back") + (["", "_coral", "_mustard", "_teal"][hash(dept) % 4]), decor: [DECOR[(i * 3 + hash(dept)) % DECOR.length]]}));
   });
   if (game) rooms.push({id: "game", name: "Game corner", x: 18, y: 14, w: 6, h: 5});
+  // move the whole plan BK rows forward; decor on the old back wall stays on the new one
+  tiles.unshift(...Array.from({length: BK}, (_, y) => Array.from({length: FW}, (_, x) => (x * 3 + y * 5) % 7 === 0 ? "floor_wood_1" : "floor_marble")));
+  for (const g of glass) g.y += BK; for (const r of rooms) r.y += BK;
+  for (const it of items) if (!(it.layer === "wall" && it.y === 0)) it.y += BK;
+  for (const d of desks) { d.y += BK; d.seat = [d.seat[0], d.seat[1] + BK]; }
+  for (let x = 0; x < FW; x++) walls.push({s: x <= 11 ? "wall_x_solid" : "wall_x_window", x, y: 0});
+  for (let y = 0; y < FD; y++) walls.push({s: "wall_y_window", x: 0, y});
+  // the studio: one open hall across the back, entered from the meeting room and the kitchen
+  for (let x = 0; x < FW; x++) pane({s: x === 8 || x === 25 ? "glass_door_x" : "glass_x", x, y: BK, axis: "x"});
+  add("board_analytics", 14.4, 0, 2.4, 0.1, {layer: "wall"}); add("poster_2", 20.4, 0, 0.8, 0.1, {layer: "wall"});
+  add("bookshelf", 0.4, 0.1, 1.6, 0.45); add("bookshelf", 2.2, 0.1, 1.6, 0.45); add("plant_big", 4.2, 0, 1, 1); add("lamp_floor", 5.4, 3.6, 0.6, 0.6, {lamp: true});
+  add("rug", 12.2, 1.4, 3, 2, {layer: "floor"}); add("meeting_table", 12.5, 1.8, 2.4, 1.4); for (const [x, y] of [[11.9, 2.1], [11.9, 2.8], [15.2, 2.1], [15.2, 2.8]]) add("stool", x, y, 0.6, 0.6);
+  add("sofa_mustard", 19, 0.6, 2, 1); add("armchair", 21.6, 0.8, 1, 1); add("coffee_table", 19.4, 2.2, 1.2, 0.8); add("plant_small", 23.2, 0.3, 0.5, 0.5);
+  add("plant_ficus", 29.6, 0.2, 0.8, 0.8); add("cabinet", 28.4, 0.2, 0.8, 0.6); add("plant_small", 9.6, 3.9, 0.5, 0.5);
+  rooms.push({id: "studio", name: "Studio", x: 0, y: 0, w: FW, h: BK});
   const seats = {}; for (const d of desks) seats[d.who] = d;
   layout = {tiles, walls, glass, items, desks, rooms, seats, W: FW, H: FD, sig: L.agents.map(a => a.name + a.department).join(), shell: null};
   rooms.push({id: "street", name: "Kahveci street", x: 0, y: FD, w: FW, h: 4});
@@ -391,8 +414,9 @@ function buildLayout() {
 // FD+0-3 near pavement | FD+4-7 road (lane east, lane west) | FD+8-13 far pavement | FD+14-15 verge; Y(n) is row n of the old 16-deep plan
 const Y = (n) => n + FD - 16;
 // the back garden west of the office: a path from the front pavement north, a branch west, benches facing the path
-const GX = -13, GARDEN_PATH = (x, y) => (x === -3 || x === -2) && y >= 10 || (y === 14 || y === 15) && x >= -11 && x < -3;
-const SD = 16, WH = FD + SD, DOOR = [10, 11.6], SX0 = -16, SX1 = FW + 16;  // the road runs past both frame edges
+const GX = -13, GXE = FW + 15, GARDEN_PATH = (x, y) => (x === -3 || x === -2) && y >= 10 || (y === 14 || y === 15) && x >= -11 && x < -3
+  || (x === FW + 1 || x === FW + 2) && y >= 10 || (y === 14 || y === 15) && x > FW + 2 && x <= FW + 12;  // west and east gardens, joined by the front pavement
+const BACK = -11, SD = 16, WH = FD + SD, DOOR = [10, 11], SX0 = -16, SX1 = FW + 16;  // the road runs past both frame edges
 const ROAD = [Y(20), Y(24)], CROSS = [10, 12], LANES = [{y: Y(21.3), v: 2.6, s: "xp"}, {y: Y(22.7), v: -2.2, s: "xn"}];
 const S = (x, y, f) => ({x, y: Y(y), f});
 const VENUE = {
@@ -403,12 +427,13 @@ const VENUE = {
 };
 function buildStreet() {
   const st = [], props = [];
-  for (let y = 8; y < WH; y++) for (let x = SX0; x < SX1; x++) {
-    if (y < FD && x >= 0 && x < FW) continue;  // the office itself
+  for (let y = BACK; y < WH; y++) for (let x = SX0; x < SX1; x++) {
+    if (y >= 0 && y < FD && x >= 0 && x < FW) continue;  // the office itself
+    if (y < 0) { st.push({s: y === -8 || y === -3 ? "asphalt_line_x" : y === -5 ? "asphalt_dash_x" : y < -3 ? "asphalt" : (x * 3 - y) % 7 === 0 ? "paving_1" : "paving_0", x, y: y < -8 ? y : y}); continue; }
     const t = y < FD || y >= Y(30) ? `grass_${(x * 7 + y * 13 & 0xff) % 3}`
       : y >= ROAD[0] && y < ROAD[1] ? (x >= CROSS[0] && x < CROSS[1] ? "crosswalk" : y === ROAD[0] + 2 ? "asphalt_dash_x" : y === ROAD[0] ? "asphalt_line_x" : "asphalt")
       : (x * 3 + y) % 7 === 0 ? "paving_1" : "paving_0";
-    if (x < 0 && y < FD && GARDEN_PATH(x, y)) { st.push({s: "paving_1", x, y}); continue; }
+    if ((x < 0 || x >= FW) && y < FD && GARDEN_PATH(x, y)) { st.push({s: "paving_1", x, y}); continue; }
     st.push({s: t, x, y});
   }
   const add = (s, x, y, w, d, extra = {}) => props.push({s, x, y, w, d, ...extra});
@@ -417,33 +442,38 @@ function buildStreet() {
   add("simit_cart", 2.2, Y(25.6), 1.6, 0.9, {own: true});
   for (const x of [-10, -4, 2, 8, 14, 20, 26, 32, 38, 44]) add("lamppost", x + 0.5, Y(19.5), 0.4, 0.4, {point: true, lamp: true});
   for (const x of [-7, -1, 5.6, 21, 27, 33, 39, 45]) add("lamppost", x + 0.5, Y(24.5), 0.4, 0.4, {point: true, lamp: true});
+  for (const [x, y] of [[-14, 2], [-11, 5], [-8, 1.4], [-5, 4.6], [-2.4, 2], [FW + 2.6, 2.4], [FW + 6, 5.2], [FW + 9.4, 1.6], [FW + 12.6, 4.4], [FW + 15, 1.2],
+    ...[-12, -4, 4, 12, 20, 28, 36, 44].map(x => [x, -0.6]), ...[-15, -7, 1, 9, 17, 25, 33, 41].map(x => [x + 0.5, -9.6])])
+    add(["tree_linden", "tree_maple", "tree_oak", "tree_birch"][(x * 7 + y * 3 & 0xff) % 4], x + 0.5, y, 0.6, 0.6, {point: true, back: true});
   for (const x of [-13, -9, -3, 1, 6, 9, 21, 25, 30, 34, 38, 43]) add(["tree_linden", "tree_maple", "tree_oak", "tree_birch"][(x + 20) % 4], x + 0.5, Y(30.7), 0.6, 0.6, {point: true});
-  for (const [x, y] of [[-6, 9.6], [-7.4, 10.4], [-5.6, 11.4], [-12, 10], [-10.8, 9.2], [-12, 17.4], [-10.6, 18.4], [-12.4, 19.4], [-7, 18.6], [FW + 3, 11], [FW + 8, 17], [FW + 13, 9.5]]) add(["tree_pine", "tree_oak", "tree_linden"][(x + 30) % 3], x + 0.5, y + 0.5, 0.6, 0.6, {point: true});
+  for (const [x, y] of [[-6, 9.6], [-7.4, 10.4], [-5.6, 11.4], [-12, 10], [-10.8, 9.2], [-12, 17.4], [-10.6, 18.4], [-12.4, 19.4], [-7, 18.6], [FW + 3, 11], [FW + 8, 17], [FW + 13, 9.5], [FW + 5, 10], [FW + 6.2, 9.2], [FW + 10, 18], [FW + 11.2, 19], [FW + 14, 16.4], [FW + 4.4, 18.6]]) add(["tree_pine", "tree_oak", "tree_linden"][(x + 30) % 3], x + 0.5, y + 0.5, 0.6, 0.6, {point: true});
   add("bench", 3, Y(17.4), 2, 1); add("trash", 8.6, Y(19.3), 0.4, 0.4, {point: true}); add("bike_rack", 15.6, Y(17.2), 1, 1); add("planter", 18.2, Y(17.4), 1, 1);
   add("bench", 22.4, Y(26.6), 2, 1); add("planter", 0.2, Y(28.4), 1, 1);
-  add("bench", -10, 12.9, 2, 1); add("bench", -6.6, 12.9, 2, 1); add("bush", -4.6, 11.2, 0.6, 0.6, {point: true}); add("bush_red", -8, 17, 0.6, 0.6, {point: true});
+  add("bench", -10, 12.9, 2, 1, {back: true}); add("bench", -6.6, 12.9, 2, 1, {back: true}); add("bush", -4.6, 11.2, 0.6, 0.6, {point: true}); add("bush_red", -8, 17, 0.6, 0.6, {point: true});
+  add("bench", FW + 5, 12.9, 2, 1, {back: true}); add("bench", FW + 8.5, 12.9, 2, 1, {back: true}); add("bush", FW + 4, 16.6, 0.6, 0.6, {point: true}); add("bush_red", FW + 11, 12.4, 0.6, 0.6, {point: true}); add("bush", FW + 7.6, 16.4, 0.6, 0.6, {point: true});
   layout.street = st; layout.props = props;
   // seat manifest: footprint, approach point, seat point, facing; one occupant at a time
   const seat = (id, kind, x, y, f, ap, fp) => ({id, kind, x, y, f, ap: ap || [x, y], fp, who: null});
   const out = (id, x, y, f, tx, ty) => seat(id, "outdoor", x, Y(y), f, null, [tx, Y(ty), 1, 1]);
   layout.seatList = [
     out("out1", 9.3, 27.5, "ne", 9.1, 26.2), out("out2", 10.4, 26.8, "nw", 9.1, 26.2), out("out3", 7.1, 28.9, "ne", 6.9, 27.6), out("out4", 8.2, 28.2, "nw", 6.9, 27.6),
-    seat("sofa1", "sofa", 26, 10.5, "sw", [26, 11.2], [25.5, 9.9, 2, 1]), seat("sofa2", "sofa", 27, 10.5, "sw", [27, 11.2], [25.5, 9.9, 2, 1]),
-    seat("arm1", "sofa", 29.7, 8.2, "sw", [29.7, 8.9], [29.2, 7.6, 1, 1]),
+    seat("sofa1", "sofa", 26, 10.5 + BK, "sw", [26, 11.2 + BK], [25.5, 9.9 + BK, 2, 1]), seat("sofa2", "sofa", 27, 10.5 + BK, "sw", [27, 11.2 + BK], [25.5, 9.9 + BK, 2, 1]),
+    seat("arm1", "sofa", 29.7, 8.2 + BK, "sw", [29.7, 8.9 + BK], [29.2, 7.6 + BK, 1, 1]), seat("studio1", "sofa", 19.5, 1.1, "sw", [19.5, 1.9], [19, 0.6, 2, 1]), seat("studio2", "sofa", 20.5, 1.1, "sw", [20.5, 1.9], [19, 0.6, 2, 1]),
     seat("simit1", "stand", 1.6, Y(27.1), "ne"), seat("simit2", "stand", 4.6, Y(26.2), "nw"),
-    seat("garden1", "garden", -9, 13.4, "sw"), seat("garden2", "garden", -5.6, 13.4, "sw"),  // north of the west path, facing it
+    seat("garden1", "garden", -9, 13.4, "sw"), seat("garden2", "garden", -5.6, 13.4, "sw"),  // north of the paths, facing them
+    seat("garden3", "garden", FW + 6, 13.4, "sw"), seat("garden4", "garden", FW + 9.5, 13.4, "sw"),
   ];
   // walk grid at half tiles: furniture, glass and the office front block; the door, glass doors and the crosswalk stay open
-  const N = 2, gw = (FW - GX) * N, gh = WH * N, block = new Uint8Array(gw * gh);
+  const N = 2, gw = (GXE - GX) * N, gh = WH * N, block = new Uint8Array(gw * gh);
   const box = (x, y, w, d) => { x -= GX; for (let j = Math.max(0, Math.floor(y * N)); j < Math.min(gh, Math.ceil((y + d) * N)); j++) for (let i = Math.max(0, Math.floor(x * N)); i < Math.min(gw, Math.ceil((x + w) * N)); i++) block[j * gw + i] = 1; };
-  box(GX, 0, -GX, 8); box(-0.25, 0, 0.5, FD);  // no ground behind the garden; the office west wall
+  box(GX, 0, -GX, 8); box(FW, 0, GXE - FW, 8); box(-0.25, 0, 0.5, FD); box(FW - 0.25, 0, 0.5, FD);  // no ground behind the gardens; the side walls
   for (const it of layout.items) if (!it.layer) box(it.x, it.y, it.w, it.d);
   for (const d of layout.desks) box(d.x, d.y, d.s === "desk_director" ? 2.4 : 2, d.s === "desk_director" ? 1.2 : 1);
   for (const g of layout.glass) if (!/door/.test(g.s)) g.axis === "x" ? box(g.x, g.y - 0.2, 1, 0.4) : box(g.x - 0.2, g.y, 0.4, 1);
   box(0, FD - 0.25, DOOR[0], 0.5); box(DOOR[1], FD - 0.25, FW - DOOR[1], 0.5);
-  for (const p of props) p.point ? box(p.x - p.w / 2, p.y - p.d / 2, p.w, p.d) : box(p.x, p.y, p.w, p.d);
-  box(GX, ROAD[0], CROSS[0] - GX, ROAD[1] - ROAD[0]); box(CROSS[1], ROAD[0], FW - CROSS[1], ROAD[1] - ROAD[0]);  // cross only at the crosswalk
-  box(GX, Y(30), FW - GX, 2);  // the verge
+  for (const p of props) if (p.y >= 0 && p.x >= GX && p.x < GXE) p.point ? box(p.x - p.w / 2, p.y - p.d / 2, p.w, p.d) : box(p.x, p.y, p.w, p.back ? 0.4 : p.d);  // a bench blocks only its back, so the seat stays reachable
+  box(GX, ROAD[0], CROSS[0] - GX, ROAD[1] - ROAD[0]); box(CROSS[1], ROAD[0], GXE - CROSS[1], ROAD[1] - ROAD[0]);  // cross only at the crosswalk
+  box(GX, Y(30), GXE - GX, 2);  // the verge
   for (const v of Object.values(VENUE)) box(v.npc.x - 0.4, v.npc.y - 0.3, 0.8, 0.6);
   layout.grid = {N, gw, gh, block};
 }
@@ -452,10 +482,10 @@ function findPath(from, to) {  // A* on the half-tile grid, 8 directions without
   const [sx, sy] = cell(from), [ex, ey] = cell(to), S0 = sy * gw + sx, E = ey * gw + ex;
   const open = (i) => i === S0 || i === E || !block[i];
   const g = new Float32Array(gw * gh).fill(Infinity), came = new Int32Array(gw * gh).fill(-1), done = new Uint8Array(gw * gh);
-  const h = (i) => Math.hypot(i % gw - ex, Math.floor(i / gw) - ey), heap = [[h(S0), S0]]; g[S0] = 0;
+  const h = (i) => Math.hypot(i % gw - ex, Math.floor(i / gw) - ey), heap = [[h(S0), S0]]; g[S0] = 0; let best = S0;
   while (heap.length) {
     let bi = 0; for (let k = 1; k < heap.length; k++) if (heap[k][0] < heap[bi][0]) bi = k;  // shortcut: linear pick, fine for 2.2k cells
-    const [, i] = heap.splice(bi, 1)[0]; if (done[i]) continue; done[i] = 1;
+    const [, i] = heap.splice(bi, 1)[0]; if (done[i]) continue; done[i] = 1; if (h(i) < h(best)) best = i;
     if (i === E) break;
     const x = i % gw, y = (i - x) / gw;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
@@ -466,9 +496,9 @@ function findPath(from, to) {  // A* on the half-tile grid, 8 directions without
       if (ng < g[j]) { g[j] = ng; came[j] = i; heap.push([ng + h(j), j]); }
     }
   }
-  if (came[E] < 0 && E !== S0) return [to];  // unreachable: walk straight rather than freeze
-  const pts = []; for (let i = E; i !== S0 && i >= 0; i = came[i]) pts.push([(i % gw + 0.5) / N + GX, (Math.floor(i / gw) + 0.5) / N]);
-  pts.reverse(); pts[pts.length - 1] = to; return pts;
+  const end = came[E] >= 0 || E === S0 ? E : best;  // goal walled in: walk to the nearest reachable cell, never through glass
+  const pts = []; for (let i = end; i !== S0 && i >= 0; i = came[i]) pts.push([(i % gw + 0.5) / N + GX, (Math.floor(i / gw) + 0.5) / N]);
+  pts.reverse(); if (end === E && pts.length) pts[pts.length - 1] = to; else pts.push(to); return pts;
 }
 // errands run in the browser only: no purchase, no model call. New work ends them.
 const errands = {};
@@ -479,7 +509,7 @@ function releaseSeat(who) { for (const s of layout.seatList) if (s.who === who) 
 function leaveLine(who) { for (const v of Object.values(VENUE)) v.line = v.line.filter(n => n !== who); }
 function startErrand(name, kind) {  // kind: "cafe_sit" | "cafe_go" | "simit" | "garden"
   if (errands[name] || ["secretary"].includes(name)) return false;
-  if (kind === "garden") { const seat = claimSeat(["garden"], name); if (!seat) return false; errands[name] = {kind, phase: "to_seat", item: null, seat, until: 0}; return true; }
+  if (kind === "garden") { const free = layout.seatList.filter(x => x.kind === "garden" && !x.who), seat = free[hash(name) % (free.length || 1)]; if (seat) seat.who = name; if (!seat) return false; errands[name] = {kind, phase: "to_seat", item: null, seat, until: 0}; return true; }
   const venue = kind === "simit" ? "simit" : "cafe"; VENUE[venue].line.push(name);
   errands[name] = {kind, venue, phase: "queue", item: null, seat: null, until: 0};
   return true;
@@ -581,8 +611,25 @@ function carStep(c, dt) {
   c.x += L0.v * dt;
   if ((c.x - end) * dir >= 0) { c.passes++; c.wait = 1.5 + Math.random() * 4; c.x = start; window.__carLog?.push([c.id, c.s, performance.now()]); }
 }
+// low-contrast neighbour blocks behind the office: [x, y, w, d, height]; drawn first, in scene coordinates
+const BLOCKS = [...[-26, -19, -12, -5, 2, 9, 16, 23, 30, 37, 44, 51].map((x, i) => [x, -19, 6 - i % 2, 6, 46 + (i * 37 % 5) * 14]),
+  ...[-6, 2, 10, 18].map((y, i) => [-27, y, 6, 6, 34 + i * 10]), ...[-6, 2].map((y, i) => [SX1 + 5, y, 6, 6, 40 + i * 16])];
+function surroundings() {
+  const P = (pts, c) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
+  P([iso(-260, -240), iso(300, -240), iso(300, WH + 260), iso(-260, WH + 260)], "#A7BC8A");  // open ground: no sky shows at any zoom or pan
+  P([iso(SX0 - 20, BACK - 12), iso(SX1 + 20, BACK - 12), iso(SX1 + 20, BACK), iso(SX0 - 20, BACK)], "#CBC4B6");  // back pavement past the tiles
+  for (const [x, y, w, d, h] of [...BLOCKS].sort((u, v) => u[0] + u[1] - v[0] - v[1])) {
+    const x1 = x + w, y1 = y + d;
+    P([iso(x, y1), iso(x1, y1), iso(x1, y1, h), iso(x, y1, h)], "#D6CEC0");
+    P([iso(x1, y), iso(x1, y1), iso(x1, y1, h), iso(x1, y, h)], "#C4BBAC");
+    P([iso(x, y, h), iso(x1, y, h), iso(x1, y1, h), iso(x, y1, h)], "#E2DBCE");
+    for (let z = 12; z < h - 6; z += 14) for (let k = 0.6; k < w - 0.4; k += 1.2) P([iso(x + k, y1, z), iso(x + k + 0.6, y1, z), iso(x + k + 0.6, y1, z + 7), iso(x + k, y1, z + 7)], "#BFC6C8");
+    for (let z = 12; z < h - 6; z += 14) for (let k = 0.6; k < d - 0.4; k += 1.2) P([iso(x1, y + k, z), iso(x1, y + k + 0.6, z), iso(x1, y + k + 0.6, z + 7), iso(x1, y + k, z + 7)], "#AFB5B6");
+  }
+}
 function drawStreet(put, t, dt) {
   const r = cv.getBoundingClientRect(), m = 40 * view.z;
+  surroundings();
   for (const g of layout.street) { const [sx, sy] = iso(g.x, g.y); if (sx < -m || sx > r.width + m || sy < -m || sy > r.height + m) continue; spr(g.s, g.x, g.y); }
   for (let x = SX0; x < SX1; x++) if (x < CROSS[0] || x >= CROSS[1]) spr("curb", x, ROAD[0]);
   for (const p of layout.props) {
@@ -599,7 +646,8 @@ function drawStreet(put, t, dt) {
 let scene = "office";
 function fit() {  // frame the office, or the street in front of it
   const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
-  cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);  // whole device pixels: the browser never rescales the bitmap
+  DPX = cv.width / r.width; ctx.setTransform(DPX, 0, 0, cv.height / r.height, 0, 0); ctx.imageSmoothingEnabled = false;
   if (!layout) return;
   // the screen box of the chosen area at zoom 1, walls and roofs included; the biggest sixteenth-step zoom that fits it whole
   frame(scene === "street" ? [[0, FD, 70], [19, FD, 70], [0, Y(30.5), 0], [19, Y(30.5), 0]]
@@ -607,12 +655,14 @@ function fit() {  // frame the office, or the street in front of it
   home = view.z;
 }
 // the whole drawn map (garden, office, street): the furthest the camera goes and the box panning stays inside
-const MAPBOX = () => [[GX, 8, 0], [FW, 0, 96], [GX, Y(31.5), 0], [FW + 4, Y(31.5), 0], [FW + 4, 8, 0], [0, 0, 96]];
+const MAPBOX = () => [[GX, BACK, 0], [GXE, BACK, 0], [FW, 0, 96], [GX, Y(31.5), 0], [GXE, Y(31.5), 0], [0, 0, 96]];
 let home = 1;
 function mapRect() { const B = MAPBOX(), X = B.map(([x, y]) => (x - y) * TW / 2), Yy = B.map(([x, y, z]) => (x + y) * TH / 2 - z); return [Math.min(...X), Math.min(...Yy), Math.max(...X), Math.max(...Yy)]; }
-function zMin() { const r = cv.getBoundingClientRect(), [x0, y0, x1, y1] = mapRect(); return Math.min(home, Math.min(r.width / (x1 - x0), (r.height - 44) / (y1 - y0))); }
+function zMin() { const r = cv.getBoundingClientRect(), [x0, y0, x1, y1] = mapRect(); return Math.min(home, Math.max(ZFLOOR, Math.min(r.width / (x1 - x0), (r.height - 44) / (y1 - y0)))); }
+const ZFLOOR = 0.5;  // below this sprites turn to noise; the ground around the map fills any spare screen
 function clampView() {  // the screen centre stays over the drawn map, so the camera never drifts into empty space
-  const r = cv.getBoundingClientRect(), [x0, y0, x1, y1] = mapRect(), z = view.z, cx = r.width / 2, cy = (r.height - 44) / 2;
+  const r = cv.getBoundingClientRect(), [a0, b0, a1, b1] = mapRect(), z = view.z, cx = r.width / 2, cy = (r.height - 44) / 2;
+  const ix = (a1 - a0) * 0.3, iy = (b1 - b0) * 0.24, x0 = a0 + ix, x1 = a1 - ix, y0 = b0 + iy, y1 = b1 - iy;  // the map is a diamond: keep the centre off its empty box corners
   view.x = Math.min(cx - x0 * z, Math.max(cx - x1 * z, view.x)); view.y = Math.min(cy - y0 * z, Math.max(cy - y1 * z, view.y));
 }
 function zoomAt(k, mx, my) {
@@ -663,7 +713,8 @@ function statusOf(a, W) {
   }
   return "idle";
 }
-const BREAKS = [[24.6, 1.4, "ne"], [25.6, 1.5, "ne"], [26.6, 1.4, "ne"], [26.5, 12.6, "nw"], [28.5, 12.8, "nw"], [20.5, 16.9, "nw"], [22.5, 17.0, "nw"], [29.5, 15.5, "nw"]];
+const BREAKS = [[24.6, 1.4, "ne"], [25.6, 1.5, "ne"], [26.6, 1.4, "ne"], [26.5, 12.6, "nw"], [28.5, 12.8, "nw"], [20.5, 16.9, "nw"], [22.5, 17.0, "nw"], [29.5, 15.5, "nw"]].map(([x, y, f]) => [x, y + BK, f])
+  .concat([[13, 3.6, "ne"], [14.6, 3.6, "ne"], [7, 2.4, "se"]]);  // the last three stand in the studio
 function onBreak(name, W) {  // idle people take a short coffee break now and then
   if (W[name] || ["secretary", "general_manager"].includes(name)) return false;
   return ((now() / 420 + (hash(name) % 97) / 97) % 1) < 0.09;
@@ -671,11 +722,11 @@ function onBreak(name, W) {  // idle people take a short coffee break now and th
 function target(a, meeting, W) {  // [x, y, facing, seated]
   if (meeting && meeting.attendees.includes(a.name)) {
     const k = meeting.attendees.indexOf(a.name), n = meeting.attendees.length, ang = k / n * Math.PI * 2;
-    return [9 + Math.cos(ang) * 2.1, 2.5 + Math.sin(ang) * 1.5, Math.sin(ang) > 0 ? "nw" : "se", false];
+    return [9 + Math.cos(ang) * 2.1, 2.5 + BK + Math.sin(ang) * 1.5, Math.sin(ang) > 0 ? "nw" : "se", false];
   }
   if (onBreak(a.name, W)) { const b = BREAKS[hash(a.name) % BREAKS.length]; return [b[0], b[1], b[2], false]; }
   const d = layout.seats[a.name];
-  return d ? [d.seat[0], d.seat[1], d.facing, true] : [4.5, 11, "se", false];
+  return d ? [d.seat[0], d.seat[1], d.facing, true] : [4.5, 11 + BK, "se", false];
 }
 function animFor(st, seated, walking, onBreakNow) {
   if (walking) return "walk";
@@ -716,7 +767,7 @@ function draw() {
   const g = ctx.createLinearGradient(0, 0, 0, r.height);
   g.addColorStop(0, night ? "#141a33" : dusk ? "#f2a679" : "#9cc7e6"); g.addColorStop(1, night ? "#2a2440" : dusk ? "#5d4a72" : "#F2F0EB");
   ctx.fillStyle = g; ctx.fillRect(0, 0, r.width, r.height);
-  slab();
+
   const W = working(), meeting = liveMeeting(), items = [];
   const put = (d, f) => items.push({d, f});
   drawStreet(put, t, dt); drawShell(); kanbanNotes();
@@ -805,7 +856,7 @@ function draw() {
   ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
   const placed = [];
   if (view.z < 2.5) for (const rm of layout.rooms) {  // team signs over the back wall of the room; up close the name tags take over
-    if (rm.id === "street" || scene === "street") continue;
+    if (rm.id === "street" || scene === "street" && view.z >= 0.75) continue;  // zoomed out, the street view names the rooms too
     const [sx, sy] = iso(rm.x + rm.w / 2, rm.y, 40);
     ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace"; const tw = ctx.measureText(rm.name).width + 14, bx = [sx - tw / 2, sy - 12, sx + tw / 2, sy + 3];
     if (placed.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1])) continue;  // crowded at a far zoom: the legend chips name every room
@@ -819,7 +870,7 @@ function draw() {
     if (!a._xy) continue;
     const [x] = a._xy, top = a._top, st = a._st, bob = REDUCE.matches ? 0 : Math.round(Math.sin(t * 3 + hash(a.name)) * 1.5);
     if (ICON[st]) { const fi = frameOf(ICON[st]); if (fi) { const [img, f] = fi, k = Math.max(1.5, view.z); ctx.drawImage(img, f.frame.x, f.frame.y, f.frame.w, f.frame.h, Math.round(x + 4 * view.z), Math.round(top - f.frame.h * k + bob - (st === "wait" ? 4 : 0)), f.frame.w * k, f.frame.h * k); } }
-    const show = a.name === selected || view.z >= 0.75;  // far out: room names and the selected person only
+    const show = a.name === selected || a.name === hover || view.z >= 0.75;  // far out: rooms, the selected and hovered person; status icons stay
     if (!show) continue;
     ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
     const name = a.title.length > 16 ? a.title.slice(0, 15) + "." : a.title, tw = ctx.measureText(name).width + 18, ty = top - 4;
@@ -889,14 +940,34 @@ cv.addEventListener("wheel", (e) => {
 addEventListener("resize", fit);
 
 // ---- top: task flow --------------------------------------------------------------------------
+const STUCK = 1800, ATT = {waiting_approval: 0, needs_info: 1, needs_confirmation: 1, stuck: 2, failed: 3, error: 3, partial: 3};
+const stuck = (t) => t.status === "running" && t.last_ts && now() - t.last_ts > STUCK;
+function flowOf(t) {  // Secretary → Gmail + Time Manager → Secretary: agents in one wave ran side by side
+  let p = {}; try { p = JSON.parse(t.plan || "{}"); } catch (e) {}
+  const st = p.steps || []; if (!st.length) return "";
+  const byId = Object.fromEntries(st.map(x => [x.id, x])), depth = {};
+  const d = (x, k = 0) => x.id in depth ? depth[x.id] : (depth[x.id] = k > st.length ? 0 : (x.after || []).filter(a => byId[a]).reduce((m, a) => Math.max(m, 1 + d(byId[a], k + 1)), 0));
+  const waves = []; st.forEach(x => { const w = waves[d(x)] ||= []; if (!w.includes(x.agent)) w.push(x.agent); });
+  const mid = waves.filter(Boolean).map(w => w.map(label).join(" + "));
+  return p.source === "direct" ? ["You", ...mid].join(" → ") : ["Secretary", ...mid, ...(st.length > 1 ? ["Secretary"] : [])].join(" → ");
+}
+let found = null;  // search results from the whole history, or null for the live list
+async function findTasks() {
+  const q = $("#taskQ").value.trim(), st = $("#taskSt").value;
+  found = q || st ? await fetch(`/api/tasks?q=${encodeURIComponent(q)}&status=${encodeURIComponent(st)}`).then(r => r.json()).catch(() => []) : null;
+  renderFlow();
+}
+$("#taskQ").oninput = () => { clearTimeout(findTasks.t); findTasks.t = setTimeout(findTasks, 250); }; $("#taskSt").onchange = findTasks;
 function renderFlow() {
-  if (!L.tasks.length) return;
+  if (found && !found.length) { $("#flow").innerHTML = `<span class="muted">No task matches. Clear the search to see the latest.</span>`; return; }
+  if (!L.tasks.length && !found) return;
   const path = {};
   for (const s of [...L.steps].reverse()) { if (!s.task_id) continue; const p = path[s.task_id] ||= []; if (p[p.length - 1] !== s.agent) p.push(s.agent); }
-  $("#flow").innerHTML = L.tasks.map(t => {
-    const live = !t.status || t.status === "running";
+  const att = (t) => ATT[stuck(t) ? "stuck" : t.status] ?? 9;
+  $("#flow").innerHTML = (found || [...L.tasks].sort((u, v) => att(u) - att(v) || v.id - u.id)).map(t => {
+    const live = !t.status || t.status === "running", sk = stuck(t), fl = flowOf(t);
     return `<div class="task ${live ? "live" : ""}" title="${esc(t.text)}" role="button" tabindex="0" onclick="openTask(${t.id})" onkeydown="if(event.key==='Enter')openTask(${t.id})" style="cursor:pointer"><div class="t">#${t.id} ${esc(t.text)}</div>`
-      + `<div class="p"><span class="badge s-${esc(t.status || "running")}">${esc(stLabel(t.status || "running"))}</span>${esc((path[t.id] || []).map(label).join(" → ") || t.source)}</div></div>`;
+      + `<div class="p"><span class="badge s-${sk ? "partial" : esc(t.status || "running")}">${sk ? "Stuck" : esc(stLabel(t.status || "running"))}</span>${t.demo ? `<span class="tag demo">Demo output</span>` : t.real && t.status === "done" ? `<span class="tag real">Real output</span>` : ""}${esc(fl || (path[t.id] || []).map(label).join(" → ") || t.source)}</div></div>`;
   }).join("");
 }
 
@@ -974,7 +1045,7 @@ function closeMore() { $("#moreMenu").hidden = true; $("#moreBtn").setAttribute(
 $("#moreBtn").onclick = (e) => { e.stopPropagation(); const open = $("#moreMenu").hidden; $("#moreMenu").hidden = !open; $("#moreBtn").setAttribute("aria-expanded", open); if (open) $("#moreMenu button").focus(); };
 addEventListener("click", (e) => { if (!e.target.closest("#moreMenu")) closeMore(); });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#moreMenu").hidden) { closeMore(); $("#moreBtn").focus(); } });
-$("#giveBtn").onclick = () => giveTask(selected || "secretary");
+$("#giveBtn").onclick = () => giveTask("secretary");  // never carries over the last person you picked
 $("#zoomIn").onclick = () => zoomStep(1); $("#zoomOut").onclick = () => zoomStep(-1);
 const hist = JSON.parse(localStorage.getItem("chat") || "[]");
 function renderChat() {
@@ -999,6 +1070,8 @@ async function sendChat(text, to, cont) {
   if (r.ok) {
     Object.assign(reply, {text: `${r.data.agents.length ? r.data.agents.map(label).join(" → ") + " · " : ""}${stLabel(r.data.status, isTr(text))}${cont ? (isTr(text) ? ` · görev #${cont}` : ` · task #${cont}`) : ""}\n\n${r.data.text}`});
     if (to === "secretary") askTask = r.data.status === "needs_info" ? r.data.task_id : null;
+    if (L.mode === "demo" && r.data.agents.length) reply.text = "Demo output (mock model) · " + reply.text;
+    if (direct && to !== "secretary") setRecipient("secretary");  // the next message goes to the secretary unless you pick someone again
   } else Object.assign(reply, {text: (r.data.error || (isTr(text) ? "İstek başarısız." : "Request failed.")) + (isTr(text) ? " Mesajın saklandı." : " Your message is kept."), retry: {text, to, cont}});
   localStorage.setItem("chat", JSON.stringify(hist.slice(-60))); renderChat(); load();
 }
@@ -1025,11 +1098,14 @@ $("#autoBtn").onclick = async () => {
   const r = await post("/api/jobs", {kind: "task", at: $("#autoAt").value, repeat: $("#autoRepeat").value, text: $("#autoText").value});
   $("#autoMsg").textContent = r.ok ? `Auto task #${r.data.id} added.` : r.data.error; if (r.ok) { $("#autoText").value = ""; load(); }
 };
-async function cancelJob(id) { await post(`/api/jobs/${id}/cancel`, {}); load(); }
 function renderJobs() {
-  const row = (j) => `<div class="job"><div><b>${esc(j.at.replace("T", " "))}</b>${j.repeat ? " · every day" : ""} · ${esc(j.status)}${j.last_status ? ` · last run: <span class="badge s-${esc(j.last_status)}">${esc(j.last_status)}</span>` : ""}<br>${j.result ? `<span class="muted">${esc(j.result.slice(0, 120))}</span><br>` : ""}${esc(j.text)}${j.kind === "meeting" ? `<br><span class="muted">${esc(j.attendees.map(label).join(", "))}</span>` : ""}</div>${j.status === "scheduled" ? `<button onclick="cancelJob(${j.id})">Cancel</button>` : ""}</div>`;
-  $("#meetList").innerHTML = L.jobs.filter(j => j.kind === "meeting").map(row).join("");
-  $("#autoList").innerHTML = L.jobs.filter(j => j.kind === "task").map(row).join("");
+  const when = (j) => j.status === "scheduled" ? `Next run ${j.at.replace("T", " ")}` : j.status === "paused" ? `Paused (was due ${j.at.replace("T", " ")})` : `${j.at.replace("T", " ")}, ${j.status}`;
+  const row = (j) => `<div class="job"><div><b>${esc(when(j))}</b>${j.repeat ? `, every ${j.repeat === "weekly" ? "week" : "day"}` : ""}${j.last_status ? ` · last run: <span class="badge s-${esc(j.last_status)}">${esc(j.last_status)}</span>` : ""}<br>${j.result ? `<span class="muted">${esc(j.result.slice(0, 120))}</span><br>` : ""}${esc(j.text)}${j.kind === "meeting" ? `<br><span class="muted">${esc(j.attendees.map(label).join(", "))}</span>` : ""}</div><div class="row" style="flex-wrap:nowrap">${j.status === "scheduled" ? `<button onclick="jobAct(${j.id},'pause')">Pause</button>` : j.status === "paused" ? `<button onclick="jobAct(${j.id},'resume')">Resume</button>` : ""}${["scheduled", "paused"].includes(j.status) ? `<button onclick="jobAct(${j.id},'cancel')">Cancel</button>` : ""}</div></div>`;
+  const plan = (k) => L.jobs.filter(j => j.kind === k).sort((u, v) => (["scheduled", "paused"].includes(v.status) - ["scheduled", "paused"].includes(u.status)) || (u.status === "scheduled" ? u.at.localeCompare(v.at) : v.at.localeCompare(u.at)));
+  $("#meetList").innerHTML = plan("meeting").map(row).join("");
+  $("#autoList").innerHTML = plan("task").map(row).join("") || `<div class="muted">No auto tasks yet.</div>`;
+}
+async function jobAct(id, act) { await post(`/api/jobs/${id}/${act}`, {}).catch(() => null); load();
 }
 function posterSVG(a, ts) {
   const c = deptColor(a.department), dots = Array.from({length: 22}, (_, i) => { const h = hash(a.name + i); return `<circle cx="${20 + h % 220}" cy="${18 + (h >> 8) % 60}" r="${2 + h % 3}" fill="${PAL[h % 8]}"/>`; }).join("");
@@ -1075,12 +1151,18 @@ async function renderToday() {
   $("#today").innerHTML = (b ? briefHTML(b) : "") + `<div class="tl">${sec("decide", "Needs your decision", "Nothing waits for you.")}${sec("follow", "Follow up", "No failed or due items.")}${sec("ready", "Ready to open", "No new drafts or outputs.")}</div>`;
 }
 const apprBadge = (s) => s === "approved" ? "done" : s === "pending" ? "waiting_approval" : s === "running" ? "running" : "failed";
+async function taskAct(id, act) {  // cancel turns down what the task was waiting to send; retry starts a fresh task
+  if (act === "cancel" && !confirm(`Cancel task #${id}? Anything it was waiting to send is turned down.`)) return;
+  const r = await post(`/api/task/${id}/${act}`, {}).catch(() => ({ok: false, data: {error: "connection lost"}}));
+  const m = document.createElement("div"); m.textContent = r.ok ? (act === "retry" ? `Task #${id} retried as #${r.data.task_id}` : `Task #${id} cancelled`) : `#${id}: ${r.data.error}`; $("#toast").append(m); setTimeout(() => m.remove(), 8000);
+  load(); if (r.ok) openTask(act === "retry" ? r.data.task_id : id);
+}
 async function openTask(id) {
   const d = await fetch(`/api/task/${id}`).then(x => x.json()); const t = d.task; if (!t) return;
   const appr = d.approvals.map(a => `<div class="card"><div><b>#${a.id}</b> ${esc(a.tool)} <span class="badge s-${apprBadge(a.status)}">${esc(a.status)}</span><pre>${esc(a.args)}</pre>${a.result ? `<span class="muted">${esc(a.result.slice(0, 200))}</span>` : ""}</div>${a.status === "pending" ? `<div><button class="main" onclick="decide('approve',${a.id}).then(()=>openTask(${id}))">Approve</button> <button onclick="decide('reject',${a.id}).then(()=>openTask(${id}))">Reject</button></div>` : ""}</div>`).join("");
   const outs = d.outputs.map(s => { let o = {}; try { o = JSON.parse(s.detail); } catch (e) {} return `<div class="card"><div><b>${esc(o.type || "output")}</b> ${esc(o.subject || "")} ${o.to ? "→ " + esc(o.to) : ""}<br><span class="muted">${esc(o.path || "")}</span></div></div>`; }).join("");
   const tm = (s) => new Date(s.ts * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", second: "2-digit"});
-  const hand = d.steps.filter(s => ["plan", "start", "end", "approval", "skipped", "brief", "greeting", "reply"].includes(s.kind)).map(s => {
+  const hand = d.steps.filter(s => ["plan", "start", "end", "approval", "skipped", "brief", "greeting", "reply", "skill"].includes(s.kind)).map(s => {
     let txt = s.kind, cls = "";
     if (s.kind === "plan") { let p = {}; try { p = JSON.parse(s.detail); } catch (e) {} txt = p.steps?.length ? (p.source === "direct" ? `handed to ${label(p.steps[0].agent)}, picked by you` : `routed to ${p.steps.map(x => label(x.agent)).join(", ")} (${p.source})`) : p.clarify ? "asked you a question" : p.refuse ? "stopped: needs your confirmation" : "planned"; }
     else if (s.kind === "start") txt = "started: " + (s.detail || "").slice(0, 80);
@@ -1088,15 +1170,21 @@ async function openTask(id) {
     else if (s.kind === "approval") { txt = (s.detail || "").slice(0, 90); cls = "wait"; }
     else if (s.kind === "skipped") { txt = "not started: " + (s.detail || "").slice(0, 80); cls = "bad"; }
     else if (s.kind === "reply") txt = "you answered";
+    else if (s.kind === "skill") { txt = (s.detail || "").startsWith("loaded") ? "used skill " + s.detail.replace("loaded skill ", "") : "could not use skill " + (s.detail || "").replace("unavailable: ", ""); cls = s.detail.startsWith("loaded") ? "" : "wait"; }
     return `<li class="${cls}"><span class="muted">${tm(s)}</span> <b>${esc(label(s.agent))}</b> ${esc(txt)}</li>`; }).join("");
   const mods = d.steps.filter(s => s.kind === "model").map(s => { let m = {}; try { m = JSON.parse(s.detail); } catch (e) {}
     return `<div class="card"><div><b>${esc(label(s.agent))}</b> · ${esc(m.purpose === "route" ? "routing" : m.purpose || "")} · <code>${esc(m.model || s.model)}</code> · ${esc(m.tier || "")} · effort ${esc(m.effort || "CLI default")}${m.strong_requested ? " · strongest model picked" : ""}${(m.fallback || []).length ? `<br><span class="muted">Fallback: ${esc(m.fallback.join("; ").slice(0, 300))}</span>` : ""}${m.cache_read_tokens ? `<br><span class="muted">Cache read reported by the provider: ${m.cache_read_tokens} tokens</span>` : ""}</div></div>`; }).join("");
   const quota = limits && Object.entries(limits.provider_quota || {}).map(([p, q]) => `${p}: limit error at ${new Date(q.ts * 1000).toLocaleTimeString()}`).join("; ");
   const steps = d.steps.filter(s => !["start", "end", "model"].includes(s.kind)).map(s => `${label(s.agent)} · ${s.kind}${s.model ? " · " + s.model : ""}${s.cost ? ` · $${(+s.cost).toFixed(4)}` : ""}: ${(s.detail || "").slice(0, 160)}`).join("\n");
-  showDetail(`<div class="row" style="justify-content:space-between"><b>Task #${t.id}</b><span class="badge s-${esc(t.status)}">${esc(stLabel(t.status))}</span></div>
+  const runs = d.steps.filter(s => s.kind === "start").map(s => { const end = d.steps.find(e => e.kind === "end" && e.agent === s.agent && e.ts >= s.ts);
+    const body = d.steps.filter(e => e.agent === s.agent && e.ts >= s.ts && (!end || e.ts <= end.ts) && !["start", "end", "model"].includes(e.kind)).map(e => `${e.kind}: ${(e.detail || "").slice(0, 400)}`).join("\n");
+    return `<details class="step"><summary><b>${esc(label(s.agent))}</b> · ${end ? `${Math.max(0, end.ts - s.ts).toFixed(1)} s · ${end.detail === "ok" ? "finished" : "stopped"}` : "still running"}</summary><pre>${esc(body || "no output recorded")}</pre></details>`; }).join("");
+  const canCancel = ["running", "needs_info", "needs_confirmation", "waiting_approval"].includes(t.status), canRetry = ["failed", "partial", "error", "cancelled"].includes(t.status) || (t.status === "running" && d.steps.length && now() - d.steps[d.steps.length - 1].ts > STUCK);
+  const acts = canCancel || canRetry ? `<div class="row">${canRetry ? `<button class="main" onclick="taskAct(${t.id},'retry')">Retry as a new task</button>` : ""}${canCancel ? `<button onclick="taskAct(${t.id},'cancel')">Cancel task</button>` : ""}</div>` : "";
+  showDetail(`<div class="row" style="justify-content:space-between"><b>Task #${t.id}</b><span class="badge s-${esc(t.status)}">${esc(stLabel(t.status))}</span></div>${acts}
     <p>${esc(t.text)}</p>${t.result ? `<pre>${esc(t.result)}</pre>` : ""}
     ${t.status === "needs_info" ? `<div class="row"><input id="taskReply" class="grow" aria-label="Your answer" placeholder="Answer the question"><button class="main" onclick="sendChat($('#taskReply').value.trim(),'secretary',${t.id});closeTask()">Answer</button></div>` : ""}
-    ${hand ? `<h3>Handoff</h3><ol class="timeline">${hand}</ol>` : ""}
+    ${hand ? `<h3>Handoff</h3><ol class="timeline">${hand}</ol>` : ""}${runs ? `<h3>Steps</h3>${runs}` : ""}
     ${mods ? `<h3>Models</h3>${mods}` : ""}${limits ? `<div class="muted" style="font-size:12px">Strongest models, local count: ${limits.strong_today}/${limits.strong_per_day} today. Provider quota: ${esc(quota || "nothing reported by the provider")}.</div>` : ""}
     ${appr ? `<h3>Approvals</h3>${appr}` : ""}${outs ? `<h3>Outputs</h3>${outs}` : ""}
     <h3>Trace</h3><pre>${esc(steps) || "no steps"}</pre><div class="row"><button onclick="draftScenario(${t.id})">Save as test</button><button onclick="closeTask()">Close</button></div><div id="scn"></div>`);
@@ -1136,7 +1224,8 @@ let lastOk = 0;
 async function load() {
   try { L = await fetch("/api/live").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   catch (e) { $("#conn").textContent = `Offline · last update ${lastOk ? new Date(lastOk).toLocaleTimeString() : "never"} · retrying`; $("#conn").style.color = "var(--bad, #f87171)"; return; }
-  lastOk = Date.now(); $("#conn").textContent = "Live"; $("#conn").style.color = "";
+  lastOk = Date.now(); $("#conn").textContent = "Connected"; $("#conn").style.color = "";
+  $("#mode").hidden = L.mode !== "demo"; $("#mode").textContent = "Demo mode: mock models, no real output"; if (found) findTasks();
   const sig = L.agents.map(a => a.name + a.department).join();
   if (!layout || layout.sig !== sig) { buildLayout(); fit(); renderWho(); }
   const b = L.budget; $("#budget").textContent = `This month $${b.spent_this_month_usd.toFixed(4)} / $${b.monthly_budget_usd} · ${b.mode}`;
