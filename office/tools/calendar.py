@@ -85,9 +85,10 @@ def cal_free_slots(ctx, date: str, min_minutes: int = 45):
     return free or "no free slot"
 
 
-@tool("cal_conflicts", "Find overlapping events in the next N days.", {"days": S("days ahead", "integer")})
-def cal_conflicts(ctx, days: int = 7):
-    now = dt.datetime.now()
+@tool("cal_conflicts", "Find overlapping events in the next N days (from today, or from start: YYYY-MM-DD).",
+      {"days": S("days ahead", "integer"), "start": S("first day, default today")})
+def cal_conflicts(ctx, days: int = 7, start: str = ""):
+    now = dt.datetime.fromisoformat(start) if start else dt.datetime.now()
     evs = [e for e in events() if now <= e["dtstart"] <= now + dt.timedelta(days=days)]
     clashes = []
     for i, a in enumerate(evs):

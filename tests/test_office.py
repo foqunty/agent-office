@@ -1160,3 +1160,23 @@ def test_drafts_work_when_the_output_folder_is_outside_the_repo(tmp_path, monkey
     ctx = types.SimpleNamespace(agent="content_creator", router=types.SimpleNamespace(mock=True))
     assert "saved in" in REGISTRY["ig_draft_post"].run(ctx, {"caption": "one"})
     assert "draft saved" in REGISTRY["wa_draft_reply"].run(ctx, {"to": "family", "text": "hi"})
+
+
+def test_readme_demo_finds_the_conflict_and_leaves_a_draft(office, tmp_path, monkeypatch):
+    from office.tools import gmail
+    monkeypatch.setattr(gmail, "OUT", tmp_path)
+    ans = office.ask("Resolve Thursday's conflict and draft a reply to Emma.")
+    assert ans.status == "done" and {"gmail", "time_manager"} <= set(ans.agents)
+    assert "Murat ile kurulum testi" in ans.text  # the overlap on the synthetic calendar
+    outs = [s for s in office.memory.steps(ans.task_id) if s["kind"] == "output"]
+    assert outs and len(list((tmp_path / "drafts").iterdir())) == 1
+
+
+def test_a_cancelled_task_stays_cancelled(office):
+    tid = office.memory.new_task("long job", "panel")
+    office.memory.finish_task(tid, "cancelled", "Cancelled by the user.")
+    office.memory.finish_task(tid, "done", "late result")
+    assert office.memory.task(tid)["status"] == "cancelled"
+    from office.agent import Agent
+    res = Agent(office.cfg.agents["gmail"], office).run("draft a reply", tid)
+    assert not res.ok and res.text == "Cancelled by the user."

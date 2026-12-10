@@ -95,9 +95,10 @@ class Memory:
         )[0]
         created = self._all("SELECT created FROM tasks WHERE id=?", (task_id,))[0]["created"]
         self._exec(
-            "UPDATE tasks SET status=?, result=?, plan=?, cost=?, tokens_in=?, tokens_out=?, latency=? WHERE id=?",
+            "UPDATE tasks SET status=?, result=?, plan=?, cost=?, tokens_in=?, tokens_out=?, latency=? WHERE id=?"
+            " AND (status != 'cancelled' OR ? = 'cancelled')",  # a late result never revives a cancelled task
             (status, result, json.dumps(plan or {}, ensure_ascii=False), agg["c"], agg["ti"],
-             agg["tout"], time.time() - created, task_id),
+             agg["tout"], time.time() - created, task_id, status),
         )
 
     def step(self, task_id: int | None, agent: str, kind: str, detail: str, model: str = "",
