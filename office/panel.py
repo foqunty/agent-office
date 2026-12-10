@@ -193,9 +193,12 @@ def make_handler(office):
             if origin and not re.match(r"^http://(localhost|127\.0\.0\.1)(:\d+)?$", origin) and \
                     not (PUBLIC_HOST and origin == f"https://{PUBLIC_HOST}"):
                 return self._send(403, {"error": "forbidden origin"})
-            length = int(self.headers.get("Content-Length") or 0)
-            if PUBLIC_HOST and length > 20_000:  # the public demo takes short tasks, not uploads
-                return self._send(413, {"error": "request too large"})
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                length = -1
+            if length < 0 or (PUBLIC_HOST and length > 20_000):  # the public demo takes short tasks, not uploads
+                return self._send(413 if length > 0 else 400, {"error": "bad request size"})
             body = json.loads(self.rfile.read(length) or b"{}") if length else {}
             path = self.path.split("?")[0]
             if path == "/api/ask":

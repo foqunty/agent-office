@@ -736,6 +736,9 @@ function surroundings() {
   R(-260, -240, 300, WH + 260, "#A7BC8A");                       // open park ground
   R(-32, -36, SX1 + 13, WH + 3, "#BDB6A8"); R(-31.4, -35.4, SX1 + 12.4, WH + 2.4, "#D2CBBE");  // the block's kerb and pavement
   R(SX0 - 0.3, BACK - 0.3, SX1 + 0.3, WH + 0.3, "#B3AB9C");      // a kerb where the tiled ground starts
+  const GRASS = "#A7BC8A";  // lawns on the open ground; the pavement strips along the streets and in front of the doors stay
+  R(-31.4, -35.4, SX1 + 12.4, BACK - 1.6, GRASS);              // behind the back street's pavement
+  R(-31.4, BACK - 1.6, SX0 - 1.3, WH + 2.4, GRASS); R(SX1 + 1.3, BACK - 1.6, SX1 + 12.4, WH + 2.4, GRASS);  // the west and east sides
   LIT.length = 0;
   NIGHTSPR.length = 0;
   for (const b of BLD) R(b.fx - 0.4, b.fy - 0.4, b.fx + b.fw + 0.4, b.fy + b.fd + 0.9, "#C6BFB2");  // each building on its plinth
@@ -748,6 +751,8 @@ function surroundings() {
   }]);
   for (const [x, y] of PLAZA.pots) items.push([x + y, () => plant("pa_large_plant", x, y, 0.75)]);
   items.push([PLAZA.bench[0] + PLAZA.bench[1], () => spr("bench", PLAZA.bench[0], PLAZA.bench[1])]);
+  for (const [x, y, n] of [[-29.5, -33.5, "bush"], [-9, -33, "bush_red"], [1.5, -30.5, "bush"], [17, -32.5, "bush"], [29, -27, "bush_red"],
+    [42, -33, "bush"], [55, -26, "bush"], [-24, -20.5, "bush"], [-30.5, 4.5, "bush_red"], [56.5, 8, "bush"], [53, 20, "bush_red"]]) items.push([x + y, () => spr(n, x, y)]);
   for (const [, draw] of items.sort((a, c) => a[0] - c[0])) draw();
 }
 function treeShadows() {  // the same light as the blocks, under every street and garden tree
