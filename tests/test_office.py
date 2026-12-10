@@ -1214,6 +1214,10 @@ def test_computer_agent_reads_freely_changes_only_with_approval(tmp_path, monkey
     assert REGISTRY["pc_find"].fn(None, "*cv*")[0]["path"] == "Downloads/cv.pdf"
     assert REGISTRY["pc_read"].fn(None, ".ssh/id_ed25519").startswith("error")
     assert REGISTRY["pc_read"].fn(None, ".env").startswith("error")
+    assert REGISTRY["pc_read"].fn(None, ".SSH/id_ed25519").startswith("error")
+    assert REGISTRY["pc_read"].fn(None, ".ENV").startswith("error")
+    monkeypatch.setenv("OFFICE_PC_TRASH", str(tmp_path / "trash"))
+    assert "trash" in REGISTRY["pc_trash"].fn(None, "Downloads/cv.pdf") and not (tmp_path / "Downloads" / "cv.pdf").exists()
     assert REGISTRY["pc_read"].fn(None, "/etc/hosts").startswith("error")
     assert REGISTRY["pc_list"].fn(None, "..").startswith("error")
     for t in ("pc_write", "pc_move", "pc_trash", "pc_run", "pc_open"):

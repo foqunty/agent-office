@@ -33,7 +33,7 @@ Works on your whole computer. Lists, searches and reads files and checks disk sp
 | Where is my CV? | pc_find("*cv*") -> matching paths with size and date; nothing opened or changed |
 | How full is my disk? | pc_disk -> total, used and free space, plus the largest files in Downloads |
 | Move old.zip from Downloads to Archive | pc_move waits for your approval, never overwrites, then reports where the file is |
-| Delete the duplicate installer | pc_trash waits for approval and moves it to a trash folder you can restore from |
+| Delete the duplicate installer | pc_trash waits for approval and moves it to ~/.agent-office-trash, where you can restore it |
 
 ## Known issues
 - Never reads secrets (.env files, .ssh, .gnupg, .aws, keychains, browser profiles) even when asked.

@@ -10,14 +10,13 @@ from pathlib import Path
 
 from office.config import ROOT
 from office.tools import S, tool
-from office.tools import files as fs
 
 # never readable or changeable, whatever the path says
-SECRET_DIRS = {".ssh", ".gnupg", ".aws", ".azure", ".kube", ".docker", "Keychains", ".password-store", "Cookies"}
+SECRET_DIRS = {".ssh", ".gnupg", ".aws", ".azure", ".kube", ".docker", "keychains", ".password-store", "cookies", ".config", ".local"}
 SECRET_FILES = (".env", "id_rsa", "id_ed25519", "credentials", ".netrc", ".npmrc", ".pypirc")
 SECRET_EXT = {".pem", ".key", ".p12", ".pfx", ".keychain-db", ".kdbx"}
-BROWSER_DIRS = ("Library/Application Support/Google", "Library/Application Support/Firefox", "Library/Safari",
-                ".mozilla", ".config/google-chrome", ".config/chromium")
+BROWSER_DIRS = ("library/application support/google", "library/application support/firefox", "library/safari",
+                "library/keychains", "library/cookies", ".mozilla")
 
 
 def root() -> Path:
@@ -28,8 +27,10 @@ def root() -> Path:
 
 
 def _secret(p: Path) -> bool:
-    rel = p.relative_to(root()).as_posix() if p != root() else ""
-    return (any(part in SECRET_DIRS for part in p.parts) or p.name.startswith(SECRET_FILES) or p.suffix.lower() in SECRET_EXT
+    """Case-insensitive, because macOS and Windows file systems are: '.SSH' is '.ssh'."""
+    rel = (p.relative_to(root()).as_posix() if p != root() else "").casefold()
+    name = p.name.casefold()
+    return (any(part.casefold() in SECRET_DIRS for part in p.parts) or name.startswith(SECRET_FILES) or p.suffix.casefold() in SECRET_EXT
             or any(rel.startswith(b) for b in BROWSER_DIRS))
 
 
@@ -138,15 +139,22 @@ def pc_move(ctx, src: str, dst: str):
     return f"moved {_short(a)} -> {_short(b)}"
 
 
-@tool("pc_trash", "Move a file or folder to the office trash (data/out/pc_trash), where it can be restored. Needs approval.",
+def trash_dir() -> Path:
+    """Outside data/, so no other agent's file tools can read what was trashed; only the owner can open it."""
+    d = Path(os.environ.get("OFFICE_PC_TRASH") or Path.home() / ".agent-office-trash")
+    d.mkdir(mode=0o700, parents=True, exist_ok=True)
+    return d
+
+
+@tool("pc_trash", "Move a file or folder to the office trash (~/.agent-office-trash), where it can be restored. Needs approval.",
       {"path": S("file or folder")}, ["path"], irreversible=True)
 def pc_trash(ctx, path: str):
     try:
         p = safe(path)
         if p == root():
             return "error: refusing to trash the whole home folder"
-        dst = fs.OUT / "pc_trash" / time.strftime("%Y%m%d-%H%M%S") / p.name
-        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst = trash_dir() / f"{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}-{time.monotonic_ns()}" / p.name
+        dst.parent.mkdir(mode=0o700, parents=True)
         shutil.move(str(p), str(dst))
     except (OSError, PermissionError) as exc:
         return _err(exc)

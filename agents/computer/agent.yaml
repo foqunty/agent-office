@@ -53,7 +53,7 @@ examples:
 - in: Move old.zip from Downloads to Archive
   out: pc_move waits for your approval, never overwrites, then reports where the file is
 - in: Delete the duplicate installer
-  out: pc_trash waits for approval and moves it to a trash folder you can restore from
+  out: pc_trash waits for approval and moves it to ~/.agent-office-trash, where you can restore it
 known_issues:
 - Never reads secrets (.env files, .ssh, .gnupg, .aws, keychains, browser profiles) even when asked.
 - In demo and public mode it only sees data/demo, never the server's disk.

@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://agents-workflow.onrender.com"><b>Live demo</b></a> &nbsp;|&nbsp;
+  <a href="https://agent-office.onrender.com"><b>Live demo</b></a> &nbsp;|&nbsp;
   <a href="#quickstart">Quickstart</a> &nbsp;|&nbsp;
   <a href="#agents">Agents</a> &nbsp;|&nbsp;
   <a href="#safety">Safety</a> &nbsp;|&nbsp;
@@ -72,7 +72,7 @@ local draft to Emma, and the task opens with the draft text. Nothing is sent.
 
 The Computer Agent sees your home folder (or `OFFICE_PC_ROOT` if you set it). It lists, searches and reads on its own, never
 secrets such as `.env`, `.ssh` or browser profiles; writing, moving, trashing, running a command or opening an app waits
-for your approval, and trashed files go to `data/out/pc_trash` where you can restore them.
+for your approval, and trashed files go to `~/.agent-office-trash` (readable only by you, never by other agents) where you can restore them.
 
 ## Public demo on Render
 
