@@ -83,7 +83,9 @@ textarea{resize:vertical;min-height:58px;width:100%}
 @keyframes draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .only-narrow,#mtabs{display:none}
-#viewbar{margin-left:auto;display:flex;gap:4px}#viewbar button{min-height:28px;padding:3px 10px;font-size:12px}
+#viewbar{margin-left:auto;display:flex;gap:4px}#viewbar button{min-height:32px;padding:4px 14px;font-size:12px;border-radius:50px;transition:transform .08s}
+#viewbar button:active{transform:scale(.95)}#viewbar button[aria-pressed="true"]{background:#1E3932;border-color:#00754A;color:#F2F0EB}
+@media (prefers-reduced-motion:reduce){#viewbar button{transition:none}#viewbar button:active{transform:none}}
 /* split window: map and right panel stay side by side, tasks become a drawer */
 @media (max-width:1180px){main{grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr)}.only-narrow{display:inline-flex}
   #left{position:fixed;z-index:7;top:0;bottom:0;left:0;width:min(340px,88vw);border-radius:0 var(--r) var(--r) 0;transform:translateX(-105%);transition:transform .25s var(--ease);box-shadow:8px 0 30px #0008}
@@ -116,7 +118,7 @@ textarea{resize:vertical;min-height:58px;width:100%}
   </aside>
   <section class="panel" id="mapPanel">
     <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>Office · live
-      <span id="viewbar"><button type="button" data-view="office" aria-pressed="true">Office</button><button type="button" data-view="street" aria-pressed="false">Street</button><button type="button" id="resetView" title="Fit the whole map">Reset view</button></span></h2>
+      <span id="viewbar"><button type="button" data-view="office" aria-pressed="true">Office</button><button type="button" data-view="street" aria-pressed="false">Street</button><button type="button" id="resetView" title="Back to the selected Office or Street view">Reset view</button></span></h2>
     <div id="officeWrap"><canvas id="office"></canvas><div id="banner"></div><div id="legend"></div></div>
   </section>
   <div class="right">
@@ -335,40 +337,53 @@ function buildLayout() {
   });
   const seats = {}; for (const d of desks) seats[d.who] = d;
   layout = {tiles, walls, glass, items, desks, rooms, seats, W: FW, H: FD, sig: L.agents.map(a => a.name + a.department).join(), shell: null};
-  rooms.push({id: "street", name: "Kahveci street", x: 0, y: FD, w: FW, h: 6});
+  rooms.push({id: "street", name: "Kahveci street", x: 0, y: FD, w: FW, h: 4});
   for (const n of Object.keys(errands)) delete errands[n]; for (const v of Object.values(VENUE)) { v.line = []; v.serve = 0; }
   buildStreet();
 }
 
-// ---- the street outside: Kahveci, a simit cart, outdoor tables; seats, queues and a walk grid ---------
-const SD = 12, WH = FD + SD, DOOR = [10, 11.6];  // street rows below the office; the front door gap in x
+// ---- the street outside (after the agent-office city layout): office pavement, a two-lane road with a
+// crosswalk to the front door, and across it Kahveci, its tables and the simit cart. Rows in y:
+// 16-19 near pavement | 20-23 road (lane east 20-21, lane west 22-23) | 24-29 far pavement | 30-31 verge
+const SD = 16, WH = FD + SD, DOOR = [10, 11.6], SX0 = -16, SX1 = 36;  // the road runs past both frame edges
+const ROAD = [20, 24], CROSS = [10, 12], LANES = [{y: 21.3, v: 2.6, s: "xp"}, {y: 22.7, v: -2.2, s: "xn"}];
 const S = (x, y, f) => ({x, y, f});
 const VENUE = {
-  cafe: {counter: S(14.6, 21.1, "ne"), queue: [S(15.6, 21.2, "nw"), S(16.6, 21.25, "nw"), S(17.6, 21.3, "nw"), S(18.6, 21.35, "nw")], line: [], serve: 0},
-  simit: {counter: S(2.2, 18.2, "ne"), queue: [S(3.2, 18.4, "nw"), S(4.2, 18.6, "nw"), S(5.2, 18.8, "nw")], line: [], serve: 0},
+  cafe: {counter: S(14.6, 29.5, "ne"), queue: [S(15.6, 29.6, "nw"), S(16.6, 29.65, "nw"), S(17.6, 29.7, "nw"), S(18.6, 29.75, "nw")], line: [], serve: 0,
+    npc: {preset: "npc_barista_green", x: 14.6, y: 28.85, f: "sw"}},
+  simit: {counter: S(3.2, 26.9, "ne"), queue: [S(4.2, 27.1, "nw"), S(5.2, 27.3, "nw"), S(6.2, 27.5, "nw")], line: [], serve: 0,
+    npc: {preset: "npc_simitci", x: 3.0, y: 25.25, f: "sw"}},
 };
 function buildStreet() {
   const st = [], props = [];
-  for (let y = FD; y < WH; y++) for (let x = 0; x < FW; x++)
-    st.push({s: y < 22 || y > 25 ? `paving_${(x + y) % 2}` : x === 9 || x === 10 ? "crosswalk" : y === 24 ? "asphalt_dash_x" : "asphalt", x, y});
+  for (let y = 8; y < WH; y++) for (let x = SX0; x < SX1; x++) {
+    if (y < FD && x >= 0 && x < FW) continue;  // the office itself
+    const t = y < FD || y >= 30 ? `grass_${(x * 7 + y * 13 & 0xff) % 3}`
+      : y >= ROAD[0] && y < ROAD[1] ? (x >= CROSS[0] && x < CROSS[1] ? "crosswalk" : y === 22 ? "asphalt_dash_x" : y === 20 ? "asphalt_line_x" : "asphalt")
+      : (x * 3 + y) % 7 === 0 ? "paving_1" : "paving_0";
+    st.push({s: t, x, y});
+  }
   const add = (s, x, y, w, d, extra = {}) => props.push({s, x, y, w, d, ...extra});
-  add("cafe", 12, 16.6, 6, 4, {light: true});
-  for (const [x, y] of [[6.6, 17.8], [4.4, 19.2]]) add("cafe_table", x + 0.5, y + 0.5, 1, 1, {point: true});
-  add("simit_cart", 1.2, 16.9, 1.6, 0.9, {own: true});
-  for (const x of [1, 7, 13, 19]) add("lamppost", x + 0.5, 22.4, 0.4, 0.4, {point: true, lamp: true});
-  for (const x of [2, 6, 12, 16]) add(["tree_linden", "tree_maple", "tree_oak", "tree_birch"][x % 4], x + 0.5, 26.6, 0.6, 0.6, {point: true});
-  add("bench", 8, 26.4, 2, 1); add("trash", 11.5, 22.4, 0.4, 0.4, {point: true}); add("bike_rack", 19, 17.2, 1, 1); add("planter", 0.2, 20.6, 1, 1);
+  add("cafe", 12, 25, 6, 4, {light: true});
+  for (const [x, y] of [[9.1, 26.2], [6.9, 27.6]]) add("cafe_table", x + 0.5, y + 0.5, 1, 1, {point: true});
+  add("simit_cart", 2.2, 25.6, 1.6, 0.9, {own: true});
+  for (const x of [-10, -4, 2, 8, 14, 20, 26, 32]) add("lamppost", x + 0.5, 19.5, 0.4, 0.4, {point: true, lamp: true});
+  for (const x of [-7, -1, 5.6, 21, 27, 33]) add("lamppost", x + 0.5, 24.5, 0.4, 0.4, {point: true, lamp: true});
+  for (const x of [-13, -9, -3, 1, 6, 9, 21, 25, 30, 34]) add(["tree_linden", "tree_maple", "tree_oak", "tree_birch"][(x + 20) % 4], x + 0.5, 30.7, 0.6, 0.6, {point: true});
+  for (const [x, y] of [[-6, 12], [-12, 10], [-2, 14.2], [23, 11], [28, 14], [33, 9.5]]) add(["tree_pine", "tree_oak", "tree_linden"][(x + 30) % 3], x + 0.5, y + 0.5, 0.6, 0.6, {point: true});
+  add("bench", 3, 17.4, 2, 1); add("trash", 8.6, 19.3, 0.4, 0.4, {point: true}); add("bike_rack", 15.6, 17.2, 1, 1); add("planter", 18.2, 17.4, 1, 1);
+  add("bench", 22.4, 26.6, 2, 1); add("planter", 0.2, 28.4, 1, 1);
   layout.street = st; layout.props = props;
   // seat manifest: footprint, approach point, seat point, facing; one occupant at a time
   const seat = (id, kind, x, y, f, ap, fp) => ({id, kind, x, y, f, ap: ap || [x, y], fp, who: null});
   layout.seatList = [
-    seat("out1", "outdoor", 6.8, 19.1, "ne", null, [6.6, 17.8, 1, 1]), seat("out2", "outdoor", 7.9, 18.4, "nw", null, [6.6, 17.8, 1, 1]),
-    seat("out3", "outdoor", 4.6, 20.5, "ne", null, [4.4, 19.2, 1, 1]), seat("out4", "outdoor", 5.7, 19.8, "nw", null, [4.4, 19.2, 1, 1]),
+    seat("out1", "outdoor", 9.3, 27.5, "ne", null, [9.1, 26.2, 1, 1]), seat("out2", "outdoor", 10.4, 26.8, "nw", null, [9.1, 26.2, 1, 1]),
+    seat("out3", "outdoor", 7.1, 28.9, "ne", null, [6.9, 27.6, 1, 1]), seat("out4", "outdoor", 8.2, 28.2, "nw", null, [6.9, 27.6, 1, 1]),
     seat("sofa1", "sofa", 15.5, 13.5, "sw", [15.5, 14.2], [15, 12.9, 2, 1]), seat("sofa2", "sofa", 16.5, 13.5, "sw", [16.5, 14.2], [15, 12.9, 2, 1]),
     seat("arm1", "sofa", 18.7, 11.7, "sw", [18.7, 12.4], [18.2, 11.1, 1, 1]),
-    seat("simit1", "stand", 0.6, 18.4, "ne"), seat("simit2", "stand", 3.4, 17.4, "nw"),
+    seat("simit1", "stand", 1.6, 27.1, "ne"), seat("simit2", "stand", 4.6, 26.2, "nw"),
   ];
-  // walk grid at half tiles: furniture, glass and the office front block; the front door and glass doors stay open
+  // walk grid at half tiles: furniture, glass and the office front block; the door, glass doors and the crosswalk stay open
   const N = 2, gw = FW * N, gh = WH * N, block = new Uint8Array(gw * gh);
   const box = (x, y, w, d) => { for (let j = Math.max(0, Math.floor(y * N)); j < Math.min(gh, Math.ceil((y + d) * N)); j++) for (let i = Math.max(0, Math.floor(x * N)); i < Math.min(gw, Math.ceil((x + w) * N)); i++) block[j * gw + i] = 1; };
   for (const it of layout.items) if (!it.layer) box(it.x, it.y, it.w, it.d);
@@ -376,7 +391,9 @@ function buildStreet() {
   for (const g of layout.glass) if (!/door/.test(g.s)) g.axis === "x" ? box(g.x, g.y - 0.2, 1, 0.4) : box(g.x - 0.2, g.y, 0.4, 1);
   box(0, FD - 0.25, DOOR[0], 0.5); box(DOOR[1], FD - 0.25, FW - DOOR[1], 0.5);
   for (const p of props) p.point ? box(p.x - p.w / 2, p.y - p.d / 2, p.w, p.d) : box(p.x, p.y, p.w, p.d);
-  box(0, 22.1, FW, SD);  // the road and the far pavement are not part of an errand
+  box(0, ROAD[0], CROSS[0], ROAD[1] - ROAD[0]); box(CROSS[1], ROAD[0], FW - CROSS[1], ROAD[1] - ROAD[0]);  // cross only at the crosswalk
+  box(0, 30, FW, 2);  // the verge
+  for (const v of Object.values(VENUE)) box(v.npc.x - 0.4, v.npc.y - 0.3, 0.8, 0.6);
   layout.grid = {N, gw, gh, block};
 }
 function findPath(from, to) {  // A* on the half-tile grid, 8 directions without cutting corners; start and goal always open
@@ -466,17 +483,64 @@ function drawHeld(item, fx, fy, flip) {  // takeaway cup or simit in the hand, 1
   if (item === "cup") { ctx.fillStyle = "#F7F2E8"; ctx.fillRect(hx - 2 * k, hy - 5 * k, 4 * k, 6 * k); ctx.fillStyle = "#8A5A35"; ctx.fillRect(hx - 2 * k, hy - 3 * k, 4 * k, 2 * k); ctx.fillStyle = "#4A3A33"; ctx.fillRect(hx - 2.5 * k, hy - 6 * k, 5 * k, k); }
   if (item === "simit") { ctx.strokeStyle = "#B8742F"; ctx.lineWidth = 1.6 * k; ctx.beginPath(); ctx.arc(hx, hy - 2 * k, 2.6 * k, 0, 7); ctx.stroke(); ctx.fillStyle = "#F4EBDD"; ctx.fillRect(hx - k, hy - 5 * k, k * 0.8, k * 0.8); }
 }
-let cars = [{s: "car_red", x: -2, y: 23.3, v: 2.4}, {s: "car_taxi", x: 22, y: 24.7, v: -1.9}];
+// two street NPCs made from the existing character art, so they keep its exact scale: a young barista
+// in a green apron, and an older simit seller with grey hair and a grey moustache
+function recolorPreset(src, dst, map, moustache) {
+  const C = SHEETS.chars, keys = Object.keys(C.meta.frames).filter(k => k.startsWith(src + "/")); if (!keys.length) return;
+  const W = keys.reduce((s, k) => s + C.meta.frames[k].frame.w + 1, 0), H = Math.max(...keys.map(k => C.meta.frames[k].frame.h));
+  const cnv = document.createElement("canvas"); cnv.width = W; cnv.height = H; const x = cnv.getContext("2d", {willReadFrequently: true});
+  const frames = {}; let ox = 0;
+  for (const k of keys) { const f = C.meta.frames[k]; x.drawImage(C.img, f.frame.x, f.frame.y, f.frame.w, f.frame.h, ox, 0, f.frame.w, f.frame.h);
+    frames[dst + k.slice(src.length)] = {...f, frame: {x: ox, y: 0, w: f.frame.w, h: f.frame.h}}; ox += f.frame.w + 1; }
+  const img = x.getImageData(0, 0, W, H), p = img.data, MOUTH = 0xab5556, at = [];
+  for (let i = 0; i < p.length; i += 4) { if (p[i + 3] < 10) continue; const c = p[i] << 16 | p[i + 1] << 8 | p[i + 2];
+    if (c === MOUTH) at.push(i / 4); const to = map[c]; if (to !== undefined) { p[i] = to >> 16; p[i + 1] = to >> 8 & 255; p[i + 2] = to & 255; } }
+  x.putImageData(img, 0, 0);
+  if (moustache) for (const f of Object.entries(frames).filter(([k]) => k.includes("/front/")).map(([, f]) => f.frame)) {
+    const m = at.map(i => [i % W, Math.floor(i / W)]).filter(([px, py]) => px >= f.x && px < f.x + f.w && py < f.h * 0.5); if (!m.length) continue;
+    const y = Math.min(...m.map(q => q[1])), x0 = Math.min(...m.map(q => q[0])), x1 = Math.max(...m.map(q => q[0]));
+    x.fillStyle = "#cfd0d6"; x.fillRect(x0 - 1, y - 1, x1 - x0 + 3, 1); x.fillStyle = "#9b9ca6"; x.fillRect(x0 - 1, y, 1, 1); x.fillRect(x1 + 1, y, 1, 1);
+  }
+  const animations = {}; for (const k of Object.keys(frames)) { const a = k.split("/").slice(0, 3).join("/"); (animations[a] ||= []).push(k); }
+  for (const a of Object.values(animations)) a.sort((u, v) => +u.split("/")[3] - +v.split("/")[3]);
+  SHEETS[dst] = {img: cnv, meta: {frames, animations}};
+}
+function buildNPCs() {
+  recolorPreset("npc_barista", "npc_barista_green", {0x7a4b34: 0x00754a, 0x723f2f: 0x006241, 0x45282e: 0x1e3932});
+  recolorPreset("npc_visitor_b", "npc_simitci", {0x2b2024: 0xa6a7af, 0x403036: 0xc2c3ca, 0x564147: 0xd6d7dc, 0x49373c: 0xbbbcc3, 0x2a1c2a: 0x5f606a}, true);
+}
+function drawNPC(v, put, t) {  // stands behind the counter; reaches out while serving
+  const n = v.npc, sh = SHEETS[n.preset]; if (!sh) return;
+  const anim = v.serve ? "carry" : "idle", fr = sh.meta.animations[`${n.preset}/front/${anim}`] || sh.meta.animations[`${n.preset}/front/idle`] || [];
+  const f = fr[Math.floor(REDUCE.matches ? 0 : t * (v.serve ? 3 : 1.6)) % Math.max(1, fr.length)];
+  put(n.x + n.y + 0.001, () => { spr("shadow", n.x, n.y, 0, false, {x: 0.5, y: 0.5}); if (f) spr(f, n.x, n.y, 0, true, {x: 12 / 24, y: 34 / 36}); });
+}
+// cars keep to their lane from one end of the road to the other (both ends lie outside the frame),
+// keep a gap, and wait at the crosswalk while someone is on it
+const CAR_KINDS = ["car_red", "car_taxi", "car_blue", "car_white", "car_graphite"];
+let cars = [0, 1, 2, 3].map(i => ({id: i, lane: i % 2, s: CAR_KINDS[i], x: i % 2 ? SX1 - 2 : SX0 + 2, wait: i * 2.5, passes: 0}));
+function carStep(c, dt) {
+  const L0 = LANES[c.lane], dir = Math.sign(L0.v), start = dir > 0 ? SX0 + 2 : SX1 - 2, end = dir > 0 ? SX1 - 2 : SX0 + 2;
+  if (c.wait > 0) { c.wait -= dt; if (c.wait <= 0) c.x = start; return; }
+  const ahead = cars.some(o => o !== c && o.lane === c.lane && o.wait <= 0 && (o.x - c.x) * dir > 0 && (o.x - c.x) * dir < 3.2);
+  const walkers = Object.values(pos).some(p => p.x > CROSS[0] - 0.3 && p.x < CROSS[1] + 0.3 && p.y > ROAD[0] - 0.2 && p.y < ROAD[1] + 0.2);
+  const line = dir > 0 ? CROSS[0] - 1.6 : CROSS[1] + 1.6, before = (line - c.x) * dir;
+  if (ahead || (walkers && before > 0 && before < 2.5)) return;
+  c.x += L0.v * dt;
+  if ((c.x - end) * dir >= 0) { c.passes++; c.wait = 1.5 + Math.random() * 4; c.x = start; window.__carLog?.push([c.id, c.s, performance.now()]); }
+}
 function drawStreet(put, t, dt) {
-  for (const g of layout.street) spr(g.s, g.x, g.y);
-  for (let x = 0; x < FW; x++) { spr("curb", x, 22); }
+  const r = cv.getBoundingClientRect(), m = 40 * view.z;
+  for (const g of layout.street) { const [sx, sy] = iso(g.x, g.y); if (sx < -m || sx > r.width + m || sy < -m || sy > r.height + m) continue; spr(g.s, g.x, g.y); }
+  for (let x = SX0; x < SX1; x++) if (x < CROSS[0] || x >= CROSS[1]) spr("curb", x, ROAD[0]);
   for (const p of layout.props) {
     if (p.s === "simit_cart") { put(p.x + p.w / 2 + p.y + p.d / 2, () => drawSimitCart(p.x, p.y)); continue; }
-    put(p.point ? p.x + p.y : p.x + p.w / 2 + p.y + p.d / 2, () => { spr(p.s, p.x, p.y); if (p.s === "cafe") sign(p.x + 3, p.y + 2, 60, "KAHVECİ", "#2F5D50", "#FCEBC8"); });
+    put(p.point ? p.x + p.y : p.x + p.w / 2 + p.y + p.d / 2, () => { spr(p.s, p.x, p.y); if (p.s === "cafe") sign(p.x + 3, p.y + 2, 60, "KAHVECİ", "#1E3932", "#F2F0EB"); });
   }
   for (const s of layout.seatList) if (s.kind === "outdoor") put(s.x + s.y - 0.05, () => spr(s.f === "ne" ? "chair_back" : "chair_front_mustard", s.x - 0.5, s.y - 0.5));
-  for (const c of cars) { if (!REDUCE.matches) c.x += c.v * dt; if (c.x > FW + 3) c.x = -3; if (c.x < -3) c.x = FW + 3;
-    put(c.x + c.y, () => spr(`${c.s}_${c.v > 0 ? "xp" : "xn"}`, c.x, c.y)); }
+  for (const v of Object.values(VENUE)) drawNPC(v, put, t);
+  for (const c of cars) { if (!REDUCE.matches) carStep(c, dt); if (c.wait > 0) continue;
+    const L0 = LANES[c.lane]; put(c.x + L0.y, () => spr(`${c.s}_${L0.s}`, c.x, L0.y)); }
 }
 
 
@@ -485,10 +549,14 @@ function fit() {  // frame the office, or the street in front of it
   const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
   cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
   if (!layout) return;
-  const [y0, y1] = scene === "street" ? [FD - 4, FD + 11] : [0, FD], cx = (FW - y0 - y1) * TW / 4, cy = (FW + y0 + y1) * TH / 4;
-  const w = (FW + y1 - y0) * TW / 2, h = (FW + y1 - y0) * TH / 2 + 80;
-  view.z = Math.max(1, Math.round(Math.min(r.width / w, r.height / h) * 1.15 * 4) / 4);  // quarter steps keep pixels even
-  view.x = Math.round(r.width / 2 - cx * view.z); view.y = Math.round(r.height / 2 - cy * view.z + 30 * view.z);
+  // the screen box of the chosen area at zoom 1, walls and roofs included; the biggest quarter-step zoom that fits it whole
+  const box = scene === "street" ? [[0, FD, 70], [19, FD, 70], [0, 30.5, 0], [19, 30.5, 0]]
+    : [[0, 0, 96], [FW, 0, 96], [0, FD, 96], [0, FD, -12], [FW, FD, -12], [FW, 0, 0]];
+  const X = box.map(([x, y]) => (x - y) * TW / 2), Y = box.map(([x, y, z]) => (x + y) * TH / 2 - z);
+  const bw = Math.max(...X) - Math.min(...X), bh = Math.max(...Y) - Math.min(...Y), pad = r.width < 500 ? 8 : 14;
+  view.z = Math.max(0.5, Math.floor(Math.min((r.width - pad * 2) / bw, (r.height - pad * 2 - 44) / bh) * 16) / 16);  // sixteenth steps: as big as fits, never cut
+  view.x = Math.round(r.width / 2 - (Math.max(...X) + Math.min(...X)) / 2 * view.z);
+  view.y = Math.round((r.height - 44) / 2 - (Math.max(...Y) + Math.min(...Y)) / 2 * view.z);  // 44 px: the legend row under the map
 }
 function setScene(v) {
   scene = v; document.querySelectorAll("#viewbar [data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v)); fit();
@@ -538,8 +606,8 @@ function drawShell() {  // floor, walls and wall decor never move: drawn each fr
 }
 function slab() {  // the storey sits on a concrete slab with a glass band below, the rest of the tower
   const P = (pts, c) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
-  P([iso(0, WH), iso(FW, WH), iso(FW, WH, -12), iso(0, WH, -12)], "#8C7F73");
-  P([iso(FW, 0), iso(FW, WH), iso(FW, WH, -12), iso(FW, 0, -12)], "#6F645B");
+  P([iso(SX0, WH), iso(SX1, WH), iso(SX1, WH, -12), iso(SX0, WH, -12)], "#CFC8BC");  // warm ceramic ground edge
+  P([iso(SX1, 8), iso(SX1, WH), iso(SX1, WH, -12), iso(SX1, 8, -12)], "#B9B1A4");
 }
 function kanbanNotes() {  // the meeting-room board shows the real tasks: running / needs you / done
   const cols = [[], [], []];
@@ -558,7 +626,7 @@ function draw() {
   const t = REDUCE.matches ? 0 : tNow / 1000;
   ctx.imageSmoothingEnabled = false;
   const g = ctx.createLinearGradient(0, 0, 0, r.height);
-  g.addColorStop(0, night ? "#141a33" : dusk ? "#f2a679" : "#9cc7e6"); g.addColorStop(1, night ? "#2a2440" : dusk ? "#5d4a72" : "#e9dcc8");
+  g.addColorStop(0, night ? "#141a33" : dusk ? "#f2a679" : "#9cc7e6"); g.addColorStop(1, night ? "#2a2440" : dusk ? "#5d4a72" : "#F2F0EB");
   ctx.fillStyle = g; ctx.fillRect(0, 0, r.width, r.height);
   slab();
   const W = working(), meeting = liveMeeting(), items = [];
@@ -666,7 +734,7 @@ function draw() {
   if (meeting) { b.style.display = "block"; b.textContent = `Meeting · ${meeting.attendees.length === L.agents.length ? "everyone" : meeting.attendees.map(label).join(", ")} · ${meeting.text}`.slice(0, 140); } else b.style.display = "none";
   if (REDUCE.matches) setTimeout(() => requestAnimationFrame(draw), 2000); else requestAnimationFrame(draw);
 }
-sheetsReady.then(() => { if (layout) fit(); });
+sheetsReady.then(() => { if (SHEETS.chars) buildNPCs(); if (layout) fit(); });
 
 let hover = null;
 cv.addEventListener("mousemove", (e) => {
