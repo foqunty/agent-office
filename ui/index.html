@@ -657,44 +657,72 @@ function surroundings() {
       const x = b.x + dx, y = b.y + dy, x1 = x + w, y1 = y + d;
       const fr = (k, z) => iso(x + k, y1, z), sd = (k, z) => iso(x1, y + k, z);
       const Q = (at, u0, u1, za, zb, c) => P([at(u0, za), at(u1, za), at(u1, zb), at(u0, zb)], c);
+      const idx = BLD.indexOf(b);
+      const box = (bx, by, bw, bd, za, zb, cTop, cFr, cSd) => {  // a plain volume: front face, side face, roof
+        P([iso(bx, by + bd, za), iso(bx + bw, by + bd, za), iso(bx + bw, by + bd, zb), iso(bx, by + bd, zb)], cFr);
+        P([iso(bx + bw, by, za), iso(bx + bw, by + bd, za), iso(bx + bw, by + bd, zb), iso(bx + bw, by, zb)], cSd);
+        P([iso(bx, by, zb), iso(bx + bw, by, zb), iso(bx + bw, by + bd, zb), iso(bx, by + bd, zb)], cTop); };
+      const glow = (at, u0, u1, za, zb, c) => LIT.push({q: [at(u0, za), at(u1, za), at(u1, zb), at(u0, zb)], c});
       if (b.m === "glass") {
-        const [lit, shade, line, roof] = GPAL[b.g], fh = b.shop || ti ? 9 : 7, base = b.shop ? 11 : z0;
-        Q(fr, 0, w, z0, z1, lit); Q(sd, 0, d, z0, z1, shade);
-        if (b.shop && !ti) {  // the ground floor: a warm shop window, mullions, an entrance with a canopy, facing the road
-          Q(fr, 0, w, 0, 10, "#E6C08A"); Q(sd, 0, d, 0, 10, "#B8946A");
-          for (let k = 1.2; k < w; k += 1.2) Q(fr, k, k + 0.12, 0, 10, line);
-          for (let k = 1.2; k < d; k += 1.2) Q(sd, k, k + 0.12, 0, 10, line);
-          const e = w / 2 - 0.8; Q(fr, e, e + 1.6, 0, 8, "#2A333A");
-          P([iso(x + e - 0.4, y1, 10.5), iso(x + e + 2, y1, 10.5), iso(x + e + 2, y1 + 0.8, 10), iso(x + e - 0.4, y1 + 0.8, 10)], line);
-          LIT.push([fr(0, 0), fr(w, 0), fr(w, 10), fr(0, 10)]);
+        const [lit, shade, line, roof] = GPAL[b.g];
+        const wide = w >= 9, slim = b.spire || (b.t.length === 1 && w <= 5);  // proportions pick the rhythm: wide reads in bands, slim in columns
+        const mod = wide ? 1.7 : slim ? 0.85 : 1.25, fh = wide ? 10 : 8.5, band = wide ? 2.4 : slim ? 0.7 : 1.4, mull = slim ? 0.14 : 0.07;
+        const plant = !ti && b.t.length === 1 && !wide ? idx % 3 : -1;      // 0 parapet and a small box, 1 a set-back top floor, 2 a matte plant volume
+        const roofZ = wide ? z1 - 4 : plant === 2 ? z1 - 6 : z1, g0 = ti ? z0 : 12;
+        const glass = (gx, gy, gw, gd, za, zb, refl) => {  // glass between a ground line and a roof slab, cut into floors and modules
+          const gx1 = gx + gw, gy1 = gy + gd, F = (k, z) => iso(gx + k, gy1, z), S = (k, z) => iso(gx1, gy + k, z), top = zb - 1.4;
+          Q(F, 0, gw, za, top, lit); Q(S, 0, gd, za, top, shade);
+          for (let z = za; z < top - 1; z += fh) {
+            Q(F, 0, gw, z, z + band, line); Q(S, 0, gd, z, z + band, line);
+            const zt = Math.min(z + fh, top) - 0.5;
+            for (let k = 0; k + mod <= gw + 0.01; k += mod) if (rnd(gx + k, z + idx) < 0.28) glow(F, k + 0.12, k + mod - 0.12, z + band + 0.4, zt, rnd(k, z) < 0.5 ? "#F4CC74" : "#E7A64C");
+            for (let k = 0; k + mod <= gd + 0.01; k += mod) if (rnd(gy + k, z + idx * 3) < 0.2) glow(S, k + 0.12, k + mod - 0.12, z + band + 0.4, zt, "#D9A04A");
+          }
+          for (let k = mod; k < gw - 0.05; k += mod) Q(F, k - mull / 2, k + mull / 2, za, top, "rgba(26,38,46,.72)");
+          for (let k = mod; k < gd - 0.05; k += mod) Q(S, k - mull / 2, k + mull / 2, za, top, "rgba(18,26,32,.72)");
+          if (refl && gw >= 3 * mod && top - za > 2 * fh) {  // one soft band of sky across a few upper panels
+            const k0 = Math.min(gw - 3 * mod, (idx * 1.3) % gw), zr = top - 2 * fh;
+            P([F(k0, zr), F(k0 + 1.6 * mod, zr), F(k0 + 3 * mod, top - 0.6), F(k0 + 1.4 * mod, top - 0.6)], "rgba(255,255,255,.17)"); }
+          Q(F, 0, gw, top, zb, "#C9C5BC"); Q(S, 0, gd, top, zb, "#A29E96");  // the roof slab edge, apart from the glass
+          P([iso(gx, gy, zb), iso(gx1, gy, zb), iso(gx1, gy1, zb), iso(gx, gy1, zb)], "#B9B5AC");
+          P([iso(gx + 0.25, gy + 0.25, zb), iso(gx1 - 0.25, gy + 0.25, zb), iso(gx1 - 0.25, gy1 - 0.25, zb), iso(gx + 0.25, gy1 - 0.25, zb)], roof); };
+        if (!ti) {  // the ground floor: its own frame, a slab above it, wide panels and an entrance on the road side
+          const shop = b.shop, gl = shop ? "#E8C58E" : "#3B4A54";
+          Q(fr, 0, w, 0, 10.5, gl); Q(sd, 0, d, 0, 10.5, shop ? "#B8956B" : "#2E3B43");
+          for (let k = 0; k <= w + 0.01; k += 2.1) Q(fr, Math.min(k, w - 0.18), Math.min(k, w - 0.18) + 0.18, 0, 10.5, "#2A3137");
+          for (let k = 0; k <= d + 0.01; k += 2.1) Q(sd, Math.min(k, d - 0.18), Math.min(k, d - 0.18) + 0.18, 0, 10.5, "#22292E");
+          Q(fr, 0, w, 8.3, 8.7, "#2A3137");
+          if (shop) for (let k = 0, n = 0; k + 2.1 <= w; k += 2.1, n++) if (n % 3 !== 1) glow(fr, k + 0.25, k + 1.95, 0.4, 8.1, "#F2C77A");
+          const e = w / 2 - 0.9;
+          Q(fr, e - 0.2, e + 2, 0, 8.6, "#DAD5CA"); Q(fr, e, e + 1.8, 0, 8, "#26313A"); Q(fr, e + 0.88, e + 0.92, 0, 8, "#DAD5CA");  // framed double door
+          P([iso(x + e - 0.5, y1, 9.4), iso(x + e + 2.3, y1, 9.4), iso(x + e + 2.3, y1 + 1, 9), iso(x + e - 0.5, y1 + 1, 9)], "#2E3338");  // canopy over the door
+          Q(fr, 0, w, 10.5, 12, "#D3CEC4"); Q(sd, 0, d, 10.5, 12, "#ACA79E");
         }
-        const step = b.spire ? 0.73 : 1.1;
-        for (let z = base; z < z1 - 1; z += fh) {  // dark floor lines between wide glass bands, lit panels for the night
-          Q(fr, 0, w, z, z + 1.3, line); Q(sd, 0, d, z, z + 1.3, line);
-          for (let k = 0; k + step <= w + 0.01; k += step) if (rnd(x + k, z) < 0.38) LIT.push([fr(k + 0.08, z + 2.4), fr(k + step - 0.08, z + 2.4), fr(k + step - 0.08, Math.min(z + fh, z1) - 0.4), fr(k + 0.08, Math.min(z + fh, z1) - 0.4)]);
-          for (let k = 0; k + step <= d + 0.01; k += step) if (rnd(y + k, z + x) < 0.3) LIT.push([sd(k + 0.08, z + 2.4), sd(k + step - 0.08, z + 2.4), sd(k + step - 0.08, Math.min(z + fh, z1) - 0.4), sd(k + 0.08, Math.min(z + fh, z1) - 0.4)]);
-        }
-        for (let k = step; k < w; k += step) Q(fr, k, k + 0.07, base, z1, "rgba(31,49,58,.55)");
-        for (let k = step; k < d; k += step) Q(sd, k, k + 0.07, base, z1, "rgba(20,30,36,.5)");
-        for (const k of [w * 0.18, w * 0.62]) P([fr(k, base + 3), fr(k + 0.7, base + 3), fr(k + 1.5, Math.min(z1 - 2, base + 26)), fr(k + 0.8, Math.min(z1 - 2, base + 26))], "rgba(255,255,255,.22)");  // sky reflections
-        P([iso(x, y, z1), iso(x1, y, z1), iso(x1, y1, z1), iso(x, y1, z1)], "#A9B4BC");  // a pale rim, then the roof inside it
-        P([iso(x + 0.2, y + 0.2, z1), iso(x1 - 0.2, y + 0.2, z1), iso(x1 - 0.2, y1 - 0.2, z1), iso(x + 0.2, y1 - 0.2, z1)], roof);
-        if (b.shop) for (const [ux, uy] of [[2, 1.5], [w - 4, 2.5]]) { Q((k, z) => iso(x + ux + k, y + uy + 1.2, z), 0, 1.8, z1, z1 + 4, "#C9CED2"); Q((k, z) => iso(x + ux + 1.8, y + uy + k, z), 0, 1.2, z1, z1 + 4, "#9FA6AC"); P([iso(x + ux, y + uy, z1 + 4), iso(x + ux + 1.8, y + uy, z1 + 4), iso(x + ux + 1.8, y + uy + 1.2, z1 + 4), iso(x + ux, y + uy + 1.2, z1 + 4)], "#E1E4E6"); }
-        if (b.spire && ti === b.t.length - 1) P([iso(x + w / 2 - 0.08, y1 - d / 2, z1), iso(x + w / 2 + 0.08, y1 - d / 2, z1), iso(x + w / 2 + 0.08, y1 - d / 2, z1 + 22), iso(x + w / 2 - 0.08, y1 - d / 2, z1 + 22)], "#3B454D");  // the mast
+        glass(x, y, w, d, g0, plant === 1 ? z1 - 9 : roofZ, true);
+        if (plant === 1) glass(x + 0.8, y + 0.8, w - 1.6, d - 1.6, z1 - 9, z1, false);
+        if (plant === 0) box(x + 0.8, y + 0.8, 1.4, 1.2, roofZ, roofZ + 4, "#CDD1D4", "#AEB3B7", "#8E9499");
+        if (plant === 2) { box(x + 0.7, y + 0.7, w - 2.2, d - 2.4, roofZ, z1, "#8F9396", "#7B8084", "#62676B");
+          for (let k = 0.5; k < w - 2.5; k += 0.6) Q((u, z) => iso(x + 0.7 + u, y + d - 1.7, z), k, k + 0.2, roofZ + 1, z1 - 1, "#5E6367"); }
+        if (wide) for (const [ux, uy, uw] of [[1.4, 1.4, 2.4], [w - 3.6, d - 3.2, 1.6]]) box(x + ux, y + uy, uw, 1.4, roofZ, z1, "#D9DCDE", "#B5BABD", "#959A9E");
       } else {
-        const [top, lf, rt, win] = BPAL[b.c], f = b.f, h = z1;
-        Q(fr, 0, w, 0, h, lf); Q(sd, 0, d, 0, h, rt);
-        P([iso(x, y, h), iso(x1, y, h), iso(x1, y1, h), iso(x, y1, h)], top);
-        Q(fr, 0, w, 0, 9, rt); Q(sd, 0, d, 0, 9, lf);                       // a stone base
-        Q(fr, 0, w, h - 3, h, top); Q(sd, 0, d, h - 3, h, lf);             // a cornice
-        Q(fr, w * 0.42, w * 0.42 + 0.8, 0, 8, win);                       // the street door
-        P([iso(x + 0.2, y + 0.2, h), iso(x1 - 0.2, y + 0.2, h), iso(x1 - 0.2, y1 - 0.2, h), iso(x + 0.2, y1 - 0.2, h)], rt);  // parapet: the roof sits inside a rim
-        P([iso(x + 0.35, y + 0.35, h), iso(x1 - 0.35, y + 0.35, h), iso(x1 - 0.35, y1 - 0.35, h), iso(x + 0.35, y1 - 0.35, h)], top);
-        if (f === 2) { P([iso(x + 1, y + 1, h + 7), iso(x + 2.6, y + 1, h + 7), iso(x + 2.6, y + 2.4, h + 7), iso(x + 1, y + 2.4, h + 7)], top); Q((k, z) => iso(x + 1 + k, y + 2.4, z), 0, 1.6, h, h + 7, lf); }
-        const face = (at, len, sx) => { for (let z = 13; z < h - 8; z += f === 1 ? 12 : 13)
-          if (f === 1) { Q(at, 0.4, len - 0.4, z, z + 5, win); if (rnd(sx, z) < 0.4) LIT.push([at(0.5, z + 0.6), at(len - 0.5, z + 0.6), at(len - 0.5, z + 4.4), at(0.5, z + 4.4)]); }
-          else for (let k = 0.5; k < len - 0.4; k += f === 2 ? 0.9 : 1.2) { const ww = f === 2 ? 0.45 : 0.6; Q(at, k, k + ww, z, z + 8, win); if (rnd(sx + k, z) < 0.3) LIT.push([at(k + 0.06, z + 0.6), at(k + ww - 0.06, z + 0.6), at(k + ww - 0.06, z + 7.4), at(k + 0.06, z + 7.4)]); } };
-        face(fr, w, x); face(sd, d, y + 40);
+        const [top, lf, rt, win] = BPAL[b.c], f = b.f, roofZ = f === 2 ? z1 - 6 : z1;
+        Q(fr, 0, w, 0, roofZ, lf); Q(sd, 0, d, 0, roofZ, rt);
+        Q(fr, 0, w, 0, 10, rt); Q(sd, 0, d, 0, 10, lf);                    // a stone ground floor
+        Q(fr, 0, w, 10, 11.2, top); Q(sd, 0, d, 10, 11.2, lf);            // a string course over it
+        Q(fr, 0, w, roofZ - 1.8, roofZ, top); Q(sd, 0, d, roofZ - 1.8, roofZ, lf);  // a plain roof edge
+        P([iso(x, y, roofZ), iso(x1, y, roofZ), iso(x1, y1, roofZ), iso(x, y1, roofZ)], top);
+        P([iso(x + 0.3, y + 0.3, roofZ), iso(x1 - 0.3, y + 0.3, roofZ), iso(x1 - 0.3, y1 - 0.3, roofZ), iso(x + 0.3, y1 - 0.3, roofZ)], rt);
+        const win2 = (at, k, z, ww, wh, lightC) => {  // a window set deep in the wall: frame, sill, glass, the reveal's shadow
+          Q(at, k - 0.14, k + ww + 0.14, z - 0.5, z + wh + 0.5, top); Q(at, k, k + ww, z, z + wh, win);
+          Q(at, k, k + ww, z + wh - 1.1, z + wh, "rgba(0,0,0,.32)"); Q(at, k, k + 0.13, z, z + wh, "rgba(0,0,0,.26)");
+          Q(at, k - 0.2, k + ww + 0.2, z - 1, z - 0.4, lf);
+          if (lightC && rnd(k * 3 + idx, z + idx) < 0.3) glow(at, k + 0.16, k + ww - 0.06, z + 0.3, z + wh - 1.2, lightC); };
+        const cols = (len) => { const n = Math.max(1, Math.floor((len - 0.6) / 1.75)), gap = (len - n * 0.85) / (n + 1); return [...Array(n)].map((_, i) => gap + i * (0.85 + gap)); };
+        for (let z = 15; z < roofZ - 9; z += 13) { for (const k of cols(w)) win2(fr, k, z, 0.85, 7.5, "#F2C473"); for (const k of cols(d)) win2(sd, k, z, 0.85, 7.5, "#D99F4A"); }
+        const e = w * 0.42; Q(fr, e - 0.2, e + 1.1, 0, 8.6, top); Q(fr, e, e + 0.9, 0, 8, win);   // the street door
+        for (const k of [0.6, w - 1.9]) if (k + 1.3 < e - 0.3 || k > e + 1.4) { win2(fr, k, 2, 1.3, 6, null); if (b.c !== 4 && rnd(k, idx) < 0.6) glow(fr, k + 0.15, k + 1.15, 2.3, 7, "#EDB969"); }
+        if (f === 2) box(x + 0.9, y + 0.9, Math.min(2.6, w - 2), 1.8, roofZ, z1, top, lf, rt);  // a small set-back stair house
+        if (f === 1) box(x + w - 2, y + 1, 1.1, 1.1, roofZ, roofZ + 2.2, "#A9A49B", "#8F8A82", "#77736C");  // a chimney stack
       }
       z0 = z1;
     });
@@ -911,7 +939,7 @@ function draw(schedule = true) {
   items.sort((u, v) => u.d - v.d).forEach(i => i.f());
   if (night || dusk) {  // dim the room, then light lamps and screens back up
     ctx.fillStyle = night ? "rgba(16,18,48,.45)" : "rgba(60,30,60,.18)"; ctx.fillRect(0, 0, r.width, r.height);
-    if (night) { ctx.fillStyle = "#F4CC74"; for (const q of LIT) { ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.fill(); } }  // some windows on the street stay lit
+    if (night) for (const {q, c} of LIT) { ctx.fillStyle = c; ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.fill(); }  // some windows on the street stay lit
     ctx.globalCompositeOperation = "lighter";
     const glow = (x, y, z, rad, c) => { const [gx, gy] = iso(x, y, z), R = rad * view.z, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, R); gr.addColorStop(0, c); gr.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gr; ctx.fillRect(gx - R, gy - R, R * 2, R * 2); };
     for (const rm of layout.rooms) if (rm.id !== "street") glow(rm.x + rm.w / 2, rm.y + rm.h / 2, 50, 70, "rgba(255,190,120,.16)");
