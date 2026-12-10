@@ -8,6 +8,8 @@
 [![MCP](https://img.shields.io/badge/MCP-client%20%2B%20server-black)](docs/MCP.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
+**Live demo: [agents-workflow.onrender.com](https://agents-workflow.onrender.com)** (mock models, synthetic data; a free instance, so the first visit can take up to a minute)
+
 <p><img src="docs/assets/office-desktop.png" alt="The live floor: agents at their desks, the task list, an approval waiting, the street around the office" width="74%"> <img src="docs/assets/office-mobile.png" alt="The same office on a phone" width="22%"></p>
 
 The panel is a live pixel office: each agent works at its desk, walks to the kahveci or the simit cart, and the Street

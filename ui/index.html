@@ -464,6 +464,15 @@ function buildStreet() {
   add("bench", 22.4, Y(26.6), 2, 1); add("planter", 0.2, Y(28.4), 1, 1);
   add("bench", -10, 12.9, 2, 1, {back: true}); add("bench", -6.6, 12.9, 2, 1, {back: true}); add("bush", -4.6, 11.2, 0.6, 0.6, {point: true}); add("bush_red", -8, 17, 0.6, 0.6, {point: true});
   add("bench", FW + 5, 12.9, 2, 1, {back: true}); add("bench", FW + 8.5, 12.9, 2, 1, {back: true}); add("bush", FW + 4, 16.6, 0.6, 0.6, {point: true}); add("bush_red", FW + 11, 12.4, 0.6, 0.6, {point: true}); add("bush", FW + 7.6, 16.4, 0.6, 0.6, {point: true});
+  for (const l of TOWN.spots) { const gx = l.cafeLeft ? l.x0 + 7 : l.x0, cx = l.cafeLeft ? l.x0 : l.x0 + 11, R = TOWN.rand;
+    add("cafe", cx, l.y0, 6, 4, {light: true}); add("cafe_table", cx + 1.5, l.y0 + 5.8, 1, 1, {point: true}); add("cafe_table", cx + 4.3, l.y0 + 6.4, 1, 1, {point: true});
+    add("fountain_0", gx + 5, l.y0 + 4, 2, 2, {point: true});
+    add("bench", gx + 0.8, l.y0 + 2, 2, 1); add("bench", gx + 7.2, l.y0 + 2, 2, 1); if (R() < 0.6) add("bench", gx + 1, l.y0 + 6.2, 2, 1);
+    for (const [bx, by] of [[gx + 0.6, l.y0 + 0.6], [gx + 9.4, l.y0 + 0.6], [gx + 0.6, l.y1 - 0.6], [gx + 9.4, l.y1 - 0.6]]) add(R() < 0.5 ? "bush" : "bush_red", bx, by, 0.6, 0.6, {point: true});
+    for (const [tx, ty] of [[gx + 2.2, l.y0 + 0.4], [gx + 8.2, l.y1 - 1.2], [gx + 2.4, l.y1 - 1], [gx + 7.8, l.y0 + 0.6]]) if (R() < 0.75)
+      add(["tree_linden", "tree_maple", "tree_oak", "tree_birch"][Math.floor(R() * 4)], tx, ty, 0.6, 0.6, {point: true}); }
+  for (const t of TOWN.roads) if (t.y1 - t.y0 === 3 || t.ax === "y") for (let k = 4; k < (t.ax === "x" ? t.x1 - t.x0 : t.y1 - t.y0); k += 9)
+    t.ax === "x" ? add("lamppost", t.x0 + k + 0.5, t.y1 + 0.6, 0.4, 0.4, {point: true, lamp: true}) : add("lamppost", t.x1 + 0.6, t.y0 + k + 0.5, 0.4, 0.4, {point: true, lamp: true});
   layout.street = st; layout.props = props;
   // seat manifest: footprint, approach point, seat point, facing; one occupant at a time
   const seat = (id, kind, x, y, f, ap, fp) => ({id, kind, x, y, f, ap: ap || [x, y], fp, who: null});
@@ -620,7 +629,7 @@ function drawNPC(v, put, t) {  // stands behind the counter; reaches out while s
 // keep a gap, and wait at the crosswalk while someone is on it
 const CAR_KINDS = ["car_red", "car_taxi", "car_blue", "car_white", "car_graphite"];
 let cars = [0, 1, 0, 1, 2, 3, 4, 5].map((lane, i) => ({id: i, lane, s: CAR_KINDS[i % 5], x: 0, wait: 0.1 + i * 2.2, passes: 0}));
-const laneEnds = (L0) => L0.x !== undefined ? [-2.5, ROAD[0] + 0.5] : [SX0 + 2, SX1 - 2];
+const laneEnds = (L0) => L0.r || (L0.x !== undefined ? [-2.5, ROAD[0] + 0.5] : [SX0 + 2, SX1 - 2]);
 function carStep(c, dt) {
   const L0 = LANES[c.lane], dir = Math.sign(L0.v), [a0, a1] = laneEnds(L0), start = dir > 0 ? a0 : a1, end = dir > 0 ? a1 : a0;
   if (c.wait > 0) { c.wait -= dt; if (c.wait <= 0) c.x = start; return; }
@@ -735,16 +744,42 @@ function makeBuilding(b, seed) {  // one building in art pixels; returns the day
   return {day: cv1, night: cv2, ax: ox / W, ay: oy / Hh, W, Hh};
 }
 const PLAZA = {x0: -1, y0: -23.4, x1: 13, y1: -17.6, pots: [[0.2, -18.4], [4.4, -22.6], [12.2, -18.4]], bench: [6.8, -19.2]};  // a small square off the pavement
+// The town around the block: a ring road hugging its kerb, the front road carried out to it, roads running out into the
+// park, and small districts along them, each a garden (paths, a fountain, benches, bushes, trees) beside a kahveci.
+// Districts are placed by a seeded random draw: they look scattered but stay put between visits.
+const TOWN = (() => {
+  let seed = 20261210; const rand = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const roads = [], xr = (y, x0, x1, w = 3) => roads.push({x0, x1, y0: y, y1: y + w, ax: "x"}), yr = (x, y0, y1) => roads.push({x0: x, x1: x + 3, y0, y1, ax: "y"});
+  xr(-40, -36, 64); xr(46, -36, 64); yr(-36, -40, 49); yr(61, -40, 49);                      // the ring
+  xr(ROAD[0], -33, SX0, 4); xr(ROAD[0], SX1, 61, 4);                                          // the front road out to the ring
+  yr(6, 49, 82); yr(38, 49, 82); xr(64, -24, 72); xr(6, -76, -36); yr(18, -78, -40); xr(-60, -20, 52); xr(12, 64, 100);  // out into the park
+  const hit = (a, b, m) => a.x0 - m < b.x1 && b.x0 - m < a.x1 && a.y0 - m < b.y1 && b.y0 - m < a.y1;
+  const block = {x0: -37, x1: 65, y0: -41, y1: 50}, spots = [];
+  for (let k = 0; k < 400 && spots.length < 9; k++) {  // a 17 x 8 lot on either side of a road outside the ring
+    const r = roads[4 + Math.floor(rand() * (roads.length - 4))], side = rand() < 0.5;
+    if (r.ax === "x" && r.x1 - r.x0 < 20 || r.ax === "y" && r.y1 - r.y0 < 12) continue;
+    const lot = r.ax === "x" ? (() => { const x = Math.round(r.x0 + 1 + rand() * (r.x1 - r.x0 - 19)); return side ? {x0: x, x1: x + 17, y0: r.y1 + 1, y1: r.y1 + 9} : {x0: x, x1: x + 17, y0: r.y0 - 9, y1: r.y0 - 1}; })()
+      : (() => { const y = Math.round(r.y0 + 1 + rand() * (r.y1 - r.y0 - 10)); return side ? {x0: r.x1 + 1, x1: r.x1 + 18, y0: y, y1: y + 8} : {x0: r.x0 - 18, x1: r.x0 - 1, y0: y, y1: y + 8}; })();
+    if (hit(lot, block, 1) || spots.some(o => hit(lot, o, 3)) || roads.some(o => o !== r && hit(lot, o, 1))) continue;
+    lot.cafeLeft = rand() < 0.5; spots.push(lot); }
+  return {roads, spots, rand};
+})();
+LANES[0].r = LANES[1].r = [-34, 62];  // the front road runs on to the ring
+TOWN.roads.forEach((t, i) => { if (t.y1 - t.y0 === 4) return;  // one car on each new road, alternating direction
+  const back = i % 2, L0 = t.ax === "x" ? {y: t.y0 + (back ? 2.1 : 0.9), v: back ? -2 : 2.2, s: back ? "xn" : "xp", r: [t.x0 + 0.5, t.x1 - 0.5]}
+    : {x: t.x0 + (back ? 2.1 : 0.9), v: back ? -1.8 : 2, s: back ? "yn" : "yp", r: [t.y0 + 0.5, t.y1 - 0.5]};
+  LANES.push(L0); cars.push({id: cars.length, lane: LANES.length - 1, s: CAR_KINDS[i % 5], x: 0, wait: 0.5 + i * 1.3, passes: 0}); });
 // doors on the back street that agents walk into on a break (apartments in the middle, shops at their last pane)
 const HOMES = BLD.filter(b => b.fy + b.fd > -14 && b.fy + b.fd < -11 && b.fx > GRX + 1 && b.fx + b.fw < GXE - 1)
   .map(b => ({x: b.k === "apt" ? b.fx + b.fw * 0.5 : b.fx + b.fw - 0.45, y: b.fy + b.fd + 0.35}));
 // trees on every lawn and in the park around the block: five kinds, jittered, never on a pavement, a plot or the square
 const TREES = (() => { const out = [], kinds = ["tree_pine", "tree_oak", "tree_linden", "tree_maple", "tree_birch"], inR = (x, y, x0, y0, x1, y1) => x > x0 && x < x1 && y > y0 && y < y1;
-  for (let gx = -54; gx < SX1 + 44; gx += 2.6) for (let gy = -60; gy < WH + 26; gy += 2.6) {
+  for (let gx = -80; gx < SX1 + 56; gx += 2.8) for (let gy = -84; gy < WH + 44; gy += 2.8) {
     const x = gx + (rnd(gx, gy) - 0.5) * 1.4, y = gy + (rnd(gy, gx) - 0.5) * 1.4;
     if (inR(x, y, -33.5, -37.5, SX1 + 14, WH + 7)) {  // the block and its kerb: only its lawns
       const lawn = inR(x, y, -31, -35, SX1 + 12, -14.4) || inR(x, y, -31, -10.4, -22.9, WH + 2) || inR(x, y, FW + 20, -10.4, SX1 + 12, WH + 2);
       if (!lawn || BLD.some(b => inR(x, y, b.x - 0.9, b.y - 0.9, b.x + b.w + 0.5, b.y + b.d + 2.4)) || inR(x, y, PLAZA.x0 - 0.8, PLAZA.y0 - 0.8, PLAZA.x1 + 0.6, PLAZA.y1 + 0.8)) continue; }
+    if (TOWN.roads.some(r => x > r.x0 - 1.6 && x < r.x1 + 1.2 && y > r.y0 - 1.6 && y < r.y1 + 1.6) || TOWN.spots.some(l => x > l.x0 - 1.2 && x < l.x1 + 1 && y > l.y0 - 1.2 && y < l.y1 + 1.4)) continue;
     out.push([x, y, kinds[Math.floor(rnd(x * 3, y * 5) * kinds.length)]]); }
   return out; })();
 sheetsReady.then(() => BLD.forEach((b, i) => {
@@ -757,7 +792,7 @@ function plant(n, x, y, k = 0.5) {  // a front-view pot standing on the pavement
   const [px, py] = iso(x, y), w = i.naturalWidth * k * view.z, h = i.naturalHeight * k * view.z;
   ctx.drawImage(i, Math.round(px - w / 2), Math.round(py - h), Math.round(w), Math.round(h));
 }
-function surroundings() {
+function surroundings(put) {
   const P = (pts, c) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
   const R = (x0, y0, x1, y1, c) => P([iso(x0, y0), iso(x1, y0), iso(x1, y1), iso(x0, y1)], c);
   R(-260, -240, 300, WH + 260, "#A7BC8A");                       // open park ground
@@ -769,6 +804,11 @@ function surroundings() {
   const r = cv.getBoundingClientRect(), m = 60 * view.z, vis = (x, y) => { const [sx, sy] = iso(x, y); return sx > -m && sx < r.width + m && sy > -m && sy < r.height + m * 3; };
   const pave = (x0, x1, y0, y1) => { for (let x = x0; x < x1; x++) for (let y = y0; y < y1; y++) if (vis(x, y)) spr((x * 3 + y) % 7 ? "paving_0" : "paving_1", x, y); };
   pave(-31, SX1 + 12, -14, -11); pave(-22, SX0, -11, WH + 2); pave(SX1, FW + 20, -11, WH + 2);  // pavements on every side that faces a road
+  for (const t of TOWN.roads) { if (t.ax === "x") { pave(t.x0, t.x1, t.y0 - 1, t.y0); pave(t.x0, t.x1, t.y1, t.y1 + 1); } else { pave(t.x0 - 1, t.x0, t.y0, t.y1); pave(t.x1, t.x1 + 1, t.y0, t.y1); } }
+  for (const t of TOWN.roads) for (let x = t.x0; x < t.x1; x++) for (let y = t.y0; y < t.y1; y++) if (vis(x, y))
+    spr(t.ax === "x" ? (t.y1 - t.y0 === 4 ? (y === t.y0 ? "asphalt_line_x" : y === t.y0 + 2 ? "asphalt_dash_x" : "asphalt") : y === t.y0 + 1 ? "asphalt_dash_x" : "asphalt") : "asphalt", x, y);
+  for (const l of TOWN.spots) { const gx = l.cafeLeft ? l.x0 + 7 : l.x0, cx = l.cafeLeft ? l.x0 : l.x0 + 11;
+    pave(gx, gx + 10, l.y0 + 3, l.y0 + 5); pave(gx + 4, gx + 6, l.y0, l.y1); pave(gx + 3, gx + 7, l.y0 + 2, l.y0 + 6); pave(cx, cx + 6, l.y0, l.y1); }  // garden paths, the kahveci's terrace
   LIT.length = 0;
   NIGHTSPR.length = 0;
   for (const b of BLD) R(b.fx - 0.4, b.fy - 0.4, b.fx + b.fw + 0.4, b.fy + b.fd + 0.9, "#C6BFB2");  // each building on its plinth
@@ -784,20 +824,20 @@ function surroundings() {
   for (const [x, y, n] of [[-29.5, -33.5, "bush"], [-9, -33, "bush_red"], [1.5, -30.5, "bush"], [17, -32.5, "bush"], [29, -27, "bush_red"],
     [42, -33, "bush"], [55, -26, "bush"], [-24, -20.5, "bush"], [-30.5, 4.5, "bush_red"], [56.5, 8, "bush"], [53, 20, "bush_red"]]) items.push([x + y, () => spr(n, x, y)]);
   for (const [x, y, k] of TREES) if (vis(x, y)) items.push([x + y, () => { const [sx, sy] = iso(x + 0.55, y); ctx.fillStyle = SHADOW; ctx.beginPath(); ctx.ellipse(Math.round(sx), Math.round(sy), 14 * view.z, 6 * view.z, 0, 0, 7); ctx.fill(); spr(k, x, y); }]);
-  for (const [, draw] of items.sort((a, c) => a[0] - c[0])) draw();
+  for (const [d, draw] of items) put(d, draw);
 }
 function treeShadows() {  // the same light as the blocks, under every street and garden tree
   for (const p of layout.props) if (/^tree_/.test(p.s)) { const [sx, sy] = iso(p.x + 0.55, p.y); ctx.fillStyle = SHADOW; ctx.beginPath(); ctx.ellipse(Math.round(sx), Math.round(sy), 14 * view.z, 6 * view.z, 0, 0, 7); ctx.fill(); }
 }
 function drawStreet(put, t, dt) {
   const r = cv.getBoundingClientRect(), m = 40 * view.z;
-  surroundings();
+  surroundings(put);
   for (const g of layout.street) { const [sx, sy] = iso(g.x, g.y); if (sx < -m || sx > r.width + m || sy < -m || sy > r.height + m) continue; spr(g.s, g.x, g.y); }
   treeShadows();
   for (let x = SX0; x < SX1; x++) if (x < CROSS[0] || x >= CROSS[1]) spr("curb", x, ROAD[0]);
   for (const p of layout.props) {
     if (p.s === "simit_cart") { put(p.x + p.w / 2 + p.y + p.d / 2, () => drawSimitCart(p.x, p.y)); continue; }
-    put(p.point ? p.x + p.y : p.x + p.w / 2 + p.y + p.d / 2, () => { spr(p.s, p.x, p.y); if (p.s === "cafe") sign(p.x + 3, p.y + 2, 60, "KAHVECİ", "#1E3932", "#F2F0EB"); });
+    put(p.point ? p.x + p.y : p.x + p.w / 2 + p.y + p.d / 2, () => { spr(p.s === "fountain_0" ? `fountain_${Math.floor(t * 5) % 3}` : p.s, p.x, p.y); if (p.s === "cafe") sign(p.x + 3, p.y + 2, 60, "KAHVECİ", "#1E3932", "#F2F0EB"); });
   }
   for (const s of layout.seatList) if (s.kind === "outdoor") put(s.x + s.y - 0.05, () => spr(s.f === "ne" ? "chair_back" : "chair_front_mustard", s.x - 0.5, s.y - 0.5));
   for (const v of Object.values(VENUE)) drawNPC(v, put, t);
