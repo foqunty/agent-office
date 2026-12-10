@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://agent-office.onrender.com"><b>Live demo</b></a> &nbsp;|&nbsp;
+  <a href="https://agent-office-j9v2.onrender.com"><b>Live demo</b></a> &nbsp;|&nbsp;
   <a href="#quickstart">Quickstart</a> &nbsp;|&nbsp;
   <a href="#agents">Agents</a> &nbsp;|&nbsp;
   <a href="#safety">Safety</a> &nbsp;|&nbsp;
