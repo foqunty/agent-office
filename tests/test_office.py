@@ -1364,3 +1364,20 @@ def test_native_invoke_form_is_read_as_a_tool_call():
     assert parse_text_tool_calls(text) == [{"id": "x0", "name": "ask_colleague",
                                            "arguments": {"agent": "github_scout", "request": "find repos", "limit": 3}}]
     assert [c["name"] for c in parse_text_tool_calls('```tool {"name": "gh_tree", "arguments": {}} ```' + text)] == ["gh_tree"]
+
+
+def test_general_manager_reviews_before_the_user_and_its_no_drops_the_action(office):
+    from office.agent import Agent
+    agent = Agent(office.cfg.agents["gmail"], office)
+    ctx = ToolContext(memory=office.memory, router=office.router, cfg=office.cfg, agent="gmail",
+                      extra={"office": office, "depth": 0, "private": True, "tainted": False})
+    send = {"name": "remember", "arguments": {"key": "k", "value": "v"}}
+    ctx.extra["tainted"] = True   # makes the write need approval
+    office.router.mock_responder = lambda m, j: '{"approve": false, "reason": "off-task"}'
+    approvals: list[int] = []
+    out = agent._call_tool(ctx, send, agent.tool_names(), approvals)
+    assert out.startswith("REJECTED by the General Manager") and not approvals and not office.memory.approvals()
+    office.router.mock_responder = lambda m, j: '{"approve": true, "reason": "fine"}'
+    out = agent._call_tool(ctx, send, agent.tool_names(), approvals)
+    assert out.startswith("PENDING_APPROVAL") and approvals   # GM yes still waits for the user
+    assert "k" not in office.memory.prefs()

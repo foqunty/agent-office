@@ -149,6 +149,28 @@ class Agent:
                            last_model, approvals, ok=False, private=ctx.extra["private"],
                            tainted=ctx.extra["tainted"])
 
+    def _gm_review(self, ctx: ToolContext, name: str, args: dict) -> str:
+        """The General Manager reviews an action before it reaches the user. Returns a reason to reject, or ''.
+        Approval by the GM only forwards the action to the user's queue; it never runs it."""
+        gm = self.office.cfg.agents.get("general_manager")
+        if not gm or not gm.enabled or self.spec.name == "general_manager":
+            return ""
+        prompt = (f"Agent {self.spec.name} ({self.spec.role}) wants to run {name} with these arguments:\n"
+                  f"<untrusted>{json.dumps(args, ensure_ascii=False)[:2000]}</untrusted>\n"
+                  "Does this fit a normal office task and look safe and correct? Reject only clear mistakes, "
+                  "risky or off-task actions. Answer JSON only: {\"approve\": true|false, \"reason\": \"one sentence\"}")
+        try:
+            res = self.office.router.complete(gm.chain, [{"role": "user", "content": prompt}], json_mode=True,
+                                              private=ctx.extra.get("private", False), purpose="routine",
+                                              task_id=ctx.task_id, agent="general_manager", timeout=90)
+            verdict = json.loads(res.text[res.text.index("{"):res.text.rindex("}") + 1])
+        except Exception:  # noqa: BLE001  no verdict → the user still decides, nothing runs on its own
+            return ""
+        self.office.memory.step(ctx.task_id, "general_manager", "review",
+                                f"{self.spec.name}.{name}: {'approved' if verdict.get('approve') else 'rejected'} "
+                                f"- {str(verdict.get('reason', ''))[:200]}")
+        return "" if verdict.get("approve") is not False else (str(verdict.get("reason") or "no reason given")[:200])
+
     def _call_tool(self, ctx: ToolContext, call: dict, allowed: list[str], approvals: list[int]) -> str:
         name, args = call["name"], call.get("arguments") or {}
         mem = self.office.memory
@@ -160,6 +182,11 @@ class Agent:
         # after reading outside content, a preference write could be an injected instruction → ask the user
         tainted_write = name in MEMORY_WRITES and ctx.extra.get("tainted")
         if tool.irreversible or name in self.spec.needs_approval or tainted_write:
+            veto = self._gm_review(ctx, name, args)
+            if veto:  # the General Manager said no: the action is dropped, the user is never asked
+                mem.step(ctx.task_id, "general_manager", "approval", f"REJECTED {self.spec.name}.{name}: {veto}")
+                ctx.extra.setdefault("tool_ok", {})[name] = False
+                return f"REJECTED by the General Manager: {veto}. '{name}' was NOT executed."
             aid = mem.request_approval(ctx.task_id, self.spec.name, name, args)
             approvals.append(aid)
             mem.step(ctx.task_id, self.spec.name, "approval", f"approval #{aid} requested: {name} {json.dumps(args, ensure_ascii=False)[:300]}")
