@@ -44,17 +44,24 @@ def replay(scn: dict) -> dict:
     from .secretary import is_tr
     office = Office(memory=Memory(":memory:"), mock=True)
     ans = office.ask(scn["input"], source="scenario")
-    exp, diffs = scn.get("expect", {}), []
-    if "status" in exp and ans.status != exp["status"]:
-        diffs.append(f"status {ans.status!r} != {exp['status']!r}")
-    if "agents" in exp and ans.agents != exp["agents"]:
-        diffs.append(f"agents {ans.agents} != {exp['agents']}")
-    if exp.get("language") and ("tr" if is_tr(ans.text) else "en") != exp["language"]:
-        diffs.append(f"answer language is not {exp['language']}: {ans.text[:60]!r}")
-    if exp.get("text_startswith") and not ans.text.startswith(exp["text_startswith"]):
-        diffs.append(f"answer starts {ans.text[:30]!r}, expected {exp['text_startswith']!r}")
-    diffs += check_tools(scn.get("tool_results") or [], office)
-    return {"ok": not diffs, "diffs": diffs, "status": ans.status, "agents": ans.agents, "text": ans.text[:300]}
+    exp, diffs, checks = scn.get("expect", {}), [], []
+    lang = "tr" if is_tr(ans.text) else "en"
+    # one row per check: what the saved test expects, what this run gave; the panel puts the changed rows first
+    for name, want, got, ok in [("status", exp.get("status"), ans.status, ans.status == exp.get("status")),
+                                ("agents", exp.get("agents"), ans.agents, ans.agents == exp.get("agents")),
+                                ("language", exp.get("language"), lang, lang == exp.get("language")),
+                                ("answer start", exp.get("text_startswith"), ans.text[:30],
+                                 ans.text.startswith(exp.get("text_startswith") or ""))]:
+        if want not in (None, ""):
+            checks.append({"check": name, "expected": want, "got": got, "ok": ok})
+            if not ok:
+                diffs.append(f"{name}: expected {want!r}, got {got!r}")
+    for r in scn.get("tool_results") or []:
+        bad = check_tools([r], office)
+        checks.append({"check": f"tool {r.get('agent')} -> {r.get('tool')}", "expected": "still allowed",
+                       "got": bad[0] if bad else "still allowed", "ok": not bad})
+        diffs += bad
+    return {"ok": not diffs, "diffs": diffs, "checks": checks, "status": ans.status, "agents": ans.agents, "text": ans.text[:300]}
 
 
 def check_tools(recorded: list, office) -> list[str]:

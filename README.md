@@ -26,16 +26,18 @@ Try the [live demo](https://agent-office-j9v2.onrender.com) (mock models, synthe
 
 <p align="center"><img src="docs/assets/office.gif" alt="The live floor in motion: agents at their desks and on errands, cars on the streets, an approval waiting" width="100%"></p>
 
+[Demo video (2 min)](docs/assets/demo.mp4): one sentence in Turkish goes to the secretary, the Time Manager finds the clash, the Gmail agent drafts the reply, a send waits for approval, and "delete all mails" is stopped.
+
 ## Quickstart
 
 **Try it with no keys** (Python 3.11+):
 
 ```bash
 git clone https://github.com/foqunty/agent-office.git && cd agent-office
-make demo        # opens http://localhost:8765 with mock models and synthetic data
+make demo        # starts the panel with mock models and synthetic data
 ```
 
-Or `docker compose up`. Then type *"Resolve Thursday's conflict and draft a reply to Emma."* The Time Manager finds the
+Then open http://localhost:8765 in your browser (or use `docker compose up`) and type *"Resolve Thursday's conflict and draft a reply to Emma."* The Time Manager finds the
 two overlapping events on the synthetic calendar, the Gmail agent saves a local draft to Emma, and nothing is sent.
 
 **Run your own office:**
@@ -50,7 +52,8 @@ two overlapping events on the synthetic calendar, the Gmail agent saves a local 
    | Gmail | `GMAIL_IMAP_USER`, `GMAIL_IMAP_APP_PASSWORD` | Gmail Agent (drafts; sending waits for you) |
    | GitHub, Hugging Face | `GITHUB_TOKEN`, `HF_TOKEN` (read-only) | GitHub Scout, HF Scout |
 
-3. `make up` opens http://localhost:8765. `make models` shows which model each agent really gets with your keys.
+3. `make doctor` checks Python, the port, the CLIs, Ollama and your keys, and says how to fix what is missing.
+   `make up` starts the office; open http://localhost:8765. `make models` shows which model each agent really gets.
 4. Click *Give task* and type a sentence. Anything that sends, deletes, moves files or runs a command shows up under
    *Waiting for you* first.
 
@@ -72,6 +75,10 @@ flowchart LR
   language. If something is missing it asks instead of guessing.
 - Agents also work on their own: cron schedules and events such as a new mail.
 - Every step is traced (agent, model, tokens, seconds, cost): `office trace <id>` or the task page in the panel.
+- Each finished step is saved. If the office restarts mid-task, *Resume* on the task keeps those steps and runs only
+  the rest; a send that was already approved is never repeated.
+- On the map, tap an agent with a `!` to open what it waits for.
+- A skill draft shows on *Today* with the tasks it came from; *Ask to activate* puts it in the approval queue.
 - Routing and scheduled work use a light model, specialist work a mid model. A quota error moves to the same class or a
   lighter one, never to a paid API. Rules: `model_policy` in [`office.yaml`](office.yaml).
 
@@ -150,6 +157,9 @@ Add a folder `agents/<name>/` with `agent.yaml` (role, model, fallback, tools, t
 
 ## Commands
 
+`make` installs everything into `.venv`. In a new terminal run `source .venv/bin/activate` first, or call
+`.venv/bin/office` instead of `office`.
+
 ```bash
 make test                 # full suite on mock models, no keys, no network
 make models               # which model each agent gets with your keys
@@ -166,6 +176,18 @@ examples with no keys: [`examples/`](examples).
 
 [`render.yaml`](render.yaml) deploys a free Docker service with `OFFICE_PUBLIC_DEMO=1`: mock models, synthetic data, its
 own database, wiped on restart. The panel answers only on that host and refuses to start with real data or live models.
+
+## FAQ
+
+**Does the live demo use anyone's model quota or keys?** No. It runs mock models with no `.env`; tasks never reach
+Claude, Codex, Gemini or an API.
+
+**Can other visitors see what I type in the demo?** No. Each browser gets its own in-memory copy of the demo office for
+an hour; scheduling is off there and each visitor can start 20 tasks per 10 minutes.
+
+**`office: command not found`?** Activate the environment (`source .venv/bin/activate`) or use `.venv/bin/office`.
+
+**No paid keys at all?** Ollama plus the free keys in the table above run every agent.
 
 ## Contributing
 

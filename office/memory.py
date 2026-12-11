@@ -288,7 +288,7 @@ class Memory:
         """After a crash or restart: a task left 'running' can no longer finish, so it fails with a clear note;
         a one-off job left 'running' goes back to 'scheduled' so it fires again (sends still wait for approval)."""
         t = self._exec("UPDATE tasks SET status='failed', result=COALESCE(result,'') || ? WHERE status='running'",
-                       ("Interrupted by a restart before it finished. Give the task again.",)).rowcount
+                       ("Interrupted by a restart. Open the task and choose Resume: finished steps are kept, the rest run.",)).rowcount
         j = self._exec("UPDATE jobs SET status='scheduled', last_status='interrupted' WHERE status='running'").rowcount
         return {"tasks": t, "jobs": j}
 

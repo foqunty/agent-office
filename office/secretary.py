@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
@@ -100,7 +101,9 @@ class Secretary:
                   "Return ONLY JSON: {\"clarify\": null or \"one question\", \"steps\": [{\"id\": 1, "
                   "\"agent\": \"<name>\", \"task\": \"<precise sub-task>\", \"after\": [ids it depends on]}]}. "
                   "Use the fewest agents that fully solve the task. Independent steps get after: [] (parallel). "
-                  "Write every sub-task in the SAME language as the user's request.")
+                  "Write every sub-task in the SAME language as the user's request.\n"
+                  # without the date the planner asks "which year?" for every weekday or date in a request
+                  f"Today is {time.strftime('%A %Y-%m-%d')}; resolve dates like \"Thursday\" or \"10 December\" from it, never ask for the year.")
         try:
             msgs = [{"role": "system", "content": system}, {"role": "user", "content": text}]
             res = self.office.router.complete(self.spec.chain, msgs, json_mode=True, purpose="route",
@@ -162,9 +165,11 @@ class Secretary:
         return Plan(steps=steps, source="keywords")
 
     # ---- execution ---------------------------------------------------------
-    def execute(self, plan: Plan, task_id: int, original: str = "") -> list[AgentResult]:
-        done: dict[int, AgentResult] = {}
-        pending = list(plan.steps)
+    def execute(self, plan: Plan, task_id: int, original: str = "",
+                resume: dict[int, AgentResult] | None = None) -> list[AgentResult]:
+        """resume: results of steps that finished before an interruption; they are not run again."""
+        done: dict[int, AgentResult] = dict(resume or {})
+        pending = [s for s in plan.steps if s["id"] not in done]
         while pending:
             wave = [s for s in pending if all(d in done for d in s["after"])]
             if not wave:  # plans are validated first; never guess an order
@@ -197,7 +202,36 @@ class Secretary:
             with ThreadPoolExecutor(max_workers=min(4, len(wave))) as pool:
                 for sid, result in pool.map(run, wave):
                     done[sid] = result
+                    if result.ok:  # a checkpoint: after a restart this step is kept, not run again
+                        self.office.memory.step(task_id, result.agent, "checkpoint", json.dumps(
+                            {"id": sid, "text": result.text, "model": result.model, "approvals": result.approvals,
+                             "private": result.private, "tainted": result.tainted}, ensure_ascii=False))
         return [done[s["id"]] for s in plan.steps if s["id"] in done]
+
+    def resume(self, task_id: int) -> OfficeAnswer:
+        """Continue a task a restart interrupted: finished steps are taken from their checkpoints, the rest run.
+        Approvals that were claimed before the restart are never replayed (see Office.approve)."""
+        mem = self.office.memory
+        t, steps = mem.task(task_id), mem.steps(task_id)
+        rec = next((json.loads(s["detail"]) for s in steps if s["kind"] == "plan"), None)
+        if not t or not rec or not rec.get("steps"):
+            raise ValueError("this task has no plan to resume")
+        plan = Plan(steps=rec["steps"], source=rec.get("source", "model"))
+        kept = {}
+        for s in steps:
+            if s["kind"] == "checkpoint":
+                c = json.loads(s["detail"])
+                kept[c["id"]] = AgentResult(s["agent"], c["text"], c.get("model", ""), c.get("approvals", []),
+                                            True, c.get("private", False), c.get("tainted", False))
+        text = t["text"]
+        mem.reopen_task(task_id, text)
+        mem.step(task_id, "secretary", "resume", f"resumed: {len(kept)} of {len(plan.steps)} steps kept from before")
+        results = self.execute(plan, task_id, text, resume=kept)
+        answer = self.merge(text, results, task_id)
+        status = "waiting_approval" if any(r.approvals for r in results) else \
+            ("done" if all(r.ok for r in results) else "partial")
+        mem.finish_task(task_id, status, answer, plan.__dict__)
+        return OfficeAnswer(task_id, answer, status, plan, results)
 
     def merge(self, text: str, results: list[AgentResult], task_id: int) -> str:
         approvals = [a for r in results for a in r.approvals]

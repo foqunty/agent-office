@@ -7,7 +7,7 @@ import os
 import sys
 
 COMMANDS = {"serve", "approvals", "approve", "reject", "models", "agents", "budget", "tick", "trace",
-            "reports", "mcp", "mcp-status", "cards", "run"}
+            "reports", "mcp", "mcp-status", "cards", "run", "doctor"}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -24,6 +24,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("approve").add_argument("id", type=int)
     sub.add_parser("reject").add_argument("id", type=int)
     sub.add_parser("models", help="which model each agent will actually use right now")
+    sub.add_parser("doctor", help="check Python, port, CLIs, Ollama and keys, and say how to fix what is missing")
     sub.add_parser("agents")
     sub.add_parser("budget")
     sub.add_parser("tick", help="run due proactive triggers once")
@@ -70,6 +71,9 @@ def main(argv: list[str] | None = None) -> int:
         print(office.approve(args.id))
     elif args.cmd == "reject":
         print(office.reject(args.id))
+    elif args.cmd == "doctor":
+        from .doctor import run as doctor
+        return doctor(office)
     elif args.cmd == "models":
         for row in office.model_status():
             mark = "[ok]" if row["active"] == row["primary"] else ("[fallback]" if row["active"] else "[none]")

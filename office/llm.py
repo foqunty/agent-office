@@ -327,9 +327,12 @@ class ModelRouter:
             except (json.JSONDecodeError, AttributeError):
                 pass
         elif provider == "claude_cli":
-            cmd = ["claude", "-p", "--output-format", "json"]
+            # the user's own Claude connectors (a real Gmail, say) must never stand in for the office's tools
+            cmd = ["claude", "-p", "--output-format", "json", "--strict-mcp-config"]
             if write:  # edit files only inside the sandbox workdir
                 cmd += ["--permission-mode", "acceptEdits"]
+            else:  # the office's tools arrive in the prompt; the CLI's own tools stay off
+                cmd += ["--tools", ""]
             if model:
                 cmd += ["--model", model]
             if effort:

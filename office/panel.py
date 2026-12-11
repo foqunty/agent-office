@@ -7,6 +7,9 @@ import time
 import os
 import urllib.parse
 import re
+import secrets
+import threading
+from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import delivery
@@ -16,6 +19,51 @@ from .tools.ledger import budget_snapshot
 UI = ROOT / "ui" / "index.html"
 AT = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$")
 CHAT_TO = {"secretary", "general_manager"}
+
+# Public demo: every visitor gets an own in-memory office seeded with the synthetic data, so nobody sees or changes
+# another visitor's tasks, approvals or jobs. Sessions end after an hour idle; the oldest go first past the cap.
+SESSION_TTL, SESSION_CAP, RATE_N, RATE_WINDOW = 3600, 300, 20, 600
+SESSIONS: dict[str, list] = {}  # sid -> [last_used, office]
+RUNS: dict[str, deque] = {}  # client ip -> times of model runs (tasks, chat, retries, replays)
+LOCK = threading.Lock()
+
+
+def visitor_office(base, sid: str | None):
+    """(office, new_sid or None). Outside the public demo the one real office."""
+    if not PUBLIC_HOST:
+        return base, None
+    from .core import Office
+    from .demo import seed
+    from .memory import Memory
+    now = time.time()
+    with LOCK:
+        for k in [k for k, v in SESSIONS.items() if now - v[0] > SESSION_TTL]:
+            del SESSIONS[k]
+        if sid in SESSIONS:
+            SESSIONS[sid][0] = now
+            return SESSIONS[sid][1], None
+        while len(SESSIONS) >= SESSION_CAP:
+            del SESSIONS[min(SESSIONS, key=lambda k: SESSIONS[k][0])]
+        mem = Memory(":memory:")
+        seed(mem)
+        sid = secrets.token_urlsafe(24)
+        SESSIONS[sid] = [now, Office(memory=mem, cfg=base.cfg, mock=True)]
+        return SESSIONS[sid][1], sid
+
+
+def rate_ok(ip: str) -> bool:
+    now = time.time()
+    with LOCK:
+        q = RUNS.setdefault(ip, deque())
+        while q and now - q[0] > RATE_WINDOW:
+            q.popleft()
+        if len(q) >= RATE_N:
+            return False
+        q.append(now)
+        if len(RUNS) > 5000:  # forget idle addresses
+            for k in [k for k, v in RUNS.items() if not v or now - v[-1] > RATE_WINDOW]:
+                del RUNS[k]
+        return True
 
 
 def agent_rows(office) -> list[dict]:
@@ -104,8 +152,10 @@ def today(m) -> dict:
             "Open", delivery=d.get("label"))
     for f in sorted((OUT_DIR / "skill-drafts").glob("*.md"))[:5]:
         if not (ROOT / "skills" / f.stem / "SKILL.md").exists():
-            add("ready", None, f"Skill draft: {f.stem}", "Seen three successful runs of the same workflow. Not active; "
-                "ask the Skill Drafter to activate it if it looks right.", "Preview", f.stem, preview=f.read_text(encoding="utf-8")[:1500])
+            body = f.read_text(encoding="utf-8")
+            src = re.search(r"^tasks: ([\d ]+)$", body, re.M)
+            add("ready", None, f"Skill draft: {f.stem}", "Seen three successful runs of the same workflow. Not active until you approve it.",
+                "Preview", f.stem, preview=body[:1500], skill=f.stem, sources=[int(x) for x in src[1].split()] if src else [])
     return out
 
 
@@ -118,7 +168,7 @@ def live_tasks(m) -> list[dict]:
     return recent + att[:12]
 
 
-def make_handler(office):
+def make_handler(base):
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):  # quiet
             pass
@@ -128,6 +178,8 @@ def make_handler(office):
             self.send_response(code)
             self.send_header("Content-Type", f"{ctype}; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
+            if getattr(self, "new_sid", None):
+                self.send_header("Set-Cookie", f"demo_sid={self.new_sid}; Max-Age={SESSION_TTL}; Path=/; HttpOnly; Secure; SameSite=Strict")
             self.end_headers()
             self.wfile.write(data)
 
@@ -136,9 +188,19 @@ def make_handler(office):
             host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]")
             return host not in ("localhost", "127.0.0.1", "::1") and host != PUBLIC_HOST
 
+        def _office(self):
+            c = re.search(r"(?:^|;\s*)demo_sid=([\w-]{20,64})", self.headers.get("Cookie") or "")
+            office, self.new_sid = visitor_office(base, c[1] if c else None)
+            return office
+
+        def _client(self) -> str:
+            # Render puts the visitor's address first in X-Forwarded-For; locally there is no public demo
+            return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+
         def do_GET(self):
             if self._bad_host():
                 return self._send(403, {"error": "forbidden host"})
+            office = self._office()
             m, path = office.memory, self.path.split("?")[0]
             if path in ("/", "/index.html"):
                 return self._send(200, UI.read_bytes(), "text/html")
@@ -201,6 +263,14 @@ def make_handler(office):
                 return self._send(413 if length > 0 else 400, {"error": "bad request size"})
             body = json.loads(self.rfile.read(length) or b"{}") if length else {}
             path = self.path.split("?")[0]
+            office = self._office()
+            if PUBLIC_HOST:
+                if path.startswith("/api/jobs"):  # schedules belong to a real office, not a shared demo
+                    return self._send(403, {"error": "scheduling is off in the public demo; run the office locally"})
+                if path.startswith("/api/skill/"):  # skills are files on the shared server
+                    return self._send(403, {"error": "skills cannot be activated in the public demo; run the office locally"})
+                if re.fullmatch(r"/api/(ask|chat|scenarios/run|task/\d+/(retry|resume))", path) and not rate_ok(self._client()):
+                    return self._send(429, {"error": f"demo limit: {RATE_N} tasks per {RATE_WINDOW // 60} minutes"})
             if path == "/api/ask":
                 text = (body.get("text") or "").strip()
                 if not text:
@@ -251,6 +321,21 @@ def make_handler(office):
                     return self._send(200, {"saved": saved, **replay(body)})
                 except (ValueError, KeyError, FileExistsError) as exc:
                     return self._send(400, {"error": str(exc) or "a scenario with this name exists"})
+            if mt := re.fullmatch(r"/api/skill/([a-z0-9-]{2,48})/activate", path):
+                if not (OUT_DIR / "skill-drafts" / f"{mt[1]}.md").is_file():
+                    return self._send(404, {"error": "no such draft"})
+                # not run here: it waits in the approval queue like every other irreversible step
+                aid = office.memory.request_approval(None, "skill_drafter", "skill_activate", {"name": mt[1]})
+                return self._send(200, {"approval_id": aid})
+            if mt := re.fullmatch(r"/api/task/(\d+)/resume", path):
+                tk = office.memory.task(int(mt[1]))
+                if not tk or tk["status"] != "failed" or "Interrupted by a restart" not in (tk["result"] or ""):
+                    return self._send(409, {"error": "only a task a restart interrupted can be resumed"})
+                try:
+                    ans = office.secretary.resume(tk["id"])
+                except ValueError as exc:
+                    return self._send(409, {"error": str(exc)})
+                return self._send(200, {"task_id": ans.task_id, "status": ans.status, "text": ans.text})
             if mt := re.fullmatch(r"/api/task/(\d+)/(cancel|retry)", path):
                 m = office.memory
                 t = m.task(int(mt[1]))

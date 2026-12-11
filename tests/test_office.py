@@ -1250,3 +1250,108 @@ def test_scenario_replay_checks_recorded_tool_calls():
     assert check_tools(ok, office) == []
     bad = [{"agent": "gmail", "tool": "gone_tool"}, {"agent": "gmail", "tool": "pc_run"}, {"agent": "nobody", "tool": "mail_send"}]
     assert len(check_tools(bad, office)) == 3
+
+
+def test_public_demo_keeps_each_visitor_apart(monkeypatch):
+    import json as _json
+    import threading as _th
+    import urllib.request as ur
+    from http.server import ThreadingHTTPServer
+    from office import panel
+    monkeypatch.setattr(panel, "PUBLIC_HOST", "demo.example.com")
+    monkeypatch.setattr(panel, "SESSIONS", {})
+    monkeypatch.setattr(panel, "RUNS", {})
+    monkeypatch.setattr(panel, "RATE_N", 2)
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), panel.make_handler(Office(memory=Memory(":memory:"), mock=True)))
+    _th.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_address[1]}"
+
+    def call(path, cookie="", body=None):
+        req = ur.Request(url + path, data=_json.dumps(body).encode() if body else None, headers={"Cookie": cookie})
+        try:
+            with ur.urlopen(req) as r:
+                return r.status, r.headers.get("Set-Cookie", ""), _json.loads(r.read())
+        except ur.HTTPError as e:
+            return e.code, "", _json.loads(e.read())
+
+    try:
+        _, ca, _ = call("/api/live")
+        _, cb, live_b = call("/api/live")
+        a, b = ca.split(";")[0], cb.split(";")[0]
+        assert a.startswith("demo_sid=") and a != b and "HttpOnly" in ca
+        assert call("/api/ask", a, {"text": "secret note for alice"})[0] == 200
+        assert any("alice" in t["text"] for t in call("/api/tasks", a)[2])
+        assert not any("alice" in t["text"] for t in call("/api/tasks", b)[2])
+        assert call("/api/jobs", a, {"text": "x"})[0] == 403
+        assert call("/api/ask", a, {"text": "two"})[0] == 200
+        assert call("/api/ask", a, {"text": "three"})[0] == 429
+    finally:
+        srv.shutdown()
+
+
+def test_doctor_names_fixes_and_never_prints_key_values(monkeypatch, capsys):
+    from office import doctor
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_secret_value_123")
+    rc = doctor.run(Office(memory=Memory(":memory:"), mock=True))
+    out = capsys.readouterr().out
+    assert "GROQ_API_KEY" in out and "gsk_secret_value_123" not in out
+    assert "agents can run" in out and rc in (0, 1)
+
+
+def test_interrupted_task_resumes_without_rerunning_finished_steps():
+    office = Office(memory=Memory(":memory:"), mock=True)
+    m = office.memory
+    ans = office.ask("Resolve Thursday's conflict and draft a reply to Emma.")
+    assert len(ans.agents) >= 2
+    tid, first = ans.task_id, ans.agents[0]
+    cps = [s for s in m.steps(tid) if s["kind"] == "checkpoint"]
+    assert {s["agent"] for s in cps} == set(ans.agents)
+    # simulate a crash after the first step: drop the other checkpoints, leave the task running
+    m._exec("DELETE FROM steps WHERE task_id=? AND kind='checkpoint' AND agent!=?", (tid, first))
+    m._exec("UPDATE tasks SET status='running' WHERE id=?", (tid,))
+    starts = lambda a: sum(1 for s in m.steps(tid) if s["kind"] == "start" and s["agent"] == a)  # noqa: E731
+    before = {a: starts(a) for a in ans.agents}
+    assert m.recover()["tasks"] == 1 and "Resume" in m.task(tid)["result"]
+    out = office.secretary.resume(tid)
+    assert out.status in ("done", "waiting_approval", "partial") and m.task(tid)["status"] == out.status
+    assert starts(first) == before[first]  # kept from its checkpoint, not run again
+    assert all(starts(a) == before[a] + 1 for a in ans.agents if a != first)
+
+
+def test_skill_draft_lists_its_tasks_and_activation_waits_for_approval(tmp_path, monkeypatch):
+    from office import panel
+    from office.tools import REGISTRY, ToolContext
+    import agents.skill_drafter.tools as sd
+    monkeypatch.setattr(sd.fs, "OUT", tmp_path)
+    monkeypatch.setattr(panel, "OUT_DIR", tmp_path)
+    monkeypatch.setattr(sd, "ROOT", tmp_path)
+    monkeypatch.setattr(panel, "ROOT", tmp_path)
+    office = Office(memory=Memory(":memory:"), mock=True)
+    m = office.memory
+    for _ in range(3):
+        t = m.new_task("check html", "user")
+        m.step(t, "frontend", "tool", "html_check({}) → ok")
+        m.finish_task(t, "done", "ok", {})
+    out = REGISTRY["skill_candidates"].fn(ToolContext(memory=m, router=office.router, cfg=office.cfg, agent="skill_drafter"))
+    name = out["drafts"][0]["name"]
+    card = next(c for c in panel.today(m)["ready"] if c.get("skill") == name)
+    assert card["sources"] == out["drafts"][0]["tasks"]
+    aid = m.request_approval(None, "skill_drafter", "skill_activate", {"name": name})
+    assert not (tmp_path / "skills" / name).exists()  # nothing active until approved
+    assert "activated" in office.approve(aid) and (tmp_path / "skills" / name / "SKILL.md").exists()
+    assert "tasks:" not in (tmp_path / "skills" / name / "SKILL.md").read_text()
+
+
+def test_claude_cli_call_hides_the_users_own_tools_and_connectors(monkeypatch):
+    import subprocess
+    seen = []
+
+    def fake(cmd, **kw):
+        seen.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, '{"result": "ok", "usage": {"input_tokens": 1, "output_tokens": 1}}', "")
+    monkeypatch.setattr(subprocess, "run", fake)
+    router = Office(memory=Memory(":memory:"), mock=True).router
+    router._cli("claude_cli", {}, "haiku", [{"role": "user", "content": "hi"}], None, None, False, 30)
+    router._cli("claude_cli", {}, "haiku", [{"role": "user", "content": "hi"}], None, None, True, 30)
+    assert all("--strict-mcp-config" in c for c in seen)
+    assert seen[0][seen[0].index("--tools") + 1] == "" and "--tools" not in seen[1]

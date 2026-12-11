@@ -56,7 +56,7 @@ def skill_candidates(ctx):
         if len(ids) < 3 or line in have:
             continue
         name, body = _render(sig, len(ids))
-        body = SECRET.sub("[removed]", body)
+        body = SECRET.sub("[removed]", body).replace("status: draft\n", f"status: draft\ntasks: {' '.join(map(str, ids[:5]))}\n", 1)
         folder.mkdir(parents=True, exist_ok=True)
         (folder / f"{name}.md").write_text(body, encoding="utf-8")
         drafts.append({"name": name, "runs": len(ids), "tasks": ids[:5], "signature": line, "preview": body})

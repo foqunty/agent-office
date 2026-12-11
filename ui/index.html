@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Agent Office · live</title>
 <style>
 :root{--bg:#121212;--card:#181818;--card2:#242424;--card3:#2e2e2e;--ink:#FFFFFF;--muted:#B3B3B3;--line:#2a2a2a;--accent:#22C55E;--on-accent:#0B1220;--warn:#F59E0B;--bad:#EF4444;--info:#38BDF8;--r:12px;--ease:cubic-bezier(.2,.7,.2,1)}
@@ -70,7 +70,7 @@ main{display:grid;grid-template-columns:minmax(280px,.72fr) minmax(0,2.4fr) minm
 .member[aria-pressed="true"]{background:var(--card3);box-shadow:inset 3px 0 var(--accent)}
 .pill{font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 9px;white-space:nowrap;background:var(--card3)}
 .pill.work{color:var(--info)}.pill.wait{color:var(--warn)}.pill.error{color:var(--bad)}
-#toRow .to{color:var(--ink);border-color:var(--accent)}
+#toRow .to{color:var(--ink);border-color:var(--accent)}#toRow button{background:none;border:1px solid var(--line)}#today a{color:var(--accent)}#toRow button:hover{background:var(--card2)}#sendRow{flex-wrap:nowrap;align-items:flex-end;margin-top:6px}#sendRow textarea{flex:1;min-width:0;min-height:44px;max-height:30vh;resize:none}#sendRow button{flex-shrink:0}#modelSet{font-size:12px;color:var(--muted);margin-top:6px}#modelSet summary{cursor:pointer;padding:4px 0}#modelSet label{margin-top:4px;flex-wrap:nowrap;align-items:flex-start}#modelSet input{min-height:0!important;width:18px;height:18px;margin:1px 0 0;flex-shrink:0}
 #thinking{align-self:flex-start;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 10px}
 #thinking[hidden]{display:none}
 #thinking .dots{display:flex;gap:3px}#thinking .dots i{width:4px;height:4px;background:var(--info);animation:step 1.2s steps(1) infinite}
@@ -141,9 +141,9 @@ textarea{resize:vertical;min-height:58px;width:100%}
   main>*{display:none!important}body[data-m=office] #mapPanel,body[data-m=team] #mapPanel,body[data-m=tasks] #left,body[data-m=chat] .right{display:flex!important}
   body[data-m=team] .right{display:flex!important;position:fixed;left:0;right:0;bottom:52px;height:min(58vh,520px);z-index:5;padding:0 6px}
   body[data-m=team] #rightPanel .tabs{display:none}body[data-m=team] #rightPanel{border-radius:16px 16px 0 0;box-shadow:0 -8px 30px #0008}
-  #mtabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line)}
+  #mtabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}input,textarea,select{font-size:16px}
   #mtabs button{flex:1;border:0;border-radius:0;min-height:52px;background:none;color:var(--muted)}#mtabs button[aria-pressed=true]{color:var(--accent);box-shadow:inset 0 2px var(--accent)}
-  header #clock,#pulse{display:none!important}header{gap:8px;padding-inline:12px;overflow:hidden}header h1,#giveBtn{flex-shrink:0}#mode,#conn{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header #clock,#pulse,#conn:not(.off){display:none!important}header{gap:8px;padding-inline:12px;overflow:hidden}header h1,#giveBtn{flex-shrink:0}#mode,#conn{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .panel h2 .ttl{display:none}#mapPanel h2{padding:8px}#viewbar{margin:0 auto}#viewbar button{padding:4px 10px}
   #legend{display:none}#roomPicker{display:block;flex:none;align-self:stretch;min-width:0;margin:8px 10px;background:var(--card2);border-color:var(--line);border-radius:10px}}
 .draft { white-space: pre-wrap; font: inherit; margin: 8px 0 0; padding: 8px; border-radius: 6px; background: rgba(255,255,255,.06); }
@@ -195,8 +195,8 @@ textarea{resize:vertical;min-height:58px;width:100%}
           <div class="row" id="toRow"><span class="muted">To</span><span class="chip to" id="toChip">Secretary</span>
             <button type="button" id="toSec" hidden>Ask the secretary</button><button type="button" id="toGm">General manager</button>
             <span class="muted" id="chatHint">plans the work and hands it to the agents</span></div>
-          <div class="row" style="margin-top:6px"><input id="chatText" class="grow" aria-label="Message" maxlength="2000" placeholder="e.g. Before Thursday's meeting, summarize Emma's last 3 mails and tell the team if it moves" autocomplete="off"><button class="main">Send</button></div>
-          <label class="row muted" style="margin-top:6px;font-size:12px"><input type="checkbox" id="strong" style="min-height:0"> Strongest model for this task (medium effort, counted) <span id="limits"></span></label>
+          <div class="row" id="sendRow"><textarea id="chatText" rows="2" aria-label="Message" maxlength="2000" placeholder="e.g. Before Thursday's meeting, summarize Emma's last 3 mails and tell the team if it moves" autocomplete="off"></textarea><button class="main">Send</button></div>
+          <details id="modelSet"><summary>Model settings</summary><label class="row muted"><input type="checkbox" id="strong" style="min-height:0"> Strongest model for this task (medium effort, counted) <span id="limits"></span></label></details>
         </form>
       </div>
       <div class="pane" id="meet">
@@ -1149,7 +1149,10 @@ cv.addEventListener("mousemove", (e) => {
 cv.addEventListener("mouseleave", () => { hover = hoverRoom = null; });
 cv.addEventListener("click", (e) => {
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  const hit = L.agents.find(a => a._xy && Math.abs(a._xy[0] - x) < a._xy[2] * 0.3 && Math.abs(a._xy[1] - y) < a._xy[2] * 0.6);
+  const waits = (n) => L.approvals.find(p => p.agent === n);
+  // an agent with a "!" above the head is also hit on the mark, so one tap reaches what it waits for
+  const hit = L.agents.find(a => a._xy && Math.abs(a._xy[0] - x) < a._xy[2] * 0.3 && y - a._xy[1] < a._xy[2] * 0.6 && a._xy[1] - y < a._xy[2] * (waits(a.name) ? 1.4 : 0.6));
+  if (hit && waits(hit.name)) { selected = hit.name; renderSide(); renderTeam(); return openTask(waits(hit.name).task_id); }
   if (hit) { selected = hit.name; renderSide(); renderTeam(); if (hit.name === "general_manager") openBrief(); return; }
   const a = (x - view.x) / (TW / 2 * view.z), b = (y - view.y) / (TH / 2 * view.z), gx = (a + b) / 2, gy = (b - a) / 2;  // inverse of iso() on the floor
   const room = layout && layout.rooms.find(r => gx >= r.x && gx <= r.x + r.w && gy >= r.y && gy <= r.y + r.h);
@@ -1331,9 +1334,12 @@ async function sendChat(text, to, cont) {
   localStorage.setItem("chat", JSON.stringify(hist.slice(-60))); renderChat(); load();
 }
 function retryChat(i) { const m = hist[i]; if (!m?.retry) return; hist.splice(i - 1, 2); sendChat(m.retry.text, m.retry.to, m.retry.cont); }
+// Enter sends, Shift+Enter starts a new line; the box grows with the text up to 30% of the screen
+$("#chatText").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#chatForm").requestSubmit(); } });
+$("#chatText").addEventListener("input", (e) => { const t = e.target; t.style.height = ""; t.style.height = t.scrollHeight + 2 + "px"; });
 $("#chatForm").onsubmit = (e) => {
   e.preventDefault(); const text = $("#chatText").value.trim(); if (!text) return;
-  $("#chatText").value = ""; sendChat(text, chatTo, chatTo === "secretary" ? askTask : null);
+  $("#chatText").value = ""; $("#chatText").style.height = ""; sendChat(text, chatTo, chatTo === "secretary" ? askTask : null);
 };
 const pick = new Set(["secretary", "general_manager"]);
 function renderWho() {
@@ -1402,14 +1408,18 @@ async function renderLimits() {
 async function renderToday() {
   const [r, b] = await Promise.all([fetch("/api/today").then(x => x.json()).catch(() => null), fetch("/api/brief").then(x => x.json()).catch(() => null)]); if (!r) return;
   const sec = (k, name, empty) => `<h3>${name} · ${r[k].length}</h3>` + (r[k].length ? r[k].map(c =>
-    `<div class="card"><div><b>${esc(c.title)}</b>${c.delivery ? ` <span class="badge s-${c.delivery === "Delivered" ? "done" : c.delivery === "Needs check" ? "partial" : "running"}">${esc(c.delivery)}</span>` : ""}<br><span class="muted">${esc(c.why)}</span>${c.preview ? `<details><summary>Preview</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(c.preview)}</pre></details>` : ""}</div>${c.task_id ? `<button onclick="openTask(${c.task_id})">${esc(c.action)}</button>` : ""}</div>`).join("") : `<div class="muted">${empty}</div>`);
+    `<div class="card"><div><b>${esc(c.title)}</b>${c.delivery ? ` <span class="badge s-${c.delivery === "Delivered" ? "done" : c.delivery === "Needs check" ? "partial" : "running"}">${esc(c.delivery)}</span>` : ""}<br><span class="muted">${esc(c.why)}</span>${c.preview ? `<details><summary>Preview</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(c.preview)}</pre></details>` : ""}${c.skill ? `<div class="muted">From tasks ${(c.sources || []).map(i => `<a href="#" onclick="openTask(${i});return false">#${i}</a>`).join(" ") || "not recorded"}</div><button onclick="askSkill('${esc(c.skill)}')">Ask to activate</button>` : ""}</div>${c.task_id ? `<button onclick="openTask(${c.task_id})">${esc(c.action)}</button>` : ""}</div>`).join("") : `<div class="muted">${empty}</div>`);
   $("#today").innerHTML = (b ? briefHTML(b) : "") + `<div class="tl">${sec("decide", "Needs your decision", "Nothing waits for you.")}${sec("follow", "Follow up", "No failed or due items.")}${sec("ready", "Ready to open", "No new drafts or outputs.")}</div>`;
 }
 const apprBadge = (s) => s === "approved" ? "done" : s === "pending" ? "waiting_approval" : s === "running" ? "running" : "failed";
+async function askSkill(name) {  // activation is irreversible, so it only queues an approval
+  const r = await post(`/api/skill/${name}/activate`, {});
+  const m = document.createElement("div"); m.textContent = r.ok ? `Skill ${name}: approval #${r.data.approval_id} is waiting for you` : r.data.error; $("#toast").append(m); setTimeout(() => m.remove(), 8000); load();
+}
 async function taskAct(id, act) {  // cancel turns down what the task was waiting to send; retry starts a fresh task
   if (act === "cancel" && !confirm(`Cancel task #${id}? Anything it was waiting to send is turned down.`)) return;
   const r = await post(`/api/task/${id}/${act}`, {}).catch(() => ({ok: false, data: {error: "connection lost"}}));
-  const m = document.createElement("div"); m.textContent = r.ok ? (act === "retry" ? `Task #${id} retried as #${r.data.task_id}` : `Task #${id} cancelled`) : `#${id}: ${r.data.error}`; $("#toast").append(m); setTimeout(() => m.remove(), 8000);
+  const m = document.createElement("div"); m.textContent = r.ok ? (act === "retry" ? `Task #${id} retried as #${r.data.task_id}` : act === "resume" ? `Task #${id} resumed: ${r.data.status}` : `Task #${id} cancelled`) : `#${id}: ${r.data.error}`; $("#toast").append(m); setTimeout(() => m.remove(), 8000);
   load(); if (r.ok) openTask(act === "retry" ? r.data.task_id : id);
 }
 async function openTask(id) {
@@ -1430,12 +1440,13 @@ async function openTask(id) {
   const mods = d.steps.filter(s => s.kind === "model").map(s => { let m = {}; try { m = JSON.parse(s.detail); } catch (e) {}
     return `<div class="card"><div><b>${esc(label(s.agent))}</b> · ${esc(m.purpose === "route" ? "routing" : m.purpose || "")} · <code>${esc(m.model || s.model)}</code> · ${esc(m.tier || "")} · effort ${esc(m.effort || "CLI default")}${m.strong_requested ? " · strongest model picked" : ""}${(m.fallback || []).length ? `<br><span class="muted">Fallback: ${esc(m.fallback.join("; ").slice(0, 300))}</span>` : ""}${m.cache_read_tokens ? `<br><span class="muted">Cache read reported by the provider: ${m.cache_read_tokens} tokens</span>` : ""}</div></div>`; }).join("");
   const quota = limits && Object.entries(limits.provider_quota || {}).map(([p, q]) => `${p}: limit error at ${new Date(q.ts * 1000).toLocaleTimeString()}`).join("; ");
-  const steps = d.steps.filter(s => !["start", "end", "model"].includes(s.kind)).map(s => `${label(s.agent)} · ${s.kind}${s.model ? " · " + s.model : ""}${s.cost ? ` · $${(+s.cost).toFixed(4)}` : ""}: ${(s.detail || "").slice(0, 160)}`).join("\n");
+  const steps = d.steps.filter(s => !["start", "end", "model", "checkpoint"].includes(s.kind)).map(s => `${label(s.agent)} · ${s.kind}${s.model ? " · " + s.model : ""}${s.cost ? ` · $${(+s.cost).toFixed(4)}` : ""}: ${(s.detail || "").slice(0, 160)}`).join("\n");
   const runs = d.steps.filter(s => s.kind === "start").map(s => { const end = d.steps.find(e => e.kind === "end" && e.agent === s.agent && e.ts >= s.ts);
     const body = d.steps.filter(e => e.agent === s.agent && e.ts >= s.ts && (!end || e.ts <= end.ts) && !["start", "end", "model"].includes(e.kind)).map(e => `${e.kind}: ${(e.detail || "").slice(0, 400)}`).join("\n");
     return `<details class="step"><summary><b>${esc(label(s.agent))}</b> · ${end ? `${Math.max(0, end.ts - s.ts).toFixed(1)} s · ${end.detail === "ok" ? "finished" : "stopped"}` : "still running"}</summary><pre>${esc(body || "no output recorded")}</pre></details>`; }).join("");
   const canCancel = ["running", "needs_info", "needs_confirmation", "waiting_approval"].includes(t.status), canRetry = ["failed", "partial", "error", "cancelled"].includes(t.status) || (t.status === "running" && d.steps.length && now() - d.steps[d.steps.length - 1].ts > STUCK);
-  const acts = canCancel || canRetry ? `<div class="row">${canRetry ? `<button class="main" onclick="taskAct(${t.id},'retry')">Retry as a new task</button>` : ""}${canCancel ? `<button onclick="taskAct(${t.id},'cancel')">Cancel task</button>` : ""}</div>` : "";
+  const canResume = t.status === "failed" && (t.result || "").includes("Interrupted by a restart"), kept = d.steps.filter(s => s.kind === "checkpoint").length;
+  const acts = canCancel || canRetry ? `<div class="row">${canResume ? `<button class="main" onclick="taskAct(${t.id},'resume')" title="${kept} finished step(s) are kept">Resume from last step</button>` : ""}${canRetry ? `<button class="${canResume ? "" : "main"}" onclick="taskAct(${t.id},'retry')">Retry as a new task</button>` : ""}${canCancel ? `<button onclick="taskAct(${t.id},'cancel')">Cancel task</button>` : ""}</div>` : "";
   showDetail(`<div class="row" style="justify-content:space-between"><b>Task #${t.id}</b><span class="badge s-${esc(t.status)}">${esc(stLabel(t.status))}</span></div>${acts}
     <p>${esc(t.text)}</p>${t.result ? `<pre>${esc(t.result)}</pre>` : ""}
     ${t.status === "needs_info" ? `<div class="row"><input id="taskReply" class="grow" aria-label="Your answer" placeholder="Answer the question"><button class="main" onclick="sendChat($('#taskReply').value.trim(),'secretary',${t.id});closeTask()">Answer</button></div>` : ""}
@@ -1454,7 +1465,11 @@ async function draftScenario(id) {
 async function runScenario(saveIt) {
   let scn; try { scn = JSON.parse($("#scnText").value); } catch (e) { $("#scnMsg").textContent = "Not valid JSON."; return; }
   const r = await post(saveIt ? "/api/scenarios" : "/api/scenarios/run", scn);
-  $("#scnMsg").textContent = !r.ok ? r.data.error : `${r.data.ok ? "Passes" : "Fails: " + r.data.diffs.join("; ")}${r.data.saved ? ` · saved to ${r.data.saved}` : ""}`;
+  $("#scnMsg").textContent = !r.ok ? r.data.error : `${r.data.ok ? "Passes" : `Fails: ${r.data.diffs.length} changed`}${r.data.saved ? `, saved to ${r.data.saved}` : ""}`;
+  const rows = r.ok ? [...(r.data.checks || [])].sort((a, b) => a.ok - b.ok) : [];  // changed checks first
+  const v = (x) => esc(typeof x === "string" ? x : JSON.stringify(x));
+  let box = $("#scnChecks"); if (!box) { box = document.createElement("div"); box.id = "scnChecks"; $("#scnMsg").parentElement.after(box); }
+  box.innerHTML = rows.map(c => `<div class="card"><div><b>${esc(c.check)}</b> <span class="badge ${c.ok ? "s-done" : "s-failed"}">${c.ok ? "same" : "changed"}</span>${c.ok ? "" : `<div class="muted">expected ${v(c.expected)}</div><div>got ${v(c.got)}</div>`}</div></div>`).join("");
 }
 // wide screens: detail opens in the right column; phones: as a dialog
 function showDetail(html) {
@@ -1479,9 +1494,9 @@ document.querySelectorAll("#viewbar [data-view]").forEach(b => b.onclick = () =>
 let lastOk = 0;
 async function load() {
   try { L = await fetch("/api/live").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
-  catch (e) { $("#conn").textContent = `Offline · last update ${lastOk ? new Date(lastOk).toLocaleTimeString() : "never"} · retrying`; $("#conn").style.color = "var(--bad, #f87171)"; return; }
-  lastOk = Date.now(); $("#conn").textContent = "Connected"; $("#conn").style.color = "";
-  $("#mode").hidden = L.mode !== "demo"; $("#mode").textContent = "Demo mode: mock models, no real output"; if (found) findTasks();
+  catch (e) { $("#conn").textContent = `Offline · last update ${lastOk ? new Date(lastOk).toLocaleTimeString() : "never"} · retrying`; $("#conn").style.color = "var(--bad, #f87171)"; $("#conn").classList.add("off"); return; }
+  lastOk = Date.now(); $("#conn").textContent = "Connected"; $("#conn").style.color = ""; $("#conn").classList.remove("off");
+  $("#mode").hidden = L.mode !== "demo"; $("#mode").textContent = innerWidth <= 720 ? "Demo" : "Demo: synthetic data, mock models, nothing is sent"; $("#mode").title = "Demo: synthetic data, mock models, nothing is sent"; if (found) findTasks();
   const sig = L.agents.map(a => a.name + a.department).join();
   if (!layout || layout.sig !== sig) {
     buildLayout(); fit(); renderWho();

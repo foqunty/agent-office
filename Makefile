@@ -3,7 +3,7 @@ PY ?= python3
 VENV := .venv
 BIN := $(VENV)/bin
 
-.PHONY: up demo setup env test ci models cards mcp mcp-status tick clean mcp-extras secrets hooks prices
+.PHONY: up demo setup env test ci doctor models cards mcp mcp-status tick clean mcp-extras secrets hooks prices
 
 up: setup env ## install (once) and start panel + scheduler on http://localhost:8765
 	$(BIN)/python -m office serve
@@ -20,6 +20,9 @@ test: setup ## full test suite with mock models (no keys, no network)
 	OFFICE_MOCK=1 OFFICE_NO_DOTENV=1 OFFICE_DB=:memory: $(BIN)/python -m pytest -q
 
 ci: test
+
+doctor: setup ## check Python, port, CLIs, Ollama and keys; says how to fix what is missing
+	$(BIN)/python -m office doctor
 
 models: setup ## show which model each agent will really use with your keys
 	$(BIN)/python -m office models
