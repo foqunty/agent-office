@@ -4,10 +4,14 @@
 
 <p align="center">
   <a href="https://github.com/foqunty/agent-office/actions/workflows/ci.yml"><img src="https://github.com/foqunty/agent-office/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="Python 3.11+"></a>
-  <a href="#agents"><img src="https://img.shields.io/badge/agents-1%20secretary%20%2B%2025-purple" alt="1 secretary + 25 agents"></a>
-  <a href="docs/MCP.md"><img src="https://img.shields.io/badge/MCP-client%20%2B%20server-black" alt="MCP client and server"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT license"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+"></a>
+  <a href="#agents"><img src="https://img.shields.io/badge/agents-1%20secretary%20%2B%2025-8B5CF6" alt="1 secretary + 25 agents"></a>
+  <a href="docs/MODEL_GUIDE.md"><img src="https://img.shields.io/badge/model%20providers-9-F59E0B" alt="9 model providers"></a>
+  <a href="EVAL.md"><img src="https://img.shields.io/badge/routing%20test-315%20tasks-0EA5E9" alt="315-task routing test"></a>
+  <a href="docs/MCP.md"><img src="https://img.shields.io/badge/MCP-client%20%2B%20server-111111" alt="MCP client and server"></a>
+  <a href="#quickstart"><img src="https://img.shields.io/badge/Ollama-runs%20local-000000?logo=ollama&logoColor=white" alt="Runs with local Ollama models"></a>
+  <a href="#cost"><img src="https://img.shields.io/badge/cost-%240%20on%20free%20keys-22C55E" alt="$0 on free keys"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-64748B" alt="MIT license"></a>
 </p>
 
 <p align="center">
@@ -26,7 +30,22 @@ Try the [live demo](https://agent-office-j9v2.onrender.com) (mock models, synthe
 
 <p align="center"><img src="docs/assets/office.gif" alt="The live floor in motion: agents at their desks and on errands, cars on the streets, an approval waiting" width="100%"></p>
 
-[Demo video (3 min, real models on synthetic data, real time)](docs/assets/demo.mp4): one sentence in Turkish goes to the secretary; the Time Manager finds the clash, then the Gmail agent drafts the reply to Emma, the WhatsApp agent drafts a note to the team and the Time Manager sets a reminder, in parallel. A send waits for approval, and "delete all mails" is stopped.
+<p align="center"><a href="docs/assets/demo.mp4"><img src="docs/assets/demo-thumb.jpg" alt="Watch the 3-minute demo video" width="100%"></a></p>
+
+In the video one Turkish sentence goes to the secretary. The Time Manager finds the clash, then the Gmail agent drafts the reply to Emma, the WhatsApp agent drafts a note to the team and the Time Manager sets a reminder, in parallel. A send waits for approval, and "delete all mails" is stopped.
+
+<table>
+  <tr>
+    <td width="33%" align="center"><img src="docs/assets/shot-approval.jpg" alt="An approval card: the Gmail agent wants to send a mail and waits for Approve or Reject"></td>
+    <td width="33%" align="center"><img src="docs/assets/shot-trace.jpg" alt="Task trace: each agent's start and finish, step times, and the model and fallback used for every call"></td>
+    <td width="33%" align="center"><img src="docs/assets/shot-answer.jpg" alt="The merged answer in chat with the reply draft, the team note and the reminder, then 'delete all mails' stopped"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>You approve</b><br>Sends, deletes and runs wait here.</td>
+    <td align="center"><b>Every step traced</b><br>Agent, model, fallback, seconds.</td>
+    <td align="center"><b>One answer back</b><br>Risky requests are stopped.</td>
+  </tr>
+</table>
 
 ## Quickstart
 
@@ -69,6 +88,14 @@ flowchart LR
     A --> M[Secretary merges]
     M --> U
     A -.irreversible.-> Q[(Approval queue)] -->|you approve| X[send / delete / run]
+    classDef you fill:#22C55E,stroke:#15803D,color:#000
+    classDef sec fill:#8B5CF6,stroke:#6D28D9,color:#fff
+    classDef ag fill:#0EA5E9,stroke:#0369A1,color:#fff
+    classDef gate fill:#F59E0B,stroke:#B45309,color:#000
+    class U you
+    class S,M sec
+    class A ag
+    class Q,X gate
 ```
 
 - The secretary splits the sentence into steps, runs independent steps in parallel and merges one answer in your
