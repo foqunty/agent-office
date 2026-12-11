@@ -220,5 +220,3 @@ an hour; scheduling is off there and each visitor can start 20 tasks per 10 minu
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Tried the quickstart on a fresh machine? Open an
 **Install test report** issue.
-
-[MIT](LICENSE). Sprites: [whoamnesia/agent-office](https://github.com/whoamnesia/agent-office) (MIT, commit 131c504) and [pixel-agents](https://github.com/pixel-agents-hq/pixel-agents) plants (MIT); licences in `ui/assets/`.
