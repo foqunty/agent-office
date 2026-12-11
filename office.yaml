@@ -64,7 +64,7 @@ model_policy:
   strong_max_effort: medium
   strong_limit: {per_task: 1, per_day: 3}     # local count of strong-class calls, not the provider's quota
   local_model: ollama/${OLLAMA_MODEL}         # tried first for these purposes; a bad plan retries without it
-  local_first: [classify, route]
+  local_first: []   # e.g. [classify, route]; off: a 9B local model takes ~18 s per routing call on a 16 GB laptop (EVAL.md)
   paid_api_fallback: false                    # a quota error never moves a call to a paid API
   tiers:
     codex:       {light: [gpt-6-luna, gpt-5.6-luna], mid: [gpt-6.2-sol, gpt-6.1-sol, gpt-6-sol, gpt-6.1-terra], strong: [gpt-6.2-astra, gpt-6-astra]}

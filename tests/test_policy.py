@@ -109,10 +109,12 @@ def test_codex_effort_and_secretary_routing_use_the_light_class(fake):
     assert 'model_reasoning_effort="low"' in calls(log)[-1]
 
 
-def test_local_model_goes_first_for_routing_only():
+def test_local_model_goes_first_only_when_listed_in_local_first():
     from office.policy import ModelPolicy
     cfg = load_config()
-    pol = ModelPolicy(cfg.raw["model_policy"])
+    off = ModelPolicy(cfg.raw["model_policy"])
+    assert not off.plan(["codex/default"], "route")[0][0][0].startswith("ollama/")   # default: off
+    pol = ModelPolicy({**cfg.raw["model_policy"], "local_first": ["classify", "route"]})
     route, _ = pol.plan(["codex/default"], "route")
     hard, _ = pol.plan(["codex/default"], "hard")
     assert route[0][0].startswith("ollama/") and not hard[0][0].startswith("ollama/")
