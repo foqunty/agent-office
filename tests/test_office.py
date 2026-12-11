@@ -1381,3 +1381,12 @@ def test_general_manager_reviews_before_the_user_and_its_no_drops_the_action(off
     out = agent._call_tool(ctx, send, agent.tool_names(), approvals)
     assert out.startswith("PENDING_APPROVAL") and approvals   # GM yes still waits for the user
     assert "k" not in office.memory.prefs()
+
+
+def test_write_report_also_saves_a_markdown_file_when_a_folder_is_set(office, tmp_path, monkeypatch):
+    ctx = ToolContext(memory=office.memory, router=office.router, cfg=office.cfg, agent="general_manager")
+    assert "written" not in REGISTRY["write_report"].run(ctx, {"title": "t", "body": "b"})
+    monkeypatch.setenv("OFFICE_REPORTS_DIR", str(tmp_path / "r"))
+    out = REGISTRY["write_report"].run(ctx, {"title": "Eksikler: agent-office", "body": "- CODEOWNERS"})
+    files = list((tmp_path / "r").glob("*.md"))
+    assert "written" in out and len(files) == 1 and "- CODEOWNERS" in files[0].read_text()

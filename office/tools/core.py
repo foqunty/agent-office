@@ -4,6 +4,8 @@ from __future__ import annotations
 import datetime as dt
 from pathlib import Path
 import json
+import os
+import re
 
 from ..config import ROOT
 from . import S, tool
@@ -149,6 +151,14 @@ def load_skill(ctx, name: str):
       {"title": S("title"), "body": S("markdown body")}, ["title", "body"])
 def write_report(ctx, title: str, body: str):
     rid = ctx.memory.add_report(ctx.agent, title, body)
+    out = os.environ.get("OFFICE_REPORTS_DIR", "").strip()   # opt-in: also keep each report as a .md file here
+    if out:
+        folder = Path(out).expanduser()
+        folder.mkdir(parents=True, exist_ok=True)
+        slug = re.sub(r"[^\w-]+", "-", title.lower()).strip("-")[:60] or "report"
+        path = folder / f"{dt.date.today().isoformat()}-{rid}-{slug}.md"
+        path.write_text(f"# {title}\n\n_{ctx.agent}, report #{rid}_\n\n{body}\n", encoding="utf-8")
+        return f"report #{rid} saved and written to {path}"
     return f"report #{rid} saved"
 
 
