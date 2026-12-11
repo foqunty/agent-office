@@ -26,7 +26,7 @@ Try the [live demo](https://agent-office-j9v2.onrender.com) (mock models, synthe
 
 <p align="center"><img src="docs/assets/office.gif" alt="The live floor in motion: agents at their desks and on errands, cars on the streets, an approval waiting" width="100%"></p>
 
-[Demo video (2 min, real models on synthetic data)](docs/assets/demo.mp4): one sentence in Turkish goes to the secretary, the Time Manager finds the clash, the Gmail agent saves a reply draft, a send waits for approval, and "delete all mails" is stopped. The model wait is sped up 8x.
+[Demo video (3 min, real models on synthetic data, real time)](docs/assets/demo.mp4): one sentence in Turkish goes to the secretary; the Time Manager finds the clash, then the Gmail agent drafts the reply to Emma, the WhatsApp agent drafts a note to the team and the Time Manager sets a reminder, in parallel. A send waits for approval, and "delete all mails" is stopped.
 
 ## Quickstart
 
