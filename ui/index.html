@@ -225,7 +225,7 @@ textarea{resize:vertical;min-height:58px;width:100%}
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const post = (u, b) => fetch(u, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b)}).then(async r => ({ok: r.ok, data: await r.json()}));
-const MEETING_MIN = 15, FRESH = 20; // seconds an agent counts as "working" after its last step
+const MEETING_MIN = 3, FRESH = 20; // the meeting itself is instant (a shared note); agents gather for 3 min; FRESH: seconds an agent counts as "working" after its last step
 let L = {agents: [], steps: [], tasks: [], approvals: [], jobs: [], wall: []};
 let selected = null, chatTo = "secretary", flash = null, thinking = null;
 

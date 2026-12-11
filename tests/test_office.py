@@ -1354,4 +1354,13 @@ def test_claude_cli_call_hides_the_users_own_tools_and_connectors(monkeypatch):
     router._cli("claude_cli", {}, "haiku", [{"role": "user", "content": "hi"}], None, None, False, 30)
     router._cli("claude_cli", {}, "haiku", [{"role": "user", "content": "hi"}], None, None, True, 30)
     assert all("--strict-mcp-config" in c for c in seen)
+    assert all("--setting-sources" in c and "project" in c for c in seen)   # no user hooks or extra tools
     assert seen[0][seen[0].index("--tools") + 1] == "" and "--tools" not in seen[1]
+
+
+def test_native_invoke_form_is_read_as_a_tool_call():
+    from office.llm import parse_text_tool_calls
+    text = '<invoke name="ask_colleague">\n<parameter name="agent">github_scout</parameter>\n<parameter name="request">find repos</parameter>\n<parameter name="limit">3</parameter>\n</invoke>'
+    assert parse_text_tool_calls(text) == [{"id": "x0", "name": "ask_colleague",
+                                           "arguments": {"agent": "github_scout", "request": "find repos", "limit": 3}}]
+    assert [c["name"] for c in parse_text_tool_calls('```tool {"name": "gh_tree", "arguments": {}} ```' + text)] == ["gh_tree"]

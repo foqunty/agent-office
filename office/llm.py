@@ -327,8 +327,9 @@ class ModelRouter:
             except (json.JSONDecodeError, AttributeError):
                 pass
         elif provider == "claude_cli":
-            # the user's own Claude connectors (a real Gmail, say) must never stand in for the office's tools
-            cmd = ["claude", "-p", "--output-format", "json", "--strict-mcp-config"]
+            # the user's own Claude connectors (a real Gmail, say) must never stand in for the office's tools;
+            # project-only settings keep the user's hooks and extra tools (e.g. an advisor) out of the agent
+            cmd = ["claude", "-p", "--output-format", "json", "--strict-mcp-config", "--setting-sources", "project"]
             if write:  # edit files only inside the sandbox workdir
                 cmd += ["--permission-mode", "acceptEdits"]
             else:  # the office's tools arrive in the prompt; the CLI's own tools stay off
@@ -398,6 +399,8 @@ def _json_field(stdout: str, key: str) -> str:
 
 
 _TOOL_BLOCK = re.compile(r"```tool\s*(\{.*?\})\s*```", re.S)
+_INVOKE = re.compile(r'<invoke name="([\w.-]+)">(.*?)</invoke>', re.S)
+_PARAM = re.compile(r'<parameter name="([\w.-]+)">(.*?)</parameter>', re.S)
 
 
 def text_tool_protocol(tools: list[dict]) -> str:
@@ -419,4 +422,14 @@ def parse_text_tool_calls(text: str) -> list[dict]:
             calls.append({"id": f"t{i}", "name": data["name"], "arguments": data.get("arguments", {})})
         except (json.JSONDecodeError, KeyError):
             continue
+    # Claude models sometimes answer in their native <invoke> form instead of the ```tool block asked for
+    for i, (name, body) in enumerate(_INVOKE.findall(text or "") if not calls else []):
+        args = {}
+        for key, val in _PARAM.findall(body):
+            val = val.strip()
+            try:
+                args[key] = json.loads(val) if val[:1] in "[{" or val in ("true", "false") or val.lstrip("-").isdigit() else val
+            except json.JSONDecodeError:
+                args[key] = val
+        calls.append({"id": f"x{i}", "name": name, "arguments": args})
     return calls
