@@ -8,7 +8,7 @@ from .config import AgentSpec
 from .tools import REGISTRY, ToolContext, load_all
 from .tools.core import SKILL_CAP, list_skills, pick_skills, skill_files
 
-MAX_STEPS = 8
+MAX_STEPS = 12   # the weekly report alone reads ~8 sources before it writes
 
 OFFICE_RULES = """
 # Office rules (always)

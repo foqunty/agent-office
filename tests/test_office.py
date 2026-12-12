@@ -1390,3 +1390,26 @@ def test_write_report_also_saves_a_markdown_file_when_a_folder_is_set(office, tm
     out = REGISTRY["write_report"].run(ctx, {"title": "Eksikler: agent-office", "body": "- CODEOWNERS"})
     files = list((tmp_path / "r").glob("*.md"))
     assert "written" in out and len(files) == 1 and "- CODEOWNERS" in files[0].read_text()
+
+
+def test_bare_tool_call_with_a_broken_fence_is_still_read():
+    from office.llm import parse_text_tool_calls
+    for tail in ("\n```", "\n</invoke>", ""):
+        calls = parse_text_tool_calls('{"name": "mail_list", "arguments": {"limit": 20}}' + tail)
+        assert calls == [{"id": "b0", "name": "mail_list", "arguments": {"limit": 20}}]
+    assert parse_text_tool_calls('{"approve": true}') == [] and parse_text_tool_calls("Merhaba {x}") == []
+
+
+def test_real_office_never_falls_back_to_the_synthetic_calendar_or_chats(monkeypatch):
+    import pytest
+    from office.tools import calendar
+    from agents.whatsapp import tools as wa
+    for k in ("OFFICE_DEMO", "OFFICE_MOCK", "OFFICE_PUBLIC_DEMO", "CALENDAR_ICS"):
+        monkeypatch.delenv(k, raising=False)
+    with pytest.raises(RuntimeError, match="no calendar connected"):
+        calendar._ics_path()
+    monkeypatch.setattr(wa, "USER_DIR", wa.ROOT / "no-such-dir")
+    with pytest.raises(RuntimeError, match="no WhatsApp chats"):
+        wa._chat_files()
+    monkeypatch.setenv("OFFICE_DEMO", "1")
+    assert calendar._ics_path() == calendar.DEMO_ICS and wa._chat_files()

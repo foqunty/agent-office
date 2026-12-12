@@ -432,4 +432,13 @@ def parse_text_tool_calls(text: str) -> list[dict]:
             except json.JSONDecodeError:
                 args[key] = val
         calls.append({"id": f"x{i}", "name": name, "arguments": args})
+    # a bare call with a broken fence, e.g. '{"name": "mail_list", "arguments": {}}' then ``` or </invoke>
+    head = re.sub(r"^\s*(```\s*)?(tool\s*)?", "", text or "")
+    if not calls and head.startswith("{"):
+        try:
+            data, _ = json.JSONDecoder().raw_decode(head)
+            if isinstance(data, dict) and isinstance(data.get("name"), str) and isinstance(data.get("arguments", {}), dict):
+                calls.append({"id": "b0", "name": data["name"], "arguments": data.get("arguments", {})})
+        except json.JSONDecodeError:
+            pass
     return calls

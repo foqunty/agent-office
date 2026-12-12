@@ -27,7 +27,9 @@ LINE = re.compile(r"^\[?(\d{1,2}[./]\d{1,2}[./]\d{2,4})[, ]+(\d{1,2}:\d{2})(?::\
 def _chat_files() -> list[Path]:
     if os.environ.get("OFFICE_DEMO") != "1" and USER_DIR.exists() and any(USER_DIR.glob("*.txt")):
         return sorted(USER_DIR.glob("*.txt"))
-    return sorted(DEMO_DIR.glob("*.txt"))
+    if os.environ.get("OFFICE_DEMO") == "1" or any(os.environ.get(k) == "1" for k in ("OFFICE_DEMO", "OFFICE_MOCK", "OFFICE_PUBLIC_DEMO")):
+        return sorted(DEMO_DIR.glob("*.txt"))
+    raise RuntimeError("no WhatsApp chats: export a chat (WhatsApp > Export chat, without media) into data/whatsapp/*.txt")
 
 
 def parse_chat(path: Path) -> list[dict]:

@@ -14,7 +14,12 @@ ADDITIONS = OUT_DIR / "calendar_additions.ics"
 
 
 def _ics_path() -> Path:
-    return Path(os.environ.get("CALENDAR_ICS") or DEMO_ICS).expanduser()
+    if os.environ.get("CALENDAR_ICS"):
+        return Path(os.environ["CALENDAR_ICS"]).expanduser()
+    if any(os.environ.get(k) == "1" for k in ("OFFICE_DEMO", "OFFICE_MOCK", "OFFICE_PUBLIC_DEMO")):
+        return DEMO_ICS
+    # a real office never shows the synthetic calendar as if it were the user's own
+    raise RuntimeError("no calendar connected: export your calendar as .ics and set CALENDAR_ICS in .env")
 
 
 def _local_tz():
