@@ -26,7 +26,7 @@
 
 **One sentence in. A secretary splits it, 25 specialist agents on 10 model providers do the work, and nothing irreversible happens without your approval.**
 
-Try the [live demo](https://agent-office-j9v2.onrender.com) (mock models, synthetic data; a free instance, so the first visit can take a minute) or run it on your own computer. With Python 3.11+ installed and no keys, `git clone` to the first finished demo task took 13 s on an M4 laptop (measured 13.12.2026).
+Try the [live demo](https://agent-office-j9v2.onrender.com) (mock models, synthetic data; a free instance, so the first visit can take a minute) or run it on your own computer: two commands, no account and no keys.
 
 <p align="center"><img src="docs/assets/office.gif" alt="The live floor in motion: agents at their desks and on errands, cars on the streets, an approval waiting" width="100%"></p>
 
@@ -49,7 +49,7 @@ In the video one Turkish sentence goes to the secretary. The Time Manager finds 
 
 ## Quickstart
 
-**Try it with no keys** (Python 3.11+):
+**Try it with no keys.** You need `git` and Python 3.11 or newer (`python3 --version`; if it is missing or older, install it from [python.org](https://www.python.org/downloads/)). The only dependency, PyYAML, installs on its own:
 
 ```bash
 git clone https://github.com/foqunty/agent-office.git && cd agent-office
