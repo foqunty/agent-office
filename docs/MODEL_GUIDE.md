@@ -444,3 +444,5 @@ The Gemini CLI no longer serves individual accounts, so the office reaches the G
 
 Providers without a working key or plan are not used by the office and are not listed.
 
+`office.yaml` wires 11 providers. Ten are in use: Codex, Claude Code CLI and Antigravity on subscriptions, Groq, Gemini, NVIDIA, Cohere, OpenRouter and Cloudflare on free tiers, and Ollama locally. Cloudflare is not any agent's own model; it sits in the shared free fallback chain (`free_chain`) that every agent gets. The 11th, DeepSeek, is a paid API and stays off unless `model_policy.deepseek.enabled` is true and a key is set.
+

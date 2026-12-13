@@ -6,7 +6,7 @@
   <a href="https://github.com/foqunty/agent-office/actions/workflows/ci.yml"><img src="https://github.com/foqunty/agent-office/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+"></a>
   <a href="#agents"><img src="https://img.shields.io/badge/agents-1%20secretary%20%2B%2025-8B5CF6" alt="1 secretary + 25 agents"></a>
-  <a href="docs/MODEL_GUIDE.md"><img src="https://img.shields.io/badge/model%20providers-9-F59E0B" alt="9 model providers"></a>
+  <a href="docs/MODEL_GUIDE.md"><img src="https://img.shields.io/badge/model%20providers-10-F59E0B" alt="10 model providers"></a>
   <a href="EVAL.md"><img src="https://img.shields.io/badge/routing%20test-315%20tasks-0EA5E9" alt="315-task routing test"></a>
   <a href="docs/MCP.md"><img src="https://img.shields.io/badge/MCP-client%20%2B%20server-111111" alt="MCP client and server"></a>
   <a href="#quickstart"><img src="https://img.shields.io/badge/Ollama-runs%20local-000000?logo=ollama&logoColor=white" alt="Runs with local Ollama models"></a>
@@ -24,9 +24,9 @@
 
 # Agent Office
 
-**One sentence in. A secretary splits it, 25 specialist agents on 9 model providers do the work, and nothing irreversible happens without your approval.**
+**One sentence in. A secretary splits it, 25 specialist agents on 10 model providers do the work, and nothing irreversible happens without your approval.**
 
-Try the [live demo](https://agent-office-j9v2.onrender.com) (mock models, synthetic data; a free instance, so the first visit can take a minute) or run it on your own computer in five minutes.
+Try the [live demo](https://agent-office-j9v2.onrender.com) (mock models, synthetic data; a free instance, so the first visit can take a minute) or run it on your own computer. With Python 3.11+ installed and no keys, `git clone` to the first finished demo task took 13 s on an M4 laptop (measured 13.12.2026).
 
 <p align="center"><img src="docs/assets/office.gif" alt="The live floor in motion: agents at their desks and on errands, cars on the streets, an approval waiting" width="100%"></p>
 
