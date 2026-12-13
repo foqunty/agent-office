@@ -26,7 +26,7 @@
 
 **One sentence in. A secretary splits it, 25 specialist agents on 10 model providers do the work, and nothing irreversible happens without your approval.**
 
-Try the [live demo](https://agent-office-j9v2.onrender.com) (mock models, synthetic data; a free instance, so the first visit can take a minute) or run it on your own computer: two commands, no account and no keys.
+It runs on your own computer, with your own keys, mail and calendar; nothing leaves it except the model calls you allow. To look before installing, open the [live demo](https://agent-office-j9v2.onrender.com) (mock models, synthetic data; a free instance, so the first visit can take a minute).
 
 <p align="center"><img src="docs/assets/office.gif" alt="The live floor in motion: agents at their desks and on errands, cars on the streets, an approval waiting" width="100%"></p>
 
@@ -49,34 +49,47 @@ In the video one Turkish sentence goes to the secretary. The Time Manager finds 
 
 ## Quickstart
 
-**Try it with no keys.** You need `git` and Python 3.11 or newer (`python3 --version`; if it is missing or older, install it from [python.org](https://www.python.org/downloads/)). The only dependency, PyYAML, installs on its own:
+**1. What you need.** macOS or Linux (on Windows, use [WSL](https://learn.microsoft.com/windows/wsl/install)), `git`, `make` and
+Python 3.11 or newer. Check with `python3 --version`; if it is missing or older, install it from
+[python.org](https://www.python.org/downloads/). The only Python dependency, PyYAML, installs on its own.
+
+**2. See it work, no keys.**
 
 ```bash
 git clone https://github.com/foqunty/agent-office.git && cd agent-office
-make demo        # starts the panel with mock models and synthetic data
+make demo        # mock models and synthetic data, nothing is sent
 ```
 
-Then open http://localhost:8765 in your browser (or use `docker compose up`) and type *"Resolve Thursday's conflict and draft a reply to Emma."* The Time Manager finds the
-two overlapping events on the synthetic calendar, the Gmail agent saves a local draft to Emma, and nothing is sent.
+Open http://localhost:8765 and type *"Resolve Thursday's conflict and draft a reply to Emma."* The Time Manager finds the
+two overlapping events on the synthetic calendar and the Gmail agent saves a local draft to Emma. Stop it with Ctrl+C.
 
-**Run your own office:**
+**3. Your own office.** `make up` creates `.env` from `.env.example` on the first run. Fill in only what you have. Every
+line is optional, and a provider or source without its setting is switched off on its own (the office says so instead of
+inventing data):
 
-1. `cp .env.example .env` (or let `make up` create it).
-2. Fill in only what you have. Every line is optional, and a provider without a key is switched off on its own:
+| You have | Put in `.env` | Used by |
+|---|---|---|
+| Nothing paid | [Ollama](https://ollama.com) and `OLLAMA_MODEL=qwen3.5:9b`, plus free keys: `GROQ_API_KEY`, `GEMINI_API_KEY`, `NVIDIA_API_KEY`, `COHERE_API_KEY`, `OPENROUTER_API_KEY` | every agent, on free tiers and local models |
+| A Claude, ChatGPT or Google AI subscription | `USE_CLAUDE_CLI=1`, `USE_CODEX_CLI=1`, `USE_ANTIGRAVITY_CLI=1` (that CLI installed and signed in) | Secretary, Tech Lead, Gmail, General Manager |
+| Gmail | `GMAIL_IMAP_USER`, `GMAIL_IMAP_APP_PASSWORD` ([app password](https://myaccount.google.com/apppasswords)) | Gmail Agent (drafts; sending waits for you) |
+| A calendar | `CALENDAR_ICS=` the path of an `.ics` export (Google Calendar: Settings > Import & export) | Time Manager |
+| WhatsApp chats | no setting: export a chat (Export chat > Without media) and put the `.txt` in `data/whatsapp/` | WhatsApp Agent (drafts only) |
+| GitHub, Hugging Face | `GITHUB_TOKEN`, `HF_TOKEN` (read-only) | GitHub Scout, HF Scout |
+| A folder for reports | `OFFICE_REPORTS_DIR=~/Desktop/office-reports` | every report is also saved there as `.md` |
 
-   | You have | Put in `.env` | Used by |
-   |---|---|---|
-   | Nothing paid | [Ollama](https://ollama.com) and `OLLAMA_MODEL=qwen3.5:9b`, plus free keys: `GROQ_API_KEY`, `GEMINI_API_KEY`, `NVIDIA_API_KEY`, `COHERE_API_KEY`, `OPENROUTER_API_KEY` | every agent, on free tiers and local models |
-   | A Claude, ChatGPT or Google AI subscription | `USE_CLAUDE_CLI=1`, `USE_CODEX_CLI=1`, `USE_ANTIGRAVITY_CLI=1` (that CLI signed in) | Secretary, Tech Lead, Gmail, General Manager |
-   | Gmail | `GMAIL_IMAP_USER`, `GMAIL_IMAP_APP_PASSWORD` | Gmail Agent (drafts; sending waits for you) |
-   | GitHub, Hugging Face | `GITHUB_TOKEN`, `HF_TOKEN` (read-only) | GitHub Scout, HF Scout |
+**4. Check and start.**
 
-3. `make doctor` checks Python, the port, the CLIs, Ollama and your keys, and says how to fix what is missing.
-   `make up` starts the office; open http://localhost:8765. `make models` shows which model each agent really gets.
-4. Click *Give task* and type a sentence. Anything that sends, deletes, moves files or runs a command shows up under
-   *Waiting for you* first.
+```bash
+make doctor      # checks Python, the port, the CLIs, Ollama and your keys, and says how to fix what is missing
+make up          # starts the office and its scheduler on http://localhost:8765
+```
 
-Optional: Node.js (`npx`) for the filesystem, memory and thinking MCP servers.
+`make models` shows which model each agent really gets with your keys. Click *Give task* and type a sentence. Anything
+that sends, deletes, moves files or runs a command is reviewed by the General Manager and then waits under
+*Waiting for you*.
+
+Optional: Node.js (`npx`) for the filesystem, memory and thinking MCP servers. `docker compose up` runs the same office
+in a container.
 
 ## How it works
 
