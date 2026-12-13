@@ -49,9 +49,11 @@ In the video one Turkish sentence goes to the secretary. The Time Manager finds 
 
 ## Quickstart
 
-**1. What you need.** macOS or Linux (on Windows, use [WSL](https://learn.microsoft.com/windows/wsl/install)), `git`, `make` and
-Python 3.11 or newer. Check with `python3 --version`; if it is missing or older, install it from
-[python.org](https://www.python.org/downloads/). The only Python dependency, PyYAML, installs on its own.
+**1. What you need.** `git`, `make` and Python 3.11 or newer; check with `python3 --version`. The only Python
+dependency, PyYAML, installs on its own. If something is missing:
+
+- macOS: `xcode-select --install` (git and make), then Python from [python.org](https://www.python.org/downloads/) or `brew install python`.
+- Ubuntu, Debian, or Windows with [WSL](https://learn.microsoft.com/windows/wsl/install) (`wsl --install` gives Ubuntu): `sudo apt install git make python3 python3-venv`. Ubuntu 22.04 ships Python 3.10: install `python3.11 python3.11-venv` instead and add `PY=python3.11` to each `make` command (`make demo PY=python3.11`).
 
 **2. See it work, no keys.**
 

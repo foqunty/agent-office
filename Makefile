@@ -10,6 +10,8 @@ up: setup env ## install (once) and start panel + scheduler on http://localhost:
 
 setup: $(BIN)/python
 $(BIN)/python:
+	@$(PY) -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null || { echo "Agent Office needs Python 3.11 or newer (found: $$($(PY) --version 2>&1)). See README, Quickstart step 1 (e.g. make demo PY=python3.11)."; exit 1; }
+	@$(PY) -c 'import ensurepip, venv' 2>/dev/null || { echo "Python's venv module is missing. Ubuntu, Debian or WSL: sudo apt install python3-venv"; exit 1; }
 	$(PY) -m venv $(VENV)
 	$(BIN)/pip install -q -e ".[dev]"
 
