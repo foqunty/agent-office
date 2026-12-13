@@ -7,7 +7,7 @@ dependencies = ["pyyaml>=6.0.4"]
 
 [project.optional-dependencies]
 dev = ["pytest>=9.2.0"]
-mcp-extras = ["mcp-server-time>=2026.11.27", "mcp-server-git>=2026.11.27"]
+mcp-extras = ["mcp-server-time>=2026.11.27", "mcp-server-git>=2026.12.5"]
 
 [project.scripts]
 office = "office.cli:main"
